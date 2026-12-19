@@ -158,7 +158,11 @@ export default function WhatIsAnRMultiplePage() {
             <li>
               <span className={B}>Using the moved stop.</span> R is fixed by the stop at entry. If you
               later move the stop, keep measuring against the original risk, or every number gets
-              flattered.
+              flattered. Placing it well to begin with helps: see{" "}
+              <Link href="/where-to-put-your-stop-loss" className={A}>
+                where to put your stop loss
+              </Link>
+              .
             </li>
             <li>
               <span className={B}>Trading without a stop.</span> No stop means no defined risk, and no
