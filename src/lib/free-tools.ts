@@ -64,6 +64,13 @@ export const FREE_TOOLS: FreeTool[] = [
     kind: "Guide",
     inFooter: false,
   },
+  {
+    path: "/where-to-put-your-stop-loss",
+    name: "Where to put your stop loss",
+    blurb: "Four simple ways to place a stop on a swing trade, and the mistakes to avoid.",
+    kind: "Guide",
+    inFooter: true,
+  },
 ];
 
 export const FREE_TOOLS_HUB = "/free-tools";

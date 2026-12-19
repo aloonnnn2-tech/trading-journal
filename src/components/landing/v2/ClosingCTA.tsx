@@ -45,7 +45,7 @@ export function ClosingCTA() {
             Start with your next trade.
           </h2>
           <p className="max-w-md text-zinc-600 dark:text-zinc-400">
-            An account takes a minute to open. Free to use, with no card required.
+            Trading Lenz finds your winning patterns in under 20 logged trades, no math.
           </p>
           <Link
             href="/sign-up"

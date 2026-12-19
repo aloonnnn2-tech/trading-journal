@@ -115,7 +115,11 @@ export default function HowToJournalASwingTradePage() {
             </li>
             <li>
               <span className={B}>Entry, stop and target.</span> The exact prices. The stop is where
-              your idea is proven wrong, not a random percentage.
+              your idea is proven wrong, not a random percentage. See{" "}
+              <Link href="/where-to-put-your-stop-loss" className={A}>
+                where to put your stop loss
+              </Link>
+              .
             </li>
             <li>
               <span className={B}>Position size.</span> Work it out from your risk: account size ×
