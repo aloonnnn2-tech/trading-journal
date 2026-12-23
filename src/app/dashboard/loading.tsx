@@ -1,7 +1,7 @@
 function SkeletonCard({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgba(28,27,24,0.05)] dark:border-subtle dark:bg-card ${className}`}
+      className={`animate-pulse rounded-xl border border-zinc-200 bg-white p-5 dark:border-subtle dark:bg-card ${className}`}
     >
       <div className="h-full w-full rounded-lg bg-zinc-100 dark:bg-zinc-800/60" />
     </div>
@@ -22,7 +22,7 @@ export default function DashboardLoading() {
         <div className="h-9 w-28 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-[1fr_1fr_1fr_1fr_1.4fr] [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
         {Array.from({ length: 5 }).map((_, i) => (
           <SkeletonCard key={i} className="h-[92px]" />
         ))}

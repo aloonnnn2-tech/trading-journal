@@ -1,9 +1,11 @@
-import { TrendingDown } from "lucide-react";
+import { formatSigned } from "@/lib/format/figure";
 import { Card } from "@/components/ui/Card";
 import { MIN_EPISODES_TO_COMPARE, type DrawdownEpisode, type DrawdownReport } from "@/lib/drawdown/episodes";
 import { formatMoney } from "@/lib/format/money";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 // Drawdown as episodes: how often, how deep, how long back.
 //
 // The figure a trader most needs and is least likely to notice is whether the
@@ -19,8 +21,8 @@ function days(value: number | null): string {
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-wider text-zinc-500">{label}</p>
-      <p className="tnum mt-0.5 font-mono text-sm text-zinc-900 dark:text-zinc-100">{value}</p>
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100"><Num>{value}</Num></p>
       {sub && <p className="text-[11px] text-zinc-500">{sub}</p>}
     </div>
   );
@@ -37,17 +39,17 @@ function EpisodeRow({ episode }: { episode: DrawdownEpisode }) {
           </span>
         )}
       </td>
-      <td className="py-1.5 text-right font-mono text-loss">{formatMoney(episode.depth)}</td>
-      <td className="py-1.5 text-right font-mono text-zinc-600 dark:text-zinc-400">
-        {episode.depthPercent === null ? "—" : `${(episode.depthPercent * 100).toFixed(1)}%`}
+      <td className="py-1.5 text-right"><Num signed>{formatMoney(episode.depth)}</Num></td>
+      <td className="py-1.5 text-right text-zinc-600 dark:text-zinc-400">
+        <Num>{episode.depthPercent === null ? "—" : formatSigned(episode.depthPercent * 100, { digits: 1, suffix: "%", sign: "negative" })}</Num>
       </td>
-      <td className="py-1.5 text-right font-mono text-zinc-600 dark:text-zinc-400">
+      <td className="py-1.5 text-right text-zinc-600 dark:text-zinc-400">
         {days(episode.days)}
       </td>
-      <td className="py-1.5 text-right font-mono text-zinc-600 dark:text-zinc-400">
+      <td className="py-1.5 text-right text-zinc-600 dark:text-zinc-400">
         {/* Null while open: the climb has not finished, and a number would
             read as though it had. */}
-        {episode.tradesToRecover === null ? "still going" : episode.tradesToRecover}
+        <Num>{episode.tradesToRecover === null ? "still going" : episode.tradesToRecover}</Num>
       </td>
     </tr>
   );
@@ -57,10 +59,9 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
   if (report.episodes.length === 0) {
     return (
       <Card hoverable={false} className="flex flex-col gap-2">
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-          <TrendingDown className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
+        <PanelTitle>
           Drawdown &amp; recovery
-        </h2>
+        </PanelTitle>
         <p className="text-sm text-zinc-500">
           Your trading curve has never fallen below a previous peak, so there is nothing to
           report yet.
@@ -75,10 +76,9 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
   return (
     <Card hoverable={false} className="flex flex-col gap-3">
       <div>
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-          <TrendingDown className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
+        <PanelTitle>
           Drawdown &amp; recovery
-        </h2>
+        </PanelTitle>
         <p className="mt-1 text-sm text-zinc-500">
           Every time your trading fell below a previous peak, how deep it went and how long it
           took to climb back.
@@ -89,14 +89,14 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
         <div
           className={`rounded-lg border px-3 py-2.5 ${
             report.currentIsDeepest
-              ? "border-loss/40 bg-loss/5"
-              : "border-amber-500/40 bg-amber-500/10"
+              ? "border-zinc-300 dark:border-zinc-700"
+              : "border-zinc-200 dark:border-subtle"
           }`}
         >
           <p className="text-sm text-zinc-800 dark:text-zinc-200">
             You are currently <strong>{formatMoney(report.current.depth)}</strong> below your peak
             {report.current.depthPercent !== null && (
-              <> ({(report.current.depthPercent * 100).toFixed(1)}% of the account then)</>
+              <> ({formatSigned(report.current.depthPercent * 100, { digits: 1, suffix: "%", sign: "negative" })} of the account then)</>
             )}
             , {days(report.current.days)} in.
           </p>
@@ -139,12 +139,12 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
       </div>
 
       <div className="overflow-x-auto border-t border-zinc-200 pt-3 dark:border-subtle">
-        <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+        <PanelTitle as="p" className="mb-1.5">
           Deepest episodes
-        </p>
+        </PanelTitle>
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-[11px] uppercase tracking-wide text-zinc-400">
+            <tr className="text-xs text-zinc-400">
               <th className="py-1 text-left font-medium">Started</th>
               <th className="py-1 text-right font-medium">Depth</th>
               <th className="py-1 text-right font-medium">% of account</th>
@@ -182,10 +182,9 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
 export function DrawdownUpsell() {
   return (
     <Card hoverable={false} className="flex flex-col gap-2">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-        <TrendingDown className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
+      <PanelTitle>
         Drawdown &amp; recovery
-      </h2>
+      </PanelTitle>
       <p className="text-sm text-zinc-500">
         Every drawdown you have had, how deep, how long, how many trades it took to climb back,
         and whether the one you are in now is normal for you. Available on the paid plan.

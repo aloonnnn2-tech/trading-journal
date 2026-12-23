@@ -1,3 +1,5 @@
+import { Num } from "@/components/ui/Num";
+import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
@@ -16,15 +18,10 @@ import { MIN_COMPARISON_SAMPLE, type MistakeSource, type MistakeSummary } from "
 // trades already going against them, so the mistake and the loss share a cause.
 
 const SOURCE_LABELS: Record<MistakeSource, string> = {
-  detected: "detected",
-  rule: "broken rule",
-  tagged: "you tagged it",
+  detected: "Detected",
+  rule: "Broken rule",
+  tagged: "You tagged it",
 };
-
-function formatR(value: number | null): string {
-  if (value === null) return "—";
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}R`;
-}
 
 function MistakeRow({ summary }: { summary: MistakeSummary }) {
   const { withMistake, withoutMistake, expectancyGap } = summary;
@@ -39,13 +36,13 @@ function MistakeRow({ summary }: { summary: MistakeSummary }) {
           {summary.sources.map((source) => (
             <span
               key={source}
-              className="rounded-full border border-zinc-300 px-2 py-0.5 text-[10px] uppercase tracking-wider text-zinc-500 dark:border-zinc-700"
+              className="rounded-full border border-zinc-300 px-2 py-0.5 text-xs text-zinc-500 dark:border-zinc-700"
             >
               {SOURCE_LABELS[source]}
             </span>
           ))}
         </div>
-        <span className="font-mono text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+        <span className="text-sm text-zinc-600 dark:text-zinc-400">
           {withMistake.trades} trade{withMistake.trades === 1 ? "" : "s"}
         </span>
       </div>
@@ -60,21 +57,21 @@ function MistakeRow({ summary }: { summary: MistakeSummary }) {
         </p>
       ) : (
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <div className="rounded-lg border border-loss/30 bg-loss/5 px-3 py-2">
-            <p className="text-[11px] uppercase tracking-wider text-zinc-500">With this mistake</p>
-            <p className="mt-0.5 font-mono text-sm text-zinc-800 dark:text-zinc-200">
-              {formatR(withMistake.expectancy)}
+          <div className="rounded-lg border border-zinc-200 px-3 dark:border-subtle py-2">
+            <p className="text-xs text-zinc-500">With this mistake</p>
+            <p className="mt-0.5 text-sm text-zinc-800 dark:text-zinc-200">
+              <Num signed>{formatR(withMistake.expectancy)}</Num>
               <span className="ml-2 text-xs text-zinc-500">
                 over {withMistake.withR} trade{withMistake.withR === 1 ? "" : "s"}
               </span>
             </p>
           </div>
-          <div className="rounded-lg border border-profit/30 bg-profit/5 px-3 py-2">
-            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+          <div className="rounded-lg border border-zinc-200 px-3 dark:border-subtle py-2">
+            <p className="text-xs text-zinc-500">
               Every other trade
             </p>
-            <p className="mt-0.5 font-mono text-sm text-zinc-800 dark:text-zinc-200">
-              {formatR(withoutMistake.expectancy)}
+            <p className="mt-0.5 text-sm text-zinc-800 dark:text-zinc-200">
+              <Num signed>{formatR(withoutMistake.expectancy)}</Num>
               <span className="ml-2 text-xs text-zinc-500">
                 over {countOf(withoutMistake.withR, "trade")}
               </span>

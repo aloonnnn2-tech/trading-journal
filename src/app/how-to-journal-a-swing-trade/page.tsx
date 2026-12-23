@@ -48,7 +48,7 @@ function ExampleTable({ caption, rows }: { caption: string; rows: [string, strin
   return (
     <div className="mt-5 overflow-hidden rounded-xl border border-zinc-200 dark:border-subtle">
       <table className="w-full text-left text-sm">
-        <caption className="border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-left font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 dark:border-subtle dark:bg-card">
+        <caption className="border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-left text-xs text-zinc-500 dark:border-subtle dark:bg-card">
           {caption}
         </caption>
         <tbody className="divide-y divide-zinc-200 dark:divide-subtle">
@@ -74,7 +74,7 @@ export default function HowToJournalASwingTradePage() {
 
       <article className={`${FREE_TOOL_SECTION} pt-12 pb-14 sm:pt-16`}>
         <header>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">Guide</p>
+          <p className="text-xs text-zinc-500">Guide</p>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
             How to journal a swing trade
           </h1>

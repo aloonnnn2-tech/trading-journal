@@ -1,5 +1,6 @@
 "use client";
 
+import { Ticker } from "@/components/ui/Ticker";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Card } from "@/components/ui/Card";
@@ -55,10 +56,10 @@ export function TradeHistoryPanel({ tradeId }: { tradeId: string }) {
   }
 
   return (
-    <Card standalone={false}>
+    <Card>
       <button
         onClick={() => (open ? setOpen(false) : loadHistory())}
-        className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+        className="text-sm font-semibold text-zinc-600 dark:text-zinc-50 hover:text-zinc-900 dark:hover:text-zinc-100"
       >
         Version History {open ? "▲" : "▼"}
       </button>
@@ -90,7 +91,7 @@ export function TradeHistoryPanel({ tradeId }: { tradeId: string }) {
                   <span className="text-sm text-zinc-700 dark:text-zinc-300">
                     {formatDateTime(entry.createdAt)}
                     {" — "}
-                    {entry.snapshot.ticker || "Untitled"}, {entry.snapshot.status}
+                    <Ticker>{entry.snapshot.ticker}</Ticker>, {entry.snapshot.status}
                     {entry.snapshot.dollar_pl !== null && entry.snapshot.dollar_pl !== undefined
                       ? `, ${formatMoney(entry.snapshot.dollar_pl, { sign: "always" })}`
                       : ""}

@@ -54,7 +54,7 @@ export function WaitlistTable({ initialEntries }: { initialEntries: WaitlistEntr
       )}
       <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-subtle">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 bg-zinc-50 text-[11px] uppercase tracking-[0.08em] text-zinc-500 dark:border-subtle dark:bg-zinc-900/40">
+          <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-subtle dark:bg-zinc-900/40">
             <tr>
               <th className="px-3 py-2 font-medium">Email</th>
               <th className="px-3 py-2 font-medium">Joined from</th>

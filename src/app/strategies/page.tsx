@@ -1,3 +1,4 @@
+import { Ticker } from "@/components/ui/Ticker";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
@@ -20,6 +21,8 @@ import { isPaidUser } from "@/lib/settings/plan";
 import { getUserSettings } from "@/lib/settings/queries";
 import { StrategyScorecards, ScorecardUpsell } from "./scorecards";
 import { formatMoney } from "@/lib/format/money";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 
 export default async function StrategiesPage({
   searchParams,
@@ -87,16 +90,16 @@ export default async function StrategiesPage({
       </div>
 
       <Card hoverable={false}>
-        <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+        <PanelTitle className="mb-4">
           Win rate by strategy
-        </h2>
+        </PanelTitle>
         {breakdown.length === 0 ? (
           <p className="text-sm text-zinc-500">No strategies yet. Add one below to get started.</p>
         ) : (
           <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+              <tr className="text-xs text-zinc-400 dark:text-zinc-500">
                 <th className="py-1.5 text-left font-medium">Strategy</th>
                 <th className="py-1.5 text-right font-medium">Trades</th>
                 <th className="py-1.5 text-right font-medium">Win rate</th>
@@ -118,12 +121,12 @@ export default async function StrategiesPage({
                       {row.strategy.name}
                     </Link>
                   </td>
-                  <td className="tnum py-2 text-right font-mono text-zinc-600 dark:text-zinc-400">{row.trades}</td>
-                  <td className="tnum py-2 text-right font-mono text-zinc-600 dark:text-zinc-400">
-                    {row.winRate === null ? "—" : `${(row.winRate * 100).toFixed(0)}%`}
+                  <td className="py-2 text-right text-zinc-600 dark:text-zinc-400"><Num>{row.trades}</Num></td>
+                  <td className="py-2 text-right text-zinc-600 dark:text-zinc-400">
+                    <Num>{row.winRate === null ? "—" : `${(row.winRate * 100).toFixed(0)}%`}</Num>
                   </td>
-                  <td className={`tnum py-2 text-right font-mono ${row.totalPL >= 0 ? "text-profit" : "text-loss"}`}>
-                    {formatMoney(row.totalPL, { sign: "always" })}
+                  <td className="py-2 text-right">
+                    <Num signed>{formatMoney(row.totalPL, { sign: "always" })}</Num>
                   </td>
                 </tr>
               ))}
@@ -134,9 +137,9 @@ export default async function StrategiesPage({
       </Card>
 
       <Card hoverable={false}>
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+        <PanelTitle>
           Your overall rules
-        </h2>
+        </PanelTitle>
         <p className="mb-4 mt-1 text-sm text-zinc-600 dark:text-zinc-400">
           The rules you trade by, whatever the strategy. Every trade shows which ones you kept, and the monthly report
           and AI review add it up.
@@ -181,9 +184,9 @@ export default async function StrategiesPage({
         <>
           <Card hoverable={false}>
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+              <PanelTitle>
                 Trades using {activeStrategy.name}
-              </h2>
+              </PanelTitle>
               <Link
                 href={`/trades?strategy=${activeStrategy.id}`}
                 className="text-xs text-primary hover:underline"
@@ -261,7 +264,7 @@ function StrategyTradeList({ trades }: { trades: Trade[] }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-subtle">
       <table className="min-w-full text-left text-sm">
-        <thead className="border-b border-zinc-200 dark:border-subtle text-xs uppercase text-zinc-500">
+        <thead className="border-b border-zinc-200 dark:border-subtle text-xs text-zinc-500">
           <tr>
             <th className="px-4 py-2">Ticker</th>
             <th className="px-4 py-2">Status</th>
@@ -275,9 +278,9 @@ function StrategyTradeList({ trades }: { trades: Trade[] }) {
               <td className="px-4 py-2">
                 <Link
                   href={`/trades/${trade.id}`}
-                  className="font-mono font-semibold uppercase text-zinc-900 dark:text-zinc-100 hover:text-primary"
+                  className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-primary"
                 >
-                  {trade.ticker || "Untitled"}
+                  <Ticker>{trade.ticker}</Ticker>
                 </Link>
               </td>
               <td className="px-4 py-2 text-zinc-600 dark:text-zinc-400 capitalize">{trade.status}</td>
@@ -286,11 +289,7 @@ function StrategyTradeList({ trades }: { trades: Trade[] }) {
               </td>
               <td className="px-4 py-2">
                 {trade.dollar_pl !== null ? (
-                  <span
-                    className={`tnum font-mono ${trade.dollar_pl >= 0 ? "text-profit" : "text-loss"}`}
-                  >
-                    {formatMoney(trade.dollar_pl, { sign: "always" })}
-                  </span>
+                  <Num signed>{formatMoney(trade.dollar_pl, { sign: "always" })}</Num>
                 ) : (
                   <span className="text-zinc-400 dark:text-zinc-600">—</span>
                 )}

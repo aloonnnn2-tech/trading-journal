@@ -68,7 +68,7 @@ export function TradingChecklist() {
 
       {CHECKLIST.map((group, g) => (
         <fieldset key={group.heading} className="mt-6">
-          <legend className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+          <legend className="text-xs text-zinc-500">
             {group.heading}
           </legend>
           <ul className="mt-2 flex flex-col">

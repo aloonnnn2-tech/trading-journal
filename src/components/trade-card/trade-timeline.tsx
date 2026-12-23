@@ -1,5 +1,6 @@
 import { Card } from "@/components/ui/Card";
 import type { Replay, ReplayEvent } from "@/lib/replay/build";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // The chronological record of one trade.
 //
@@ -31,10 +32,10 @@ function when(iso: string): string {
 
 export function TradeTimeline({ replay }: { replay: Replay }) {
   return (
-    <Card standalone={false} className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+    <Card className="flex flex-col gap-3">
+      <PanelTitle>
         Timeline
-      </h2>
+      </PanelTitle>
 
       <ol className="flex flex-col">
         {replay.events.map((event, i) => (

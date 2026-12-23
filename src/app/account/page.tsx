@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui/Card";
 import { DeleteAccountSection } from "./delete-account-section";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 export default async function AccountPage() {
   const supabase = await createClient();
@@ -18,9 +19,9 @@ export default async function AccountPage() {
       </div>
 
       <Card hoverable={false}>
-        <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+        <PanelTitle className="mb-1">
           Your data
-        </h2>
+        </PanelTitle>
         <p className="mb-4 text-sm text-zinc-500">
           Download everything Trading Lenz stores about your account as one file: trades and their
           edit history, strategies, notes, settings, AI reviews and conversations, a list of your
@@ -37,7 +38,7 @@ export default async function AccountPage() {
       </Card>
 
       <Card hoverable={false} className="border-loss/30">
-        <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-loss">
+        <h2 className="mb-1 text-xs font-semibold text-loss">
           Danger zone
         </h2>
         <p className="mb-4 text-sm text-zinc-500">

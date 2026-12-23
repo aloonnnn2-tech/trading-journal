@@ -1,5 +1,6 @@
 "use client";
 
+import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import {
   Area,
@@ -16,6 +17,8 @@ import type { EquityCurve } from "@/lib/equity/build";
 import { formatMoney } from "@/lib/format/money";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 // Trading performance against account growth.
 //
 // The two lines answer different questions and are deliberately on different
@@ -23,11 +26,11 @@ import { SeePlansButton } from "@/components/plans/SeePlansButton";
 // whether the trading is working. On an account funded by deposits those move
 // almost independently, which is the thing worth seeing.
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({ label, value, sub, signed }: { label: string; value: string; sub?: string; signed?: boolean }) {
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-wider text-zinc-500">{label}</p>
-      <p className="tnum mt-0.5 font-mono text-sm text-zinc-900 dark:text-zinc-100">{value}</p>
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100"><Num signed={signed}>{value}</Num></p>
       {sub && <p className="text-[11px] text-zinc-500">{sub}</p>}
     </div>
   );
@@ -37,9 +40,9 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
   if (curve.points.length === 0) {
     return (
       <Card hoverable={false} className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+        <PanelTitle>
           Performance vs account growth
-        </h2>
+        </PanelTitle>
         <p className="text-sm text-zinc-500">
           No closed trades or cash movements yet.
         </p>
@@ -55,9 +58,9 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
   return (
     <Card hoverable={false} className="flex flex-col gap-3">
       <div>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+        <PanelTitle>
           Performance vs account growth
-        </h2>
+        </PanelTitle>
         <p className="mt-1 text-sm text-zinc-500">
           Your balance grows from deposits as well as from trading. Cumulative R is the same
           whatever the account size, so it is the line that says whether the trading works.
@@ -69,12 +72,14 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
         <Stat label="Net deposited" value={formatMoney(curve.netDeposits)} sub="money you put in" />
         <Stat
           label="From trading"
-          value={formatMoney(curve.finalPL)}
+          signed
+          value={formatMoney(curve.finalPL, { sign: "always" })}
           sub={fromTrading === null ? undefined : `${(fromTrading * 100).toFixed(0)}% of the balance`}
         />
         <Stat
           label="Cumulative R"
-          value={`${curve.finalR >= 0 ? "+" : ""}${curve.finalR.toFixed(1)}R`}
+          signed
+          value={formatR(curve.finalR, 1)}
           sub={`over ${curve.tradesWithR} of ${countOf(curve.trades, "trade")}`}
         />
       </div>
@@ -104,7 +109,7 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
               formatter={(value, name) => {
                 const amount = Number(value);
                 if (name === "cumulativeR") {
-                  return [`${amount >= 0 ? "+" : ""}${amount.toFixed(1)}R`, "Cumulative R"];
+                  return [formatR(amount, 1), "Cumulative R"];
                 }
                 return [
                   formatMoney(amount),
@@ -133,7 +138,7 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
               yAxisId="r"
               type="monotone"
               dataKey="cumulativeR"
-              stroke="var(--color-loss)"
+              stroke="var(--chart-muted)"
               strokeWidth={1.5}
               strokeDasharray="4 3"
               dot={false}
@@ -150,7 +155,7 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
           <span className="h-2 w-4 rounded-full bg-profit" /> From trading
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-4 rounded-full bg-loss" /> Cumulative R (right axis)
+          <span className="h-2 w-4 rounded-full bg-zinc-500 dark:bg-zinc-400" /> Cumulative R (right axis)
         </span>
       </div>
 
@@ -181,9 +186,9 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
 export function PerformanceUpsell() {
   return (
     <Card hoverable={false} className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+      <PanelTitle>
         Performance vs account growth
-      </h2>
+      </PanelTitle>
       <p className="text-sm text-zinc-500">
         Separate what your account did from what your trading did: balance, deposits, profit and
         cumulative R side by side, with drawdown measured so a withdrawal never looks like a

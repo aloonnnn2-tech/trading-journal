@@ -1,9 +1,11 @@
-import { Waves } from "lucide-react";
+import { formatR as r } from "@/lib/format/figure";
 import { Card } from "@/components/ui/Card";
 import { MIN_SEGMENT_TRADES } from "@/lib/segments/engine";
 import { VOL_WINDOW, type RegimeReport } from "@/lib/regime/queries";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 // Performance split by the market volatility each trade closed in.
 //
 // **Volatility only, deliberately.** The trend axis (bull / bear / sideways
@@ -17,19 +19,13 @@ function pct(value: number | null): string {
   return `${(value * 100).toFixed(0)}%`;
 }
 
-function r(value: number | null): string {
-  if (value === null) return "—";
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}R`;
-}
-
 export function RegimePanel({ report }: { report: RegimeReport }) {
   if (!report.available) {
     return (
       <Card hoverable={false} className="flex flex-col gap-2">
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-          <Waves className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
+        <PanelTitle>
           Market conditions
-        </h2>
+        </PanelTitle>
         {/* Said plainly rather than rendering an empty table, which would read
             as "you have no trades" instead of "we couldn't fetch the data". */}
         <p className="text-sm text-zinc-500">
@@ -45,10 +41,9 @@ export function RegimePanel({ report }: { report: RegimeReport }) {
   return (
     <Card hoverable={false} className="flex flex-col gap-3">
       <div>
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-          <Waves className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
+        <PanelTitle>
           Market conditions
-        </h2>
+        </PanelTitle>
         <p className="mt-1 text-sm text-zinc-500">
           Your trades split by how volatile the market was when you closed them, measured on{" "}
           {report.benchmark}.
@@ -64,7 +59,7 @@ export function RegimePanel({ report }: { report: RegimeReport }) {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-zinc-400">
+              <tr className="text-xs text-zinc-400">
                 <th className="py-1 text-left font-medium">Condition</th>
                 <th className="py-1 text-right font-medium">Trades</th>
                 <th className="py-1 text-right font-medium">Win rate</th>
@@ -79,14 +74,14 @@ export function RegimePanel({ report }: { report: RegimeReport }) {
                   <td className="py-1.5 text-right font-mono text-zinc-500">
                     {segment.stats.trades}
                   </td>
-                  <td className="py-1.5 text-right font-mono">{pct(segment.stats.winRate)}</td>
-                  <td className="py-1.5 text-right font-mono">
-                    {r(segment.stats.expectancy)}
+                  <td className="py-1.5 text-right"><Num>{pct(segment.stats.winRate)}</Num></td>
+                  <td className="py-1.5 text-right">
+                    <Num signed>{r(segment.stats.expectancy)}</Num>
                     {/* The expectancy rests on R-bearing trades alone, which
                         can be fewer than the trade count beside it. */}
-                    <span className="ml-1 text-[11px] text-zinc-400">/{segment.stats.withR}</span>
+                    <span className="tnum ml-1 font-mono text-[11px] text-zinc-400">/{segment.stats.withR}</span>
                   </td>
-                  <td className="py-1.5 text-right font-mono">{r(segment.stats.totalR)}</td>
+                  <td className="py-1.5 text-right"><Num signed>{r(segment.stats.totalR)}</Num></td>
                 </tr>
               ))}
             </tbody>
@@ -128,10 +123,9 @@ export function RegimePanel({ report }: { report: RegimeReport }) {
 export function RegimeUpsell() {
   return (
     <Card hoverable={false} className="flex flex-col gap-2">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-        <Waves className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
+      <PanelTitle>
         Market conditions
-      </h2>
+      </PanelTitle>
       <p className="text-sm text-zinc-500">
         See whether you trade better in calm or volatile markets, measured against the S&amp;P and
         matched to the day you closed each trade. Available on the paid plan.

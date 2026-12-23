@@ -10,6 +10,7 @@ import { UsersTable } from "./users-table";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getHeardFromByUser, type HeardFromRow } from "@/lib/onboarding/heard-from-admin";
 import { tallyHeardFrom } from "@/lib/onboarding/heard-from";
+import { Num } from "@/components/ui/Num";
 
 export const metadata: Metadata = {
   title: "Users — Admin",
@@ -89,7 +90,7 @@ export default async function AdminUsersPage() {
               <p className="flex flex-wrap gap-2 text-sm">
                 {heardTally.map((t) => (
                   <span key={t.label} className="rounded-full bg-zinc-500/10 px-2.5 py-0.5 text-zinc-700 dark:text-zinc-300">
-                    {t.label} <span className="font-mono tabular-nums">{t.count}</span>
+                    {t.label} <span className=""><Num>{t.count}</Num></span>
                   </span>
                 ))}
               </p>

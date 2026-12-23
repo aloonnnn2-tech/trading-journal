@@ -28,7 +28,7 @@ export default function PaidPlanPage() {
       <LandingHeader />
 
       <section className="mx-auto w-full max-w-4xl px-6 pt-16 pb-10 sm:px-10">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">
+        <p className="text-xs text-zinc-500">
           The paid plan, in full
         </p>
         <h1 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
@@ -61,7 +61,7 @@ export default function PaidPlanPage() {
                     <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
                       {f.name}
                     </h3>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                    <span className="text-xs text-zinc-400 dark:text-zinc-500">
                       Found under {f.where}
                     </span>
                   </div>
@@ -75,7 +75,7 @@ export default function PaidPlanPage() {
                       labelling them is what makes that possible. */}
                   <dl className="mt-5 flex flex-col gap-4 border-t border-zinc-200 pt-5 dark:border-subtle">
                     <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                      <dt className="text-xs text-zinc-400 dark:text-zinc-500">
                         How it works
                       </dt>
                       <dd className="mt-1.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -83,7 +83,7 @@ export default function PaidPlanPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                      <dt className="text-xs text-zinc-400 dark:text-zinc-500">
                         How to use it
                       </dt>
                       <dd className="mt-1.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">

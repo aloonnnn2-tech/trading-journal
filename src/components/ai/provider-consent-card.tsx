@@ -49,7 +49,7 @@ export function ProviderConsentCard({
         <button
           onClick={onAccept}
           disabled={saving}
-          className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
         >
           {saving ? "Saving..." : "I understand. Send it"}
         </button>

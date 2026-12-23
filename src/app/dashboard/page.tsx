@@ -12,13 +12,14 @@ import { computeAttentionStreak } from "@/lib/trades/streak";
 import { getUserSettings } from "@/lib/settings/queries";
 import { localDateParts } from "@/lib/dates/local-day";
 import type { Trade } from "@/lib/trades/types";
-import { Wallet, Clock, Activity, CheckCircle2, Target, Flame } from "lucide-react";
 import { PerformanceChart } from "./performance-chart";
 import { MonthlyCalendar } from "./monthly-calendar";
 import { DashboardGrid } from "./dashboard-grid";
 import { AccountCashCard } from "./account-cash-card";
 import { StatCard } from "@/components/ui/StatCard";
-import { StaggerGrid } from "@/components/motion/StaggerGrid";
+import { InfoTip } from "@/components/ui/InfoTip";
+import { Num } from "@/components/ui/Num";
+import { Ticker } from "@/components/ui/Ticker";
 import { QuickTradeButton } from "@/app/trades/new-trade-button";
 import { ImportFirstTrade } from "@/app/trades/import-first-trade";
 import { TrackPageView } from "@/components/track-page-view";
@@ -87,61 +88,43 @@ export default async function DashboardPage() {
       {/* "Closed trades 1" beside a blank win rate, explained. */}
       <MissingExitDateNotice missing={missingExitDate} />
 
-      {/* Phones: two columns (seven cards one-per-row was a screen and a half
-          of scrolling), with the cash card -- the one with buttons -- across
-          both. */}
-      <StaggerGrid className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3 xl:grid-cols-6 [&>*:first-child]:col-span-2 sm:[&>*:first-child]:col-span-1">
-        <AccountCashCard
-          initialBalance={accountBalance}
-          initialTransactions={accountTransactions}
-        />
-        <StatCard
-          label="Today's P/L"
-          value={formatMoney(todayPL)}
-          tone={todayPL > 0 ? "positive" : todayPL < 0 ? "negative" : "neutral"}
-          colorValue
-          icon={Wallet}
-          iconClass={
-            todayPL > 0
-              ? "bg-profit/10 text-profit"
-              : todayPL < 0
-                ? "bg-loss/10 text-loss"
-                : "bg-primary/10 text-primary"
-          }
-        />
-        <StatCard
-          label="Pending orders"
-          value={String(counts.pending)}
-          icon={Clock}
-          iconClass="bg-amber-500/10 text-amber-500"
-        />
-        <StatCard
-          label="Open trades"
-          value={String(counts.open)}
-          icon={Activity}
-          iconClass="bg-primary/10 text-primary"
-        />
-        <StatCard
-          label="Closed trades"
-          value={String(counts.closed)}
-          icon={CheckCircle2}
-          iconClass="bg-accent/10 text-accent"
-        />
-        <StatCard
-          label="Win rate"
-          value={winRate.rate === null ? "—" : `${(winRate.rate * 100).toFixed(0)}%`}
-          meter={winRate.rate ?? undefined}
-          icon={Target}
-          iconClass="bg-profit/10 text-profit"
-        />
-        <StatCard
-          label="Needs-attention streak"
-          value={`${attentionStreak} ${attentionStreak === 1 ? "day" : "days"}`}
-          tooltip="Consecutive days with at least one trade that has every required field filled in. A day with no trades, or with only incomplete ones, breaks the streak."
-          icon={Flame}
-          iconClass="bg-primary/10 text-primary"
-        />
-      </StaggerGrid>
+      <section className="flex flex-col gap-3">
+        <h2 className="sr-only">Key figures</h2>
+        {/* Five in one row; two to a row on a phone, with the cash card -- the
+            one with buttons, so also the widest on a desktop -- across both. */}
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-[1fr_1fr_1fr_1fr_1.4fr] [&>*:last-child]:col-span-2 lg:[&>*:last-child]:col-span-1">
+          <StatCard
+            label="Net P/L"
+            value={formatMoney(accountBalance.tradePL, { sign: "always" })}
+            signed
+            tooltip="Everything your trades have made or lost so far, including shares already sold from positions that are still open."
+          />
+          <StatCard
+            label="Win rate"
+            value={winRate.rate === null ? "—" : `${(winRate.rate * 100).toFixed(0)}%`}
+          />
+          <StatCard label="Open trades" value={String(counts.open)} />
+          <StatCard label="Closed trades" value={String(counts.closed)} />
+          <AccountCashCard initialBalance={accountBalance} initialTransactions={accountTransactions} />
+        </div>
+        <ul className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-zinc-500 dark:text-zinc-400">
+          <li>
+            Today&apos;s P/L <Num signed>{formatMoney(todayPL, { sign: "always" })}</Num>
+          </li>
+          <li>
+            Pending orders <Num className="text-zinc-900 dark:text-zinc-100">{counts.pending}</Num>
+          </li>
+          <li className="flex items-center gap-1.5">
+            <span>
+              Needs-attention streak{" "}
+              <span className="text-zinc-900 dark:text-zinc-100">
+                <Num>{attentionStreak}</Num> {attentionStreak === 1 ? "day" : "days"}
+              </span>
+            </span>
+            <InfoTip text="Consecutive days with at least one trade that has every required field filled in. A day with no trades, or with only incomplete ones, breaks the streak." />
+          </li>
+        </ul>
+      </section>
 
       <DashboardGrid
         initialLayout={settings.dashboard_layout}
@@ -172,19 +155,17 @@ function RecentTradesList({ trades }: { trades: Trade[] }) {
             className="flex items-center justify-between gap-3 rounded-md px-2 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <span className="font-mono text-[13px] font-medium tracking-tight text-zinc-900 dark:text-zinc-100">
-                {trade.ticker || "—"}
+              <span className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+                <Ticker>{trade.ticker}</Ticker>
               </span>
-              <span className="rounded-full border border-zinc-200 px-1.5 py-px text-[10px] uppercase tracking-wide text-zinc-500 dark:border-subtle">
+              <span className="text-xs capitalize text-zinc-500">
                 {trade.status}
               </span>
             </span>
             {trade.dollar_pl !== null && (
-              <span
-                className={`tnum font-mono text-[13px] ${trade.dollar_pl >= 0 ? "text-profit" : "text-loss"}`}
-              >
+              <Num signed className="shrink-0 text-sm">
                 {formatMoney(trade.dollar_pl, { sign: "always" })}
-              </span>
+              </Num>
             )}
           </Link>
         </li>
@@ -200,36 +181,26 @@ function BestWorstSetup({ best, worst }: { best: SetupStats | null; worst: Setup
 
   return (
     <div className="flex flex-col gap-3">
-      <SetupRow label="Best setup" stats={best} tone="positive" />
-      {worst && <SetupRow label="Worst setup" stats={worst} tone="negative" />}
+      <SetupRow label="Best setup" stats={best} />
+      {worst && <SetupRow label="Worst setup" stats={worst} />}
     </div>
   );
 }
 
-function SetupRow({
-  label,
-  stats,
-  tone,
-}: {
-  label: string;
-  stats: SetupStats;
-  tone: "positive" | "negative";
-}) {
+function SetupRow({ label, stats }: { label: string; stats: SetupStats }) {
   return (
     <div className="rounded-lg border border-zinc-100 px-3 py-2.5 dark:border-subtle">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">{label}</p>
-        <p className={`tnum font-mono text-[13px] ${tone === "positive" ? "text-profit" : "text-loss"}`}>
-          {formatMoney(stats.totalPL, { sign: "always" })}
-        </p>
+        <p className="text-xs text-zinc-500">{label}</p>
+        <Num signed className="text-sm">{formatMoney(stats.totalPL, { sign: "always" })}</Num>
       </div>
       <p className="mt-1 text-sm font-medium capitalize text-zinc-900 dark:text-zinc-100">
         {stats.tag.replace(/_/g, " ")}
       </p>
       <div className="mt-2 flex items-center gap-2">
-        <div className="h-1 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+        <div className="h-1 flex-1 bg-zinc-200 dark:bg-zinc-800">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-primary to-accent"
+            className="h-full bg-zinc-500 dark:bg-zinc-400"
             style={{ width: `${((stats.winRate ?? 0) * 100).toFixed(0)}%` }}
           />
         </div>
@@ -251,8 +222,11 @@ function RecentNotesList({ notes }: { notes: RecentNote[] }) {
       {notes.map((note, i) => (
         <li key={`${note.tradeId}-${i}`}>
           <Link href={`/trades/${note.tradeId}`} className="block rounded-md px-2 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/60">
-            <p className="text-[11px] uppercase tracking-wide text-zinc-500">
-              <span className="font-mono font-medium text-zinc-600 dark:text-zinc-400">{note.ticker || "—"}</span> · {note.label}
+            <p className="text-xs text-zinc-500">
+              <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                <Ticker>{note.ticker}</Ticker>
+              </span>{" "}
+              · {note.label}
             </p>
             <p className="mt-0.5 line-clamp-2 text-sm text-zinc-700 dark:text-zinc-300">{note.text}</p>
           </Link>
@@ -275,8 +249,8 @@ function RecentEmotionsList({ entries }: { entries: EmotionHistoryEntry[] }) {
             href={`/trades/${entry.tradeId}`}
             className="flex flex-wrap items-center justify-between gap-2 rounded-md px-2 py-2.5 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
           >
-            <span className="font-mono text-[13px] font-medium text-zinc-900 dark:text-zinc-100">
-              {entry.ticker || "—"}
+            <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              <Ticker>{entry.ticker}</Ticker>
             </span>
             <span className="flex flex-wrap gap-1 text-xs text-zinc-500">
               {entry.before.map((e) => (

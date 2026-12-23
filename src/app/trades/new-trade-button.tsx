@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { BodyPortal } from "@/components/ui/BodyPortal";
+import { MENU_ITEM } from "@/components/ui/Menu";
 import { FormError } from "@/components/form-error";
 import { failureMessage } from "@/lib/api/failure-message";
 import { useDialog } from "@/lib/a11y/use-dialog";
@@ -23,7 +25,7 @@ const inputClass =
 const labelClass = "mb-1 block text-xs font-medium text-zinc-500";
 
 /** `label` for the empty-journal banner (4D); the header keeps the default. */
-export function AddTradeButton({ label = "+ Add trade" }: { label?: string } = {}) {
+export function AddTradeButton({ label = "Add trade", asMenuItem = false }: { label?: string; asMenuItem?: boolean } = {}) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +69,13 @@ export function AddTradeButton({ label = "+ Add trade" }: { label?: string } = {
       <button
         onClick={handleClick}
         disabled={loading}
-        className="rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-500 disabled:opacity-50"
+        // Keeps a menu open while it works, so "Creating..." and any error show.
+        data-keep-open
+        className={
+          asMenuItem
+            ? MENU_ITEM
+            : "rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-500 disabled:opacity-50"
+        }
       >
         {loading ? "Creating..." : label}
       </button>
@@ -76,7 +84,13 @@ export function AddTradeButton({ label = "+ Add trade" }: { label?: string } = {
   );
 }
 
-export function QuickTradeButton({ accountBalance = null }: { accountBalance?: number | null }) {
+export function QuickTradeButton({
+  accountBalance = null,
+  asMenuItem = false,
+}: {
+  accountBalance?: number | null;
+  asMenuItem?: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -288,7 +302,11 @@ export function QuickTradeButton({ accountBalance = null }: { accountBalance?: n
       setExitDate(today);
       setOpen(true);
     };
-    const showing = () => (buttonRef.current?.getClientRects().length ?? 0) > 0;
+    // In a menu, the menu's own button is what shows; the form is portalled out.
+    const showing = () => {
+      const el = buttonRef.current?.closest("[data-menu]") ?? buttonRef.current;
+      return (el?.getClientRects().length ?? 0) > 0;
+    };
     const onRequest = (e: Event) => {
       const detail = (e as CustomEvent<{ handled: boolean }>).detail;
       if (!detail || detail.handled || !showing()) return;
@@ -313,11 +331,16 @@ export function QuickTradeButton({ accountBalance = null }: { accountBalance?: n
         ref={buttonRef}
         data-tour-id="dashboard-quick-trade"
         onClick={openForm}
-        className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 shadow-[0_1px_2px_rgba(28,27,24,0.2)] hover:brightness-110"
+        className={
+          asMenuItem
+            ? MENU_ITEM
+            : "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:brightness-110 dark:text-zinc-950"
+        }
       >
         Quick trade
       </button>
 
+      <BodyPortal>
       <AnimatePresence>
         {open && (
           <motion.div
@@ -534,6 +557,7 @@ export function QuickTradeButton({ accountBalance = null }: { accountBalance?: n
           </motion.div>
         )}
       </AnimatePresence>
+      </BodyPortal>
     </>
   );
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { Num } from "@/components/ui/Num";
+import { Ticker } from "@/components/ui/Ticker";
 import Link from "next/link";
 import { useCallback, useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
@@ -139,7 +141,7 @@ export function TradeList({
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="truncate font-semibold text-zinc-900 dark:text-zinc-50">{trade.ticker || "Untitled"}</span>
+                  <span className="truncate font-semibold text-zinc-900 dark:text-zinc-50"><Ticker>{trade.ticker}</Ticker></span>
                   <ResultBadge result={trade.result} status={trade.status} />
                 </div>
                 <p className="mt-0.5 truncate text-xs text-zinc-500">
@@ -150,8 +152,8 @@ export function TradeList({
                 </p>
               </div>
               {trade.dollar_pl !== null ? (
-                <span className={`tnum shrink-0 font-mono text-sm ${trade.dollar_pl >= 0 ? "text-profit" : "text-loss"}`}>
-                  {formatMoney(trade.dollar_pl, { sign: "always" })}
+                <span className="shrink-0 text-sm">
+                  <Num signed>{formatMoney(trade.dollar_pl, { sign: "always" })}</Num>
                 </span>
               ) : (
                 <span className="shrink-0 text-xs capitalize text-zinc-500">{trade.status}</span>
@@ -163,7 +165,7 @@ export function TradeList({
 
       <div className="hidden overflow-x-auto rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card sm:block">
         <table className="min-w-full text-left text-sm">
-          <thead className="border-b border-zinc-200 dark:border-subtle text-xs uppercase text-zinc-500">
+          <thead className="border-b border-zinc-200 dark:border-subtle text-xs text-zinc-500">
             <tr>
               <th className="px-4 py-3">Ticker</th>
               <th className="px-4 py-3">Status</th>
@@ -192,9 +194,9 @@ export function TradeList({
                     <Link
                       href={`/trades/${trade.id}`}
                       data-trade-link={trade.id}
-                      className="font-mono font-semibold uppercase text-zinc-900 dark:text-zinc-100 hover:text-primary"
+                      className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-primary"
                     >
-                      {trade.ticker || "Untitled"}
+                      <Ticker>{trade.ticker}</Ticker>
                     </Link>
                     {trade.mode === "investment" && (
                       <span className="ml-2 text-xs text-zinc-500">(Investment)</span>
@@ -221,18 +223,16 @@ export function TradeList({
                   {/* Planned reward against planned risk. Unlike P/L it's known
                       before the trade is over, so it's the one number here that
                       says something about a position still open. */}
-                  <td data-num className="tnum px-4 py-3 font-mono text-zinc-600 dark:text-zinc-400">
+                  <td data-num className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
                     {trade.risk_reward_ratio != null ? (
-                      `${trade.risk_reward_ratio.toFixed(2)}`
+                      <Num>{trade.risk_reward_ratio.toFixed(2)}</Num>
                     ) : (
-                      <span className="font-sans text-zinc-400 dark:text-zinc-600">—</span>
+                      <span className="text-zinc-400 dark:text-zinc-600">—</span>
                     )}
                   </td>
                   <td data-num className="px-4 py-3">
                     {trade.dollar_pl !== null ? (
-                      <span className={`tnum font-mono ${trade.dollar_pl >= 0 ? "text-profit" : "text-loss"}`}>
-                        {formatMoney(trade.dollar_pl, { sign: "always" })}
-                      </span>
+                      <Num signed>{formatMoney(trade.dollar_pl, { sign: "always" })}</Num>
                     ) : (
                       <span className="text-zinc-400 dark:text-zinc-600">—</span>
                     )}

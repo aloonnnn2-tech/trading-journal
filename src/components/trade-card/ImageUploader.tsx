@@ -291,7 +291,7 @@ export function ImageUploader({
 
           {result.extra.length > 0 && (
             <div className="mb-3 border-t border-primary/20 pt-2">
-              <p className="mb-1 text-[10px] uppercase tracking-wide text-zinc-500 dark:text-zinc-400">Also read (no field to save)</p>
+              <p className="mb-1 text-xs text-zinc-500 dark:text-zinc-400">Also read (no field to save)</p>
               <div className="flex flex-wrap gap-x-3 gap-y-1">
                 {result.extra.map((e) => (
                   <span key={e.key} className="text-[11px] text-zinc-500 dark:text-zinc-400">

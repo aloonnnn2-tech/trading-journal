@@ -144,7 +144,7 @@ export function UsersTable({
         <table className="w-full border-collapse text-left text-sm">
           <thead className="bg-zinc-50 dark:bg-zinc-950/40">
             <tr className="border-b border-zinc-200 dark:border-subtle">
-              <th className="px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <th className="px-4 py-2.5 text-xs font-semibold text-zinc-900">
                 User
               </th>
               {COLUMNS.map((c) => (
@@ -153,7 +153,7 @@ export function UsersTable({
                     type="button"
                     onClick={() => toggleSort(c.key)}
                     title={c.hint}
-                    className={`text-xs font-semibold uppercase tracking-wide hover:text-zinc-900 dark:hover:text-zinc-100 ${
+                    className={`text-xs font-medium hover:text-zinc-900 dark:hover:text-zinc-100 ${
                       sortKey === c.key ? "text-primary" : "text-zinc-500"
                     }`}
                   >
@@ -162,7 +162,7 @@ export function UsersTable({
                   </button>
                 </th>
               ))}
-              <th className="px-3 py-2.5 text-right text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <th className="px-3 py-2.5 text-right text-xs font-semibold text-zinc-900">
                 Analytics
               </th>
             </tr>

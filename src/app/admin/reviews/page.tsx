@@ -9,6 +9,8 @@ import { Card } from "@/components/ui/Card";
 import { Stars } from "@/components/reviews/StarInput";
 import { AdminTabs } from "../admin-tabs";
 import { ReviewsTable } from "./reviews-table";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 
 export const metadata: Metadata = {
   title: "Reviews — Admin",
@@ -56,11 +58,11 @@ export default async function AdminReviewsPage() {
         <>
           <Card hoverable={false} className="flex flex-wrap items-center gap-x-10 gap-y-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Reviews</p>
-              <p className="tnum font-mono text-2xl font-semibold text-zinc-900 dark:text-zinc-50">{total}</p>
+              <PanelTitle as="p">Reviews</PanelTitle>
+              <p className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50"><Num>{total}</Num></p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Average</p>
+              <PanelTitle as="p">Average</PanelTitle>
               <p className="tnum flex items-center gap-2 font-mono text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
                 {total ? average.toFixed(1) : "—"}
                 {total > 0 && <Stars rating={Math.round(average)} />}
@@ -76,7 +78,7 @@ export default async function AdminReviewsPage() {
                       style={{ width: total ? `${(count / total) * 100}%` : "0%" }}
                     />
                   </span>
-                  <span className="tnum font-mono">{count}</span>
+                  <span className=""><Num>{count}</Num></span>
                 </li>
               ))}
             </ul>

@@ -185,7 +185,7 @@ export function AnswerText({ text }: { text: string }) {
       blocks.push(
         <h3
           key={`h${key++}`}
-          className="text-[13px] font-semibold uppercase tracking-[0.04em] text-zinc-900 dark:text-zinc-50"
+          className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-50"
         >
           {renderInline(heading[2], `h${key}`)}
         </h3>,

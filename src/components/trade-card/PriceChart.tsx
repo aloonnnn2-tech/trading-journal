@@ -37,9 +37,10 @@ import {
   tradeMoment,
   candleMoment,
 } from "@/lib/market-data/trade-window";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 const inputClass =
-  "rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary font-mono";
+  "rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
 
 // How often to re-poll while watching for an auto-execution trigger. The
 // server response is itself cached for 300s (see the candles route), so
@@ -609,12 +610,12 @@ export function PriceChart({
   if (!ticker.trim()) return null;
 
   return (
-    <Card standalone={false} hoverable={false} className="p-0">
+    <Card hoverable={false} className="p-0">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-5 py-3 dark:border-subtle">
         <div className="flex items-center gap-2.5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+          <PanelTitle>
             Chart
-          </h2>
+          </PanelTitle>
           {currentPrice != null && (
             <span className="tnum flex items-center gap-1.5 font-mono text-xs text-zinc-600 dark:text-zinc-400">
               {watchForAutoExecution && (
@@ -628,7 +629,7 @@ export function PriceChart({
               )}
               ${currentPrice.toLocaleString(undefined, { maximumFractionDigits: 8 })}
               {quoteTime && (
-                <span className="text-zinc-400" title="When Yahoo last updated this price. Quotes can be delayed.">
+                <span className="font-sans text-zinc-500" title="When Yahoo last updated this price. Quotes can be delayed.">
                   as of {formatQuoteAge(quoteTime)}
                 </span>
               )}

@@ -40,7 +40,7 @@ export function ProposalCard({ proposal: initial }: { proposal: ProposalView }) 
       <p className="flex items-start gap-2 text-sm font-medium text-zinc-900 dark:text-zinc-50">
         <PencilLine className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2} />
         <span>
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+          <span className="block text-xs font-semibold text-zinc-900">
             Suggested change
           </span>
           {display.title}

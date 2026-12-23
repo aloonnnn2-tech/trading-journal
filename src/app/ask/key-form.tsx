@@ -12,6 +12,7 @@ import {
   type AIProviderName,
   type StoredApiKey,
 } from "@/lib/ai-keys/types";
+import { Num } from "@/components/ui/Num";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
@@ -127,7 +128,7 @@ export function KeyForm({
           {/* Naming the model up front matters here: it decides both answer
               quality and, on the paid providers, what the user is billed. */}
           <span className="text-xs text-zinc-500">
-            Starts on <span className="font-mono">{PROVIDER_MODELS[provider]}</span> (or the next model {PROVIDER_LABELS[provider]}{" "}
+            Starts on <span className=""><Num>{PROVIDER_MODELS[provider]}</Num></span> (or the next model {PROVIDER_LABELS[provider]}{" "}
             still offers). You can pick another after saving.
           </span>
         </div>
@@ -190,7 +191,7 @@ export function KeyForm({
       <button
         type="submit"
         disabled={saving || !key.trim()}
-        className="w-fit rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+        className="w-fit rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
       >
         {saving ? "Checking key..." : "Save key"}
       </button>

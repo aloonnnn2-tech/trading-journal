@@ -1,5 +1,6 @@
 "use client";
 
+import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import Link from "next/link";
 import { formatMoney } from "@/lib/format/money";
@@ -13,7 +14,7 @@ const GRID = "grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-[minmax(9rem,1fr)_4.
 
 export function StatHeader({ first }: { first: string }) {
   return (
-    <div className={`${GRID} hidden border-b border-zinc-100 pb-1.5 text-[11px] uppercase tracking-wide text-zinc-400 dark:border-subtle dark:text-zinc-500 sm:grid`}>
+    <div className={`${GRID} hidden border-b border-zinc-100 pb-1.5 text-xs text-zinc-400 dark:border-subtle dark:text-zinc-500 sm:grid`}>
       <span>{first}</span>
       <span className="text-right">Trades</span>
       <span className="text-right">Win rate</span>
@@ -24,11 +25,11 @@ export function StatHeader({ first }: { first: string }) {
   );
 }
 
-function Cell({ label, children, tone }: { label: string; children: React.ReactNode; tone?: string }) {
+function Cell({ label, children, signed }: { label: string; children: string | number; signed?: boolean }) {
   return (
-    <span className={`tnum font-mono text-sm sm:text-right ${tone ?? "text-zinc-600 dark:text-zinc-400"}`}>
-      <span className="mr-1 font-sans text-[11px] text-zinc-400 sm:hidden">{label}</span>
-      {children}
+    <span className="text-sm text-zinc-600 dark:text-zinc-400 sm:text-right">
+      <span className="mr-1 text-[11px] text-zinc-400 sm:hidden">{label}</span>
+      <Num signed={signed}>{children}</Num>
     </span>
   );
 }
@@ -50,8 +51,8 @@ export function StatRow({ row, link = true }: { row: EmotionRow; link?: boolean 
       </span>
       <Cell label="Trades">{s.trades}</Cell>
       <Cell label="Win">{pct(s.winRate)}</Cell>
-      <Cell label="Avg R">{s.withR > 0 ? formatR(s.expectancy) : "—"}</Cell>
-      <Cell label="P/L" tone={s.totalPL >= 0 ? "text-profit" : "text-loss"}>
+      <Cell label="Avg R" signed>{s.withR > 0 ? formatR(s.expectancy) : "—"}</Cell>
+      <Cell label="P/L" signed>
         {formatMoney(s.totalPL, { sign: "always" })}
       </Cell>
       <Cell label="PF">{s.profitFactor == null ? "—" : s.profitFactor.toFixed(2)}</Cell>

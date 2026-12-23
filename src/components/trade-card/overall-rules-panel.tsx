@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { tally } from "@/lib/overall-rules/evaluate";
 import type { CheckOutcome, RuleCheck } from "@/lib/overall-rules/types";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // The trade against the user's overall rules (0081). A server component: the
 // page has already worked everything out (src/lib/overall-rules/load.ts).
@@ -30,11 +31,11 @@ export function OverallRulesPanel({
   const t = tally(checks);
 
   return (
-    <Card standalone={false} data-shot="overall-rules" className="flex flex-col gap-3">
+    <Card data-shot="overall-rules" className="flex flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">Your rules</h2>
+        <PanelTitle>Your rules</PanelTitle>
         {t.score !== null && (
-          <span className="font-mono text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+          <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
             Kept {t.followed}/{t.followed + t.broken}
             <span className="ml-1.5 text-zinc-400">({Math.round(t.score * 100)}%)</span>
           </span>
@@ -58,7 +59,7 @@ export function OverallRulesPanel({
             return (
               <li key={check.rule.id} className="flex items-start gap-2 text-sm">
                 <span
-                  className={`mt-0.5 w-4 shrink-0 text-center font-mono ${mark.className}`}
+                  className={`mt-0.5 w-4 shrink-0 text-center ${mark.className}`}
                   title={mark.label}
                   aria-label={mark.label}
                 >

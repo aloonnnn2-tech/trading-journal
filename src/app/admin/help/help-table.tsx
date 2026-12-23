@@ -97,7 +97,7 @@ export function HelpTable({
           className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide ${STATUS_STYLE[r.status]}`}>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[r.status]}`}>
               {r.status}
             </span>
             <span className="font-medium text-zinc-900 dark:text-zinc-100">{topicLabel(r.topic)}</span>

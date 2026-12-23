@@ -14,13 +14,17 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
     );
   }
 
+  // The line takes the sign of where it ends: a losing total isn't green.
+  const last = data[data.length - 1].cumulative;
+  const colour = last > 0 ? CHART.pos : last < 0 ? CHART.neg : CHART.ref;
+
   return (
     <ResponsiveContainer width="100%" height={220}>
       <AreaChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
         <defs>
           <linearGradient id="perfWash" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={CHART.pos} stopOpacity={0.14} />
-            <stop offset="100%" stopColor={CHART.pos} stopOpacity={0.02} />
+            <stop offset="0%" stopColor={colour} stopOpacity={0.14} />
+            <stop offset="100%" stopColor={colour} stopOpacity={0.02} />
           </linearGradient>
         </defs>
         <CartesianGrid stroke={CHART.grid} strokeWidth={1} vertical={false} />
@@ -51,7 +55,7 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
         <Area
           type="monotone"
           dataKey="cumulative"
-          stroke={CHART.pos}
+          stroke={colour}
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"

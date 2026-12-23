@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
 import { useRouter } from "next/navigation";
-import { Tags } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import type { Suggestion } from "@/lib/mistakes/suggestions";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Tags the app noticed, offered rather than applied.
 //
@@ -75,12 +75,11 @@ export function TagSuggestionsPanel({
   }
 
   return (
-    <Card standalone={false} className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-3">
       <div>
-        <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-          <Tags className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
+        <PanelTitle>
           Suggested tags
-        </h2>
+        </PanelTitle>
         <p className="mt-1 text-sm text-zinc-500">
           Things this trade&rsquo;s own numbers point at. Nothing is added to your journal until
           you say so.

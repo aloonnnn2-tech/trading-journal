@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from "react";
 import { FormError } from "@/components/form-error";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { ProviderConsentCard } from "@/components/ai/provider-consent-card";
 import { PeriodReviewCard } from "@/components/ai-review/period-review-card";
@@ -359,7 +358,7 @@ export function ReviewsManager({
             <div className="mt-2 flex items-center gap-3">
               <button
                 onClick={() => generate()}
-                className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110"
+                className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110"
               >
                 Yes, analyse it
               </button>
@@ -378,9 +377,8 @@ export function ReviewsManager({
                 preview && preview.trades > CONFIRM_ABOVE_TRADES ? setConfirming(true) : generate()
               }
               disabled={!canGenerate}
-              className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
             >
-              <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
               {running
                 ? "Analyzing..."
                 : preview && preview.trades > 0
@@ -416,7 +414,7 @@ export function ReviewsManager({
 
       {reviews.length > 1 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+          <span className="text-xs font-semibold text-zinc-900">
             Previous
           </span>
           {reviews.map((r) => (

@@ -1,5 +1,6 @@
 "use client";
 
+import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
 import { Trash2 } from "lucide-react";
@@ -88,11 +89,9 @@ function ProgressRow({
         </div>
         <div className="flex items-center gap-3">
           <span
-            className={`font-mono text-sm ${
-              met === null ? "text-zinc-400" : met ? "text-profit" : "text-zinc-900 dark:text-zinc-100"
-            }`}
+            className={`text-sm ${met === null ? "text-zinc-400" : "text-zinc-900 dark:text-zinc-100"}`}
           >
-            {formatValue(progress)}
+            <Num>{formatValue(progress)}</Num>
           </span>
           <button
             onClick={() => onDelete(goal)}
@@ -112,7 +111,7 @@ function ProgressRow({
         <>
           <div className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
             <div
-              className={`h-full rounded-full ${met ? "bg-profit" : "bg-primary"}`}
+              className="h-full rounded-full bg-zinc-700 dark:bg-zinc-300"
               style={{ width: `${fraction * 100}%` }}
             />
           </div>
@@ -358,7 +357,7 @@ export function GoalManager({
           <button
             onClick={addGoal}
             disabled={saving || (kind === "reduction" && mistakeLabels.length === 0)}
-            className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
+            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
           >
             {saving ? "Saving..." : "Add goal"}
           </button>

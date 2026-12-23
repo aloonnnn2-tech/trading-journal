@@ -442,7 +442,7 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
 
                   <div className="my-1 border-t border-zinc-200 dark:border-subtle" />
                   <p
-                    className="px-3 pb-1 pt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500"
+                    className="px-3 pb-1 pt-1.5 text-xs text-zinc-400 dark:text-zinc-500"
                   >
                     Guided tours
                   </p>

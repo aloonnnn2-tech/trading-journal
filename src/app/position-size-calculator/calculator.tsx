@@ -107,7 +107,7 @@ export function PositionSizeCalculator() {
 
       <section aria-label="Results" className={CARD}>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">Shares to buy</p>
+          <p className="text-xs text-zinc-500">Shares to buy</p>
           <p className="mt-1 text-5xl font-semibold tracking-tight tabular-nums text-zinc-900 transition-opacity dark:text-zinc-50">
             {r ? r.shares.toLocaleString("en-US") : DASH}
           </p>
@@ -117,7 +117,7 @@ export function PositionSizeCalculator() {
         <StatList stats={stats} />
 
         <table className="w-full text-sm tabular-nums">
-          <caption className="mb-2 text-left font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+          <caption className="mb-2 text-left text-xs text-zinc-500">
             Price levels
           </caption>
           <thead>

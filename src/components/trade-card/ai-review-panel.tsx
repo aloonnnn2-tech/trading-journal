@@ -4,7 +4,6 @@ import { useRef, useState } from "react";
 import { FormError } from "@/components/form-error";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
 import { Card } from "@/components/ui/Card";
 import { ProviderConsentCard } from "@/components/ai/provider-consent-card";
 import { TradeReviewCard } from "@/components/ai-review/trade-review-card";
@@ -18,6 +17,7 @@ import { ReviewThread } from "@/components/ai-review/review-thread";
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
 import { signalReviewWow } from "@/lib/reviews/signals";
 import { NETWORK_FAILURE } from "@/lib/api/failure-message";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 // The AI Trade Review entry point, rendered as a sibling of the trade card
 // rather than inside it. TradeCard is a 900-line form with its own autosave
 // lifecycle; a panel that only reads the trade id has no business being
@@ -30,11 +30,10 @@ import { NETWORK_FAILURE } from "@/lib/api/failure-message";
 
 function PanelShell({ children }: { children: React.ReactNode }) {
   return (
-    <Card standalone={false} className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-        <Sparkles className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
+    <Card className="flex flex-col gap-3">
+      <PanelTitle>
         AI Trade Review
-      </h2>
+      </PanelTitle>
       {children}
     </Card>
   );
@@ -329,9 +328,8 @@ export function AiReviewPanel({
             <button
               onClick={generate}
               disabled={running || !selected}
-              className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
             >
-              <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
               {running ? "Analyzing..." : error ? "Retry" : "AI Review"}
             </button>
 

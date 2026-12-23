@@ -75,7 +75,7 @@ export function FolderManager({ initialFolders }: { initialFolders: Folder[] }) 
         <button
           type="submit"
           disabled={loading || !name.trim()}
-          className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
         >
           {loading ? "Adding..." : "+ Add"}
         </button>

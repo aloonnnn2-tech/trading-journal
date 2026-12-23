@@ -22,6 +22,8 @@ import {
   type FeeForm,
 } from "@/lib/commissions/fee-form";
 import { FormError } from "@/components/form-error";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 
 // "Create my own" -- and the same form for editing a fee or checking a
 // broker preset before saving. Questions in a trader's words, a calculator
@@ -259,7 +261,7 @@ export function FeeEditor({
               key figures ride along above the tab bar while you answer. */}
           <div className="sticky bottom-[calc(var(--tabbar-h)+0.5rem)] z-10 -mx-1 flex items-center justify-between gap-3 rounded-lg border border-primary/35 bg-white/95 px-3 py-2 text-xs backdrop-blur dark:bg-card/95 lg:hidden">
             <span className="text-zinc-500">
-              {shares || 0} at ${price || 0}: <span className="font-mono text-zinc-900 dark:text-zinc-50">{formatFee(calc.total)}</span> in fees
+              {shares || 0} at ${price || 0}: <span className="text-zinc-900 dark:text-zinc-50"><Num>{formatFee(calc.total)}</Num></span> in fees
             </span>
             <span className="text-zinc-500">
               Break-even{" "}
@@ -272,7 +274,7 @@ export function FeeEditor({
 
         <aside className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-subtle dark:bg-[var(--band-raised)] sm:p-6 lg:sticky lg:top-20">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Try it</p>
+            <PanelTitle as="p">Try it</PanelTitle>
             <p className="mt-0.5 text-sm text-zinc-500">Changes as you edit the fee.</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -706,7 +708,7 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
   return (
     <div className={`flex justify-between gap-4 ${bold ? "font-semibold text-zinc-900 dark:text-zinc-50" : ""}`}>
       <dt className={bold ? "" : "text-zinc-600 dark:text-zinc-400"}>{label}</dt>
-      <dd className="font-mono">{value}</dd>
+      <dd className=""><Num>{value}</Num></dd>
     </div>
   );
 }

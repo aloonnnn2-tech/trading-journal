@@ -1,3 +1,4 @@
+import { Ticker } from "@/components/ui/Ticker";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -11,12 +12,13 @@ import { formatMoney } from "@/lib/format/money";
 import { ShowMoreOnPhone } from "@/components/mobile/show-more-on-phone";
 import { formatR, pct } from "@/lib/emotions/format";
 import { PhaseTabs, StatHeader, StatRow } from "./stat-rows";
+import { Num } from "@/components/ui/Num";
 
 // Emotion Tracking, rebuilt (2026-10-17). Every figure is from the segments
 // engine (src/lib/emotions/report.ts) and carries its trade count; anything
 // under MIN_SEGMENT_TRADES is shown faded and never called good or bad.
 
-const HEADING = "text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400";
+const HEADING = "text-sm font-semibold text-zinc-900 dark:text-zinc-50";
 
 export default async function EmotionsPage() {
   const userId = await requireUserId();
@@ -36,8 +38,8 @@ export default async function EmotionsPage() {
         </p>
         {report.closedTrades > 0 && (
           <p className="mt-2 text-xs text-zinc-500">
-            Emotions logged on <span className="tnum font-mono">{report.loggedTrades}</span> of{" "}
-            <span className="tnum font-mono">{report.closedTrades}</span> closed trades
+            Emotions logged on <span className=""><Num>{report.loggedTrades}</Num></span> of{" "}
+            <span className=""><Num>{report.closedTrades}</Num></span> closed trades
             {report.loggedTrades < report.closedTrades && ". The more you log, the more this page can tell you"}.
             Faded rows rest on fewer than {MIN_SEGMENT_TRADES} trades.
           </p>
@@ -89,29 +91,29 @@ export default async function EmotionsPage() {
                     className="flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
                   >
                     <span className="text-zinc-900 dark:text-zinc-100">
-                      {entry.ticker || "Untitled"}{" "}
+                      <Ticker>{entry.ticker}</Ticker>{" "}
                       <span className="text-xs text-zinc-500">
                         {entry.date ? new Date(entry.date).toLocaleDateString() : ""}
                       </span>
                     </span>
                     <span className="flex flex-wrap gap-1 text-xs">
                       {entry.before.map((e) => (
-                        <span key={`before-${e}`} className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">
+                        <span key={`before-${e}`} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                           Before: {e}
                         </span>
                       ))}
                       {entry.during.map((e) => (
-                        <span key={`during-${e}`} className="rounded-full bg-amber-500/10 px-2 py-0.5 text-amber-600 dark:text-amber-500">
+                        <span key={`during-${e}`} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                           During: {e}
                         </span>
                       ))}
                       {entry.after.map((e) => (
-                        <span key={`after-${e}`} className="rounded-full bg-accent/10 px-2 py-0.5 text-accent">
+                        <span key={`after-${e}`} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                           After: {e}
                         </span>
                       ))}
                       {entry.intensity !== null && (
-                        <span className="tnum rounded-full bg-zinc-100 px-2 py-0.5 font-mono text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span className="tnum rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
                           {entry.intensity}/10
                         </span>
                       )}
@@ -170,7 +172,7 @@ function TiltCard({ tilt }: { tilt: EmotionReport["tilt"] }) {
               <div key={g.key}>
                 <StatRow row={{ emotion: g.label, stats: g.stats, thin: g.thin, href: "" }} link={false} />
                 {(g.topEmotion || g.sizeVsUsual != null) && g.stats.trades > 0 && (
-                  <p className="-mt-1 pb-2 text-xs text-zinc-500">
+                  <p className="pb-2 pt-1 text-xs text-zinc-500">
                     {g.topEmotion && <>Most often felt: {g.topEmotion}. </>}
                     {g.sizeVsUsual != null && <>Size: {g.sizeVsUsual.toFixed(2)}x your usual.</>}
                   </p>
@@ -194,7 +196,7 @@ function MistakesCard({ mistakes }: { mistakes: EmotionReport["mistakes"] }) {
     <Card hoverable={false} className="flex flex-col gap-3">
       <h2 className={HEADING}>Emotions before mistakes</h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-300">
-        Overall, <span className="tnum font-mono">{pct(mistakes.overallRate)}</span> of your closed trades broke a plan
+        Overall, <Num>{pct(mistakes.overallRate)}</Num> of your closed trades broke a plan
         rule or carry a mistake. By how you felt going in:
       </p>
       {rows.length === 0 ? (
@@ -212,8 +214,8 @@ function MistakesCard({ mistakes }: { mistakes: EmotionReport["mistakes"] }) {
                   {r.emotion}
                   {r.thin && <span className="ml-2 text-[11px] text-zinc-500">few trades</span>}
                 </span>
-                <span className={`tnum font-mono text-sm ${higher ? "text-loss" : "text-zinc-600 dark:text-zinc-400"}`}>
-                  {pct(r.rate)} <span className="font-sans text-xs text-zinc-500">({r.withMistake} of {r.trades})</span>
+                <span className={`text-sm ${higher ? "font-semibold text-zinc-900 dark:text-zinc-50" : "text-zinc-600 dark:text-zinc-400"}`}>
+                  <Num>{pct(r.rate)}</Num> <span className="text-xs font-normal text-zinc-500">({r.withMistake} of {r.trades})</span>
                 </span>
                 {r.topMistakes.length > 0 && (
                   <span className="text-xs text-zinc-500">
@@ -241,7 +243,7 @@ function OverTimeCard({ periods }: { periods: EmotionReport["periods"] }) {
             className="flex flex-col gap-1 border-b border-zinc-100 py-2 last:border-0 dark:border-subtle sm:flex-row sm:items-center sm:gap-4"
           >
             <span className="text-sm text-zinc-900 dark:text-zinc-100 sm:w-36">{p.label}</span>
-            <span className="tnum font-mono text-xs text-zinc-500 sm:w-28">
+            <span className="text-xs text-zinc-500 sm:w-36">
               {countOf(p.trades, "trade")} · {p.logged} logged
             </span>
             <span className="flex flex-1 flex-wrap gap-1 text-xs">
@@ -249,17 +251,17 @@ function OverTimeCard({ periods }: { periods: EmotionReport["periods"] }) {
                 <span className="text-zinc-400">nothing logged</span>
               ) : (
                 p.topEmotions.map((e) => (
-                  <span key={e.emotion} className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">
+                  <span key={e.emotion} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                     {e.emotion} ×{e.count}
                   </span>
                 ))
               )}
             </span>
-            <span className={`tnum font-mono text-sm sm:w-28 sm:text-right ${p.totalPL >= 0 ? "text-profit" : "text-loss"}`}>
-              {formatMoney(p.totalPL, { sign: "always" })}
+            <span className="text-sm sm:w-28 sm:text-right">
+              <Num signed>{formatMoney(p.totalPL, { sign: "always" })}</Num>
             </span>
-            <span className="tnum font-mono text-sm text-zinc-600 dark:text-zinc-400 sm:w-16 sm:text-right">
-              {formatR(p.expectancy)}
+            <span className="text-sm text-zinc-600 dark:text-zinc-400 sm:w-16 sm:text-right">
+              <Num signed>{formatR(p.expectancy)}</Num>
             </span>
           </div>
         ))}

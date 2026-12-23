@@ -8,6 +8,7 @@ import type { RuleStatus, TradeReviewContent } from "@/lib/ai-reviews/schema";
 import type { StoredReview } from "@/lib/ai-reviews/types";
 import { formatDate } from "@/lib/dates/format";
 import { useMounted } from "@/lib/use-mounted";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Renders a validated trade review.
 //
@@ -70,7 +71,7 @@ function Section({
     <div className="border-t border-zinc-200 pt-3 dark:border-subtle">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-1.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+        className="flex w-full items-center gap-1.5 text-left text-xs font-semibold text-zinc-900 hover:text-zinc-700 dark:hover:text-zinc-300"
       >
         {icon}
         {title}
@@ -100,17 +101,15 @@ function Bullets({ items, marker }: { items: string[]; marker: string }) {
 function Callout({
   label,
   text,
-  tone,
 }: {
   label: string;
   text: string;
-  tone: "good" | "bad";
 }) {
   const className =
-    tone === "good" ? "border-profit/30 bg-profit/5" : "border-loss/30 bg-loss/5";
+    "border-zinc-200 dark:border-subtle";
   return (
     <div className={`rounded-lg border px-3 py-2.5 ${className}`}>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">{label}</p>
+      <PanelTitle as="p">{label}</PanelTitle>
       <p className="mt-1 text-sm text-zinc-800 dark:text-zinc-200">{text}</p>
     </div>
   );
@@ -150,7 +149,7 @@ export function TradeReviewCard({
       <div className="flex items-start gap-4">
         <div className="shrink-0 text-center">
           <p className={`text-3xl font-semibold tabular-nums ${scoreTone(c.score)}`}>{c.score}</p>
-          <p className="text-[10px] uppercase tracking-[0.12em] text-zinc-500">/ 100</p>
+          <p className="text-xs text-zinc-500">/ 100</p>
         </div>
         <div className="min-w-0 flex-1">
           <AnswerText text={c.overall_assessment} />
@@ -188,10 +187,10 @@ export function TradeReviewCard({
       {(c.biggest_mistake || c.best_decision) && (
         <div className="grid gap-2 sm:grid-cols-2">
           {c.best_decision && (
-            <Callout label="Best decision" text={c.best_decision} tone="good" />
+            <Callout label="Best decision" text={c.best_decision} />
           )}
           {c.biggest_mistake && (
-            <Callout label="Biggest mistake" text={c.biggest_mistake} tone="bad" />
+            <Callout label="Biggest mistake" text={c.biggest_mistake} />
           )}
         </div>
       )}
@@ -222,7 +221,7 @@ export function TradeReviewCard({
               return (
                 <li key={i} className="flex flex-wrap items-baseline gap-2">
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${style.className}`}
+                    className={`rounded-full border px-2 py-0.5 text-xs font-medium ${style.className}`}
                   >
                     {style.label}
                   </span>
@@ -255,9 +254,9 @@ export function TradeReviewCard({
 
       {actionItems.length > 0 && (
         <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
+          <PanelTitle as="p">
             Next trade
-          </p>
+          </PanelTitle>
           <ol className="mt-1.5 ml-4 flex list-decimal flex-col gap-1 text-sm text-zinc-800 dark:text-zinc-200">
             {actionItems.map((item, i) => (
               <li key={i}>{item}</li>

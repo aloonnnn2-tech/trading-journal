@@ -1,5 +1,6 @@
 "use client";
 
+import { Num } from "@/components/ui/Num";
 import { useId, useState } from "react";
 import { Scissors } from "lucide-react";
 import { Card } from "@/components/ui/Card";
@@ -174,12 +175,12 @@ export function PartialSellsPanel({
   }
 
   return (
-    <Card standalone={false} hoverable={false}>
+    <Card hoverable={false}>
       <section aria-labelledby={`${formId}-title`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2
           id={`${formId}-title`}
-          className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400"
+          className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-50"
         >
           Partial sells
           <InfoTip
@@ -205,9 +206,7 @@ export function PartialSellsPanel({
           {summary.realizedGross != null && (
             <>
               {" "}· Realized by the sales{" "}
-              <span className={summary.realizedGross >= 0 ? "text-profit" : "text-loss"}>
-                {formatMoney(summary.realizedGross, { sign: "always" })}
-              </span>{" "}
+              <Num signed>{formatMoney(summary.realizedGross, { sign: "always" })}</Num>{" "}
               before fees
             </>
           )}
@@ -249,10 +248,10 @@ export function PartialSellsPanel({
                 <div className="flex shrink-0 items-center gap-3">
                   {pl != null && (
                     <span
-                      className={`text-sm tabular-nums ${pl >= 0 ? "text-profit" : "text-loss"}`}
+                      className="text-sm"
                       title={fee != null && fee > 0 ? `After a ${formatMoney(fee)} fee` : "No fee"}
                     >
-                      {formatMoney(pl, { sign: "always" })}
+                      <Num signed>{formatMoney(pl, { sign: "always" })}</Num>
                     </span>
                   )}
                   {confirmingDelete === sale.id ? (
@@ -437,7 +436,7 @@ export function PartialSellsPanel({
             draftPl != null && (
               <p className="text-sm text-zinc-600 dark:text-zinc-400">
                 This sale:{" "}
-                <span className={draftPl >= 0 ? "text-profit" : "text-loss"}>{formatMoney(draftPl, { sign: "always" })}</span>
+                <Num signed>{formatMoney(draftPl, { sign: "always" })}</Num>
                 {draftFee != null && draftFee > 0 ? ` after a ${formatMoney(draftFee)} fee` : ""}
                 {available != null && Number.isFinite(shares) && shares > 0 && shares < available
                   ? ` · ${fmtShares(round(available - shares))} left`

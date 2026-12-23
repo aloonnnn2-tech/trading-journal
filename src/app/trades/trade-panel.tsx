@@ -1,5 +1,7 @@
 "use client";
 
+import { tickerLabel } from "@/lib/trades/ticker-label";
+import { Ticker } from "@/components/ui/Ticker";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, X } from "lucide-react";
@@ -10,6 +12,8 @@ import { AdherenceBlock } from "@/components/trade-card/plan-adherence-panel";
 import { isTypingTarget } from "@/components/keyboard-shortcuts";
 import { ResultBadge } from "./result-badge";
 import { usePreferences } from "@/components/preferences/preferences-provider";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 
 // The trade side panel (Phase 4A). A read-only summary of one trade: the
 // figures, plan adherence from the same helper as the trade page, its
@@ -133,7 +137,7 @@ export function TradePanel({
   }, []);
 
   const data = current.state === "ready" ? current.data : null;
-  const title = data ? data.trade.ticker || "Untitled" : "Trade";
+  const title = data ? tickerLabel(data.trade.ticker) : "Trade";
 
   return (
     <aside
@@ -171,7 +175,7 @@ export function TradePanel({
           <ChevronRight className="h-4 w-4" />
         </button>
         {index >= 0 && (
-          <span className="tnum font-mono text-xs text-zinc-500">
+          <span className="tnum text-xs text-zinc-500">
             {index + 1} of {order.length}
           </span>
         )}
@@ -224,14 +228,12 @@ function PanelBody({ data }: { data: TradePanelData }) {
     <div className="flex flex-col gap-6">
       <div>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-mono text-2xl font-semibold uppercase text-zinc-900 dark:text-zinc-50">
-            {trade.ticker || "Untitled"}
+          <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50">
+            <Ticker>{trade.ticker}</Ticker>
           </h2>
           {trade.direction && (
             <span
-              className={`rounded-full border px-2 py-0.5 text-xs font-medium capitalize ${
-                trade.direction === "long" ? "border-profit/40 text-profit" : "border-loss/40 text-loss"
-              }`}
+              className="rounded-full border border-zinc-300 px-2 py-0.5 text-xs font-medium capitalize text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
             >
               {trade.direction}
             </span>
@@ -245,17 +247,11 @@ function PanelBody({ data }: { data: TradePanelData }) {
       {/* The outcome, then the plan, then the timing. "—" for anything not
           recorded or not computable: never a 0 that reads as a result. */}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-4">
-        <Figure label="Net P/L">
-          {trade.dollar_pl === null ? (
-            "—"
-          ) : (
-            <span className={trade.dollar_pl >= 0 ? "text-profit" : "text-loss"}>
-              {formatMoney(trade.dollar_pl, { sign: "always" })}
-            </span>
-          )}
+        <Figure label="Net P/L" signed>
+          {formatMoney(trade.dollar_pl, { sign: "always", placeholder: "—" })}
         </Figure>
-        <Figure label="R multiple">{formatSigned(trade.r_multiple, "R")}</Figure>
-        <Figure label="Return">{formatSigned(trade.percent_return, "%")}</Figure>
+        <Figure label="R multiple" signed>{formatSigned(trade.r_multiple, "R")}</Figure>
+        <Figure label="Return" signed>{formatSigned(trade.percent_return, "%")}</Figure>
         <Figure label="Planned R:R">
           {trade.risk_reward_ratio == null ? "—" : trade.risk_reward_ratio.toFixed(2)}
         </Figure>
@@ -275,23 +271,23 @@ function PanelBody({ data }: { data: TradePanelData }) {
 
       <dl className="grid gap-3 text-sm sm:grid-cols-2">
         <div>
-          <dt className="text-xs uppercase tracking-wide text-zinc-500">Entered</dt>
+          <dt className="text-xs text-zinc-500">Entered</dt>
           <dd className="mt-0.5 text-zinc-800 dark:text-zinc-200">{formatDateTime(trade.entry_date) || "—"}</dd>
         </div>
         <div>
-          <dt className="text-xs uppercase tracking-wide text-zinc-500">Exited</dt>
+          <dt className="text-xs text-zinc-500">Exited</dt>
           <dd className="mt-0.5 text-zinc-800 dark:text-zinc-200">{formatDateTime(trade.exit_date) || "—"}</dd>
         </div>
       </dl>
 
       {(data.overallRules ?? []).length > 0 && (
         <section className="flex flex-col gap-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Your rules</h3>
+          <PanelTitle as="h3">Your rules</PanelTitle>
           <ul className="flex flex-col gap-1.5">
             {data.overallRules.map((check) => (
               <li key={check.rule.id} className="flex items-start gap-2 text-sm">
                 <span
-                  className={`mt-0.5 w-4 shrink-0 text-center font-mono ${
+                  className={`mt-0.5 w-4 shrink-0 text-center ${
                     check.outcome === "followed" ? "text-profit" : check.outcome === "broken" ? "text-loss" : "text-zinc-400"
                   }`}
                 >
@@ -308,7 +304,7 @@ function PanelBody({ data }: { data: TradePanelData }) {
       )}
 
       <section className="flex flex-col gap-3">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Plan adherence</h3>
+        <PanelTitle as="h3">Plan adherence</PanelTitle>
         {data.adherences.length === 0 ? (
           <p className="text-sm text-zinc-500">
             {data.hasStrategies
@@ -322,7 +318,7 @@ function PanelBody({ data }: { data: TradePanelData }) {
 
       {data.images.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Screenshots</h3>
+          <PanelTitle as="h3">Screenshots</PanelTitle>
           <div className="grid grid-cols-2 gap-2">
             {data.images.map((img, i) => (
               <a
@@ -344,7 +340,7 @@ function PanelBody({ data }: { data: TradePanelData }) {
 
       {data.textFields.length > 0 && (
         <section className="flex flex-col gap-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Notes</h3>
+          <PanelTitle as="h3">Notes</PanelTitle>
           <dl className="flex flex-col gap-3">
             {data.textFields.map((field) => (
               <div key={field.key}>
@@ -361,11 +357,11 @@ function PanelBody({ data }: { data: TradePanelData }) {
   );
 }
 
-function Figure({ label, children }: { label: string; children: React.ReactNode }) {
+function Figure({ label, children, signed }: { label: string; children: string; signed?: boolean }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs uppercase tracking-wide text-zinc-500">{label}</dt>
-      <dd className="tnum mt-0.5 truncate font-mono text-sm text-zinc-900 dark:text-zinc-100">{children}</dd>
+      <dt className="text-xs text-zinc-500">{label}</dt>
+      <dd className="mt-0.5 text-sm text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-100"><Num signed={signed}>{children}</Num></dd>
     </div>
   );
 }

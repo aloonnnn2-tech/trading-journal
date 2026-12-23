@@ -19,7 +19,7 @@ export function RConverter() {
 
   return (
     <div className={CARD}>
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">Convert dollars to R</p>
+      <p className="text-xs text-zinc-500">Convert dollars to R</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberField id={`${id}-pl`} label="Profit or loss" prefix="$" value={pl} onChange={setPl} hint="Use − for a loss" />
         <NumberField id={`${id}-risk`} label="Planned risk" prefix="$" value={risk} onChange={setRisk} />

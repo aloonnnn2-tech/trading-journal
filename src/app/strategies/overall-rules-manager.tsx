@@ -447,7 +447,7 @@ export function OverallRulesManager({
           <button
             onClick={addRule}
             disabled={saving || (kind === "text" && !label.trim())}
-            className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
+            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
           >
             {saving ? "Saving…" : "Add rule"}
           </button>

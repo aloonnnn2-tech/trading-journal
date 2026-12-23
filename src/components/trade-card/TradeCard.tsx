@@ -1,5 +1,8 @@
 "use client";
 
+import { hasTicker } from "@/lib/trades/ticker-label";
+import { formatR, formatSigned } from "@/lib/format/figure";
+import { Num } from "@/components/ui/Num";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
@@ -51,6 +54,7 @@ import { fillQuestion } from "@/lib/trades/fill-check";
 import { FillPricePrompt } from "./FillPricePrompt";
 import { PartialSellsPanel } from "./partial-sells-panel";
 import { readPartialExits } from "@/lib/trades/partial-exits";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 const inputClass =
   "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
@@ -285,7 +289,7 @@ export function TradeCard({
   };
 
   async function handleDelete() {
-    if (!confirm(`Delete trade ${trade.ticker || "(untitled)"}? This cannot be undone.`)) return;
+    if (!confirm(`Delete trade ${hasTicker(trade.ticker) ? trade.ticker : "with no ticker yet"}? This cannot be undone.`)) return;
     setActionError(null);
     try {
       const res = await fetch(`/api/trades/${trade.id}`, { method: "DELETE" });
@@ -495,7 +499,7 @@ export function TradeCard({
       <FormError>{actionError}</FormError>
 
       {/* Hero: the fields you touch on every trade, plus live P/L. */}
-      <Card standalone={false} hoverable={false}>
+      <Card hoverable={false}>
         <div
           data-tour-id="trade-detail-hero"
           className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4"
@@ -507,7 +511,7 @@ export function TradeCard({
             <Field label="Ticker" fieldKey="ticker">
               <input
                 type="text"
-                className={`${inputClass} font-mono text-base font-semibold uppercase tracking-tight`}
+                className={`${inputClass} text-base font-semibold uppercase`}
                 value={trade.ticker}
                 placeholder="AAPL"
                 onChange={(e) => updateCoreField("ticker", e.target.value)}
@@ -632,23 +636,20 @@ export function TradeCard({
           </div>
           {!isInvestment && (
             <div className="shrink-0 text-right max-sm:order-first max-sm:w-full max-sm:text-left">
-              <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+              <p className="text-xs font-medium text-zinc-500">
                 Dollar P/L
               </p>
-              <p
-                className={`tnum mt-1 font-mono text-2xl font-semibold tracking-tight ${
-                  pl === null
-                    ? "text-zinc-400 dark:text-zinc-600"
-                    : pl >= 0
-                      ? "text-profit"
-                      : "text-loss"
-                }`}
-              >
-                {formatMoney(pl, { sign: "always" })}
+              <p className="mt-1 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+                <Num signed>{formatMoney(pl, { sign: "always" })}</Num>
               </p>
-              <p className="tnum mt-0.5 font-mono text-xs text-zinc-500">
-                {trade.r_multiple !== null ? `${trade.r_multiple.toFixed(2)}R` : "—"}
-                {trade.percent_return !== null ? ` · ${trade.percent_return.toFixed(2)}%` : ""}
+              <p className="mt-0.5 text-xs text-zinc-500">
+                <Num signed>{formatR(trade.r_multiple)}</Num>
+                {trade.percent_return !== null && (
+                  <>
+                    {" · "}
+                    <Num signed>{formatSigned(trade.percent_return, { suffix: "%" })}</Num>
+                  </>
+                )}
               </p>
             </div>
           )}
@@ -690,7 +691,7 @@ export function TradeCard({
       {/* Expandable extra panels — kept mounted so uploader/input state
           survives collapsing; only visibility toggles. */}
       <Card
-        standalone={false}
+       
         hoverable={false}
         className={activeExtra === null ? "hidden" : "border-primary/30"}
       >
@@ -817,9 +818,9 @@ export function TradeCard({
               .filter((s) => strategyIds.has(s.id) && (strategyFieldDefinitions[s.id]?.length ?? 0) > 0)
               .map((strategy) => (
                 <div key={strategy.id} className="flex flex-col gap-3 border-t border-zinc-100 pt-4 dark:border-subtle">
-                  <h3 className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                  <PanelTitle as="h3">
                     {strategy.name} fields
-                  </h3>
+                  </PanelTitle>
                   {strategyFieldDefinitions[strategy.id].map((field) => (
                     <div key={field.id}>
                       <label className={labelClass} htmlFor={`${fieldId}-s-${strategy.id}-${field.key}`}>
@@ -993,10 +994,10 @@ export function TradeCard({
       )}
 
       {!isInvestment && (
-        <Card standalone={false} hoverable={false}>
-          <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+        <Card hoverable={false}>
+          <PanelTitle className="mb-4">
             Entry information
-          </h2>
+          </PanelTitle>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {!isHidden("entry_price") && (
               <NumberField
@@ -1244,7 +1245,7 @@ function ReadOnlyField({
           -- people clicked it, nothing happened, and the panel read as
           broken. No border or fill, so it presents as a figure rather than
           as a box waiting for input. */}
-      <div className="tnum px-0.5 py-2 font-mono text-sm text-zinc-900 dark:text-zinc-100">
+      <div className="px-0.5 py-2 text-sm text-zinc-900 dark:text-zinc-100">
         {/* `== null`, not `=== null`: a column the database doesn't have yet
             reads back `undefined`, and the strict check let that through to
             `undefined.toFixed(2)` -- a TypeError that took down the whole
@@ -1254,7 +1255,7 @@ function ReadOnlyField({
             {pending ?? "—"}
           </span>
         ) : (
-          `${value.toFixed(2)}${suffix}`
+          <Num>{`${value.toFixed(2)}${suffix}`}</Num>
         )}
       </div>
     </Field>
@@ -1362,9 +1363,9 @@ function MissingFieldsIndicator({
       </button>
       {open && (
         <div className="absolute right-0 top-full z-20 mt-2 w-56 rounded-xl border border-zinc-200 bg-white p-3 shadow-lg dark:border-subtle dark:bg-card">
-          <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+          <PanelTitle as="p" className="mb-2">
             Still needs
-          </p>
+          </PanelTitle>
           {complete ? (
             <p className="text-sm text-zinc-500">Nothing. This trade is fully filled in.</p>
           ) : (

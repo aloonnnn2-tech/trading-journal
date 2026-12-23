@@ -32,11 +32,11 @@ const SIZE_SPAN: Record<WidgetSize, string> = {
 
 const WIDGET_TITLES: Record<DashboardWidgetId, string> = {
   performance: "Performance",
-  calendar: "This Month",
-  recent_trades: "Recent Trades",
-  best_worst_setup: "Best / Worst Setup",
-  recent_notes: "Recent Notes",
-  recent_emotions: "Recent Emotions",
+  calendar: "This month",
+  recent_trades: "Recent trades",
+  best_worst_setup: "Best and worst setup",
+  recent_notes: "Recent notes",
+  recent_emotions: "Recent emotions",
 };
 
 // Native HTML5 drag-and-drop for reordering + a 3-state size cycle button
@@ -126,12 +126,12 @@ export function DashboardGrid({
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => reorder(id)}
             whileDrag={{ scale: 1.01, boxShadow: "0 16px 40px -16px rgba(0,0,0,0.4)" }}
-            className={`${SIZE_SPAN[size]} ${foldedOnPhone ? "hidden sm:block" : ""} rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4 sm:p-5 shadow-[0_1px_2px_rgba(28,27,24,0.05)] ${
+            className={`${SIZE_SPAN[size]} ${foldedOnPhone ? "hidden sm:block" : ""} rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4 sm:p-5 ${
               draggingId === id ? "opacity-50" : ""
             }`}
           >
             <div className="mb-4 flex cursor-move items-center justify-between">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                 {WIDGET_TITLES[id]}
               </h2>
               <button

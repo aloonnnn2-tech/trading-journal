@@ -297,7 +297,7 @@ export function FieldManager({
           type="submit"
           data-tour-id="fields-add"
           disabled={loading || !label.trim()}
-          className="w-fit rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+          className="w-fit rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
         >
           {loading ? "Adding..." : "+ Add Field"}
         </button>

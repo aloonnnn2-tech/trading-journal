@@ -54,7 +54,7 @@ function UserCell({ userId, email, linkUsers }: { userId: string | null; email: 
 }
 
 const EMPTY = "text-sm text-zinc-500";
-const TH = "py-1.5 pr-4 text-left text-[11px] font-medium uppercase tracking-[0.06em] text-zinc-500";
+const TH = "py-1.5 pr-4 text-left text-xs font-medium text-zinc-500";
 const TD = "py-1.5 pr-4 align-top";
 
 export function FeedTable({

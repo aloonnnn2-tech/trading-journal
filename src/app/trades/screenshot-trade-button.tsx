@@ -9,6 +9,8 @@ import { ALLOWED_IMAGE_TYPES } from "@/lib/images/queries";
 import type { OcrCoreField, ParseResult } from "@/lib/ocr/types";
 import { shouldAutofill } from "@/lib/ocr/types";
 import { ConfidenceBadge } from "@/components/ocr/ConfidenceBadge";
+import { BodyPortal } from "@/components/ui/BodyPortal";
+import { MENU_ITEM } from "@/components/ui/Menu";
 import { FormError } from "@/components/form-error";
 import { useDialog } from "@/lib/a11y/use-dialog";
 import { deriveBatchedMoneyFields } from "@/lib/trades/derive-inputs";
@@ -105,17 +107,24 @@ function toInput(key: OcrCoreField, value: unknown): string {
 export function ScreenshotTradeButton({
   accountBalance = null,
   label = "From screenshot",
+  asMenuItem = false,
 }: {
   accountBalance?: number | null;
   label?: string;
+  asMenuItem?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        data-tour-id="trades-screenshot"
-        className="rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-500"
+        // In a menu, the menu's button is the tour's target instead.
+        data-tour-id={asMenuItem ? undefined : "trades-screenshot"}
+        className={
+          asMenuItem
+            ? MENU_ITEM
+            : "rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-500"
+        }
       >
         {label}
       </button>
@@ -505,6 +514,7 @@ export function ScreenshotTradeDialog({
 
   return (
     <>
+      <BodyPortal>
       <AnimatePresence>
         {open && (
           <motion.div
@@ -746,7 +756,7 @@ export function ScreenshotTradeDialog({
 
                   {result && result.extra.length > 0 && (
                     <div className="rounded-lg bg-zinc-100 dark:bg-zinc-950 px-3 py-2">
-                      <p className="mb-1 text-[10px] uppercase tracking-wide text-zinc-500">Also read (no field to save)</p>
+                      <p className="mb-1 text-xs text-zinc-500">Also read (no field to save)</p>
                       <div className="flex flex-wrap gap-x-3 gap-y-1">
                         {result.extra.map((e) => (
                           <span key={e.key} className="text-[11px] text-zinc-400">
@@ -826,6 +836,7 @@ export function ScreenshotTradeDialog({
           </motion.div>
         )}
       </AnimatePresence>
+      </BodyPortal>
     </>
   );
 }

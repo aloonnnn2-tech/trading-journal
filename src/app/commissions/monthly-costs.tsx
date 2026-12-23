@@ -7,6 +7,7 @@ import { costInAccountCurrency, nextDue, type MonthlyCost } from "@/lib/monthly-
 import { CURRENCIES, CURRENCY_SYMBOL, formatFee } from "@/lib/commissions/fee-form";
 import { Switch } from "@/components/ui/Switch";
 import { FormError } from "@/components/form-error";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Monthly costs: platform, data or account fees charged per month, not per
 // trade. Each month one comes due it is taken from cash as a withdrawal
@@ -254,7 +255,7 @@ function Section({ children, action }: { children: React.ReactNode; action?: Rea
   return (
     <section className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Monthly costs</h2>
+        <PanelTitle>Monthly costs</PanelTitle>
         {action}
       </div>
       <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card sm:p-5">

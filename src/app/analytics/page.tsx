@@ -1,3 +1,4 @@
+import { formatR } from "@/lib/format/figure";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { getAnalyticsSummary } from "@/lib/analytics/queries";
@@ -25,6 +26,8 @@ import { formatMoney } from "@/lib/format/money";
 import { formatMonthKey } from "@/lib/format/count";
 import { getClosedMissingExitDate } from "@/lib/trades/missing-exit-date";
 import { MissingExitDateNotice } from "@/components/missing-exit-date-notice";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 
 export default async function AnalyticsPage() {
   const userId = await requireUserId();
@@ -79,9 +82,8 @@ export default async function AnalyticsPage() {
       <StaggerGrid className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-6">
         <StatCard
           label="Total P/L"
-          value={formatMoney(summary.totalPL)}
-          tone={summary.totalPL > 0 ? "positive" : summary.totalPL < 0 ? "negative" : "neutral"}
-          colorValue
+          value={formatMoney(summary.totalPL, { sign: "always" })}
+          signed
         />
         <StatCard
           label="Win rate"
@@ -96,11 +98,11 @@ export default async function AnalyticsPage() {
         <StatCard
           label="Avg return per trade"
           tooltip="Your average result per trade, measured in multiples of how much you risked (called 'R'). 0.5 means you typically gain half your risk amount per trade."
-          value={summary.expectancy === null ? "—" : `${summary.expectancy.toFixed(2)}R`}
-          tone={summary.expectancy === null ? "neutral" : summary.expectancy > 0 ? "positive" : "negative"}
+          value={formatR(summary.expectancy)}
+          signed
         />
-        <StatCard label="Avg win" value={summary.avgWin === null ? "—" : formatMoney(summary.avgWin)} />
-        <StatCard label="Avg loss" value={summary.avgLoss === null ? "—" : formatMoney(summary.avgLoss)} />
+        <StatCard label="Avg win" signed value={formatMoney(summary.avgWin, { sign: "always", placeholder: "—" })} />
+        <StatCard label="Avg loss" signed value={formatMoney(summary.avgLoss === null ? null : -summary.avgLoss, { placeholder: "—" })} />
         <StatCard label="Longest win streak" value={String(summary.longestWinStreak)} />
         <StatCard label="Longest loss streak" value={String(summary.longestLossStreak)} />
         <StatCard
@@ -111,17 +113,18 @@ export default async function AnalyticsPage() {
               ? "—"
               : `${summary.currentStreak.count} ${summary.currentStreak.type === "loss" ? "loss" : "win"}${summary.currentStreak.count > 1 ? (summary.currentStreak.type === "loss" ? "es" : "s") : ""}`
           }
-          tone={summary.currentStreak.type === "win" ? "positive" : summary.currentStreak.type === "loss" ? "negative" : "neutral"}
         />
         <StatCard
           label="Best month"
           value={summary.bestMonth === null ? "—" : formatMonthKey(summary.bestMonth.month)}
-          hint={summary.bestMonth === null ? undefined : formatMoney(summary.bestMonth.totalPL)}
+          hint={summary.bestMonth === null ? undefined : formatMoney(summary.bestMonth.totalPL, { sign: "always" })}
+          hintSigned
         />
         <StatCard
           label="Worst month"
           value={summary.worstMonth === null ? "—" : formatMonthKey(summary.worstMonth.month)}
-          hint={summary.worstMonth === null ? undefined : formatMoney(summary.worstMonth.totalPL)}
+          hint={summary.worstMonth === null ? undefined : formatMoney(summary.worstMonth.totalPL, { sign: "always" })}
+          hintSigned
         />
         <StatCard
           label="Avg holding time"
@@ -129,11 +132,13 @@ export default async function AnalyticsPage() {
         />
         <StatCard
           label="Largest winner"
-          value={summary.largestWinner === null ? "—" : formatMoney(summary.largestWinner)}
+          signed
+          value={formatMoney(summary.largestWinner, { sign: "always", placeholder: "—" })}
         />
         <StatCard
           label="Largest loser"
-          value={summary.largestLoser === null ? "—" : formatMoney(summary.largestLoser)}
+          signed
+          value={formatMoney(summary.largestLoser, { placeholder: "—" })}
         />
         <StatCard
           label="Avg position size"
@@ -145,29 +150,29 @@ export default async function AnalyticsPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card hoverable={false}>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-            <h2 className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+            <PanelTitle>
               Cumulative P&amp;L over time
               <InfoTip text="The green line is profit and loss from your trading, added up over time. It starts at zero and does not include deposits or withdrawals, so it is not your account balance. The red line shows drawdown: how far you have fallen from your highest point." />
-            </h2>
+            </PanelTitle>
             <span className="text-xs text-zinc-500">
-              Max drawdown <span className="tnum font-mono text-loss">{formatMoney(summary.maxDrawdown)}</span>
+              Max drawdown <Num signed>{formatMoney(summary.maxDrawdown)}</Num>
             </span>
           </div>
           <EquityDrawdownChart data={summary.equityCurve} />
         </Card>
 
         <Card hoverable={false}>
-          <h2 className="mb-4 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+          <PanelTitle className="mb-4">
             Win/loss size breakdown
             <InfoTip text="Groups your trades by how big the win or loss was, relative to how much you risked. Bars on the right (bigger wins) are better than bars on the left (bigger losses)." />
-          </h2>
+          </PanelTitle>
           <RMultipleHistogram data={summary.rMultiples} />
         </Card>
       </div>
 
       {/* Phones fold everything below the two charts into one-line buttons:
           open, this page was ~6,800px tall on a 390px screen. */}
-      <CollapseOnPhone label="Win rate by direction and tag" className="grid gap-4 lg:grid-cols-2">
+      <CollapseOnPhone label="Win rate by direction and tag" className="flex-col gap-4 lg:grid lg:grid-cols-2">
         <BreakdownTable
           title="Win rate by direction"
           rows={summary.byDirection.map((row) => ({
@@ -240,44 +245,42 @@ function BreakdownTable({
 }) {
   return (
     <Card hoverable={false}>
-      <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+      <PanelTitle className="mb-4">
         {title}
-      </h2>
+      </PanelTitle>
       {rows.length === 0 ? (
         <p className="text-sm text-zinc-500">No closed trades yet.</p>
       ) : (
         <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-[11px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+            <tr className="text-xs text-zinc-400 dark:text-zinc-500">
               <th className="py-1.5 text-left font-medium">Segment</th>
-              <th className="py-1.5 text-right font-medium">Trades</th>
-              <th className="py-1.5 text-right font-medium">Win rate</th>
-              <th className="py-1.5 text-right font-medium">Total P/L</th>
+              <th className="py-1.5 pl-4 text-right font-medium">Trades</th>
+              <th className="py-1.5 pl-4 text-right font-medium">Win rate</th>
+              <th className="py-1.5 pl-4 text-right font-medium">Total P/L</th>
             </tr>
           </thead>
           <tbody>
             {rows.map((row) => (
               <tr key={row.key} className="border-t border-zinc-100 dark:border-subtle">
                 <td className="py-2 capitalize text-zinc-900 dark:text-zinc-100">{row.label}</td>
-                <td className="tnum py-2 text-right font-mono text-zinc-600 dark:text-zinc-400">{row.trades}</td>
+                <td className="py-2 text-right text-zinc-600 dark:text-zinc-400"><Num>{row.trades}</Num></td>
                 <td className="py-2 pl-4">
                   <span className="flex items-center justify-end gap-2">
                     <span className="hidden h-1 w-14 overflow-hidden rounded-full bg-zinc-200 sm:block dark:bg-zinc-800">
                       <span
-                        className="block h-full rounded-full bg-gradient-to-r from-primary to-accent"
+                        className="block h-full rounded-full bg-zinc-500 dark:bg-zinc-400"
                         style={{ width: `${((row.winRate ?? 0) * 100).toFixed(0)}%` }}
                       />
                     </span>
-                    <span className="tnum font-mono text-zinc-600 dark:text-zinc-400">
-                      {row.winRate === null ? "—" : `${(row.winRate * 100).toFixed(0)}%`}
+                    <span className="text-zinc-600 dark:text-zinc-400">
+                      <Num>{row.winRate === null ? "—" : `${(row.winRate * 100).toFixed(0)}%`}</Num>
                     </span>
                   </span>
                 </td>
-                <td
-                  className={`tnum py-2 text-right font-mono ${row.totalPL >= 0 ? "text-profit" : "text-loss"}`}
-                >
-                  {formatMoney(row.totalPL, { sign: "always" })}
+                <td className="py-2 pl-4 text-right">
+                  <Num signed>{formatMoney(row.totalPL, { sign: "always" })}</Num>
                 </td>
               </tr>
             ))}

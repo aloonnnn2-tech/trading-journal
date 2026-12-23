@@ -51,16 +51,7 @@ export default async function InsightsPage() {
         <div className="grid gap-6 lg:grid-cols-2">
           {insights.map((insight) => (
             <Card key={insight.id} hoverable={false}>
-              <div className="flex items-start gap-2.5">
-                <span
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-semibold ${
-                    insight.direction === "positive"
-                      ? "bg-profit/10 text-profit"
-                      : "bg-loss/10 text-loss"
-                  }`}
-                >
-                  {insight.direction === "positive" ? "▲" : "▼"}
-                </span>
+              <div>
                 <div>
                   <p className="text-sm font-semibold leading-snug text-zinc-900 dark:text-zinc-50">
                     {insight.text}

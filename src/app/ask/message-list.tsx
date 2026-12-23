@@ -7,6 +7,7 @@ import { ProposalCard } from "./proposal-card";
 import { describeActivity } from "@/lib/chat/labels";
 import type { TurnView } from "@/lib/chat/fold";
 import type { StreamPhase } from "./use-chat-stream";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 export function MessageList({
   turns,
@@ -71,9 +72,9 @@ export function MessageList({
             {(turn.answer || turn.activity.length > 0) && (
               <Card hoverable={false} className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+                  <PanelTitle as="p">
                     {turn.answer?.status === "streaming" ? `${providerLabel} is answering` : `${providerLabel} answered`}
-                  </p>
+                  </PanelTitle>
                   {/* When the model reached for the data tools, name what it
                       touched so the number has a visible provenance. */}
                   {names.length > 0 && (

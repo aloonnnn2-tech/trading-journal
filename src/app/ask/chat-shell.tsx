@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, Square } from "lucide-react";
+import { Square } from "lucide-react";
 import { PROVIDER_LABELS, type AIProviderName, type StoredApiKey } from "@/lib/ai-keys/types";
 import { describeTier, tierPolicyFor } from "@/lib/ai-keys/tier";
 import type { Conversation } from "@/lib/chat/queries";
@@ -439,9 +439,8 @@ export function ChatShell({
                 type="submit"
                 data-tour-id="ask-submit"
                 disabled={!question.trim() || !selected || creating}
-                className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
               >
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
                 {chat.turns.length > 0 ? "Send" : "Ask"}
               </button>
             )}

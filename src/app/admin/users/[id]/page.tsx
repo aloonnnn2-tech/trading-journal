@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Activity, Clock, MousePointerClick, Sparkles, TrendingUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { recordAudit } from "@/lib/admin/audit";
@@ -107,22 +106,19 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
           label="Trades"
           value={String(user.tradeCount)}
           hint={`${user.openTrades} open · ${user.closedTrades} closed`}
-          icon={TrendingUp}
         />
         <StatCard
           label="Active time"
           value={formatActive(user.activeSeconds)}
           hint={`${user.sessionCount} sessions`}
-          icon={Clock}
         />
-        <StatCard label="Clicks" value={String(user.clicksTotal)} hint="every interactive click" icon={MousePointerClick} />
+        <StatCard label="Clicks" value={String(user.clicksTotal)} hint="every interactive click" />
         <StatCard
           label="AI questions"
           value={String(user.aiQuestions)}
           hint={`${user.aiReviews} reviews`}
-          icon={Sparkles}
         />
-        <StatCard label="All events" value={String(user.eventsTotal)} hint="everything recorded" icon={Activity} />
+        <StatCard label="All events" value={String(user.eventsTotal)} hint="everything recorded" />
       </StaggerGrid>
 
       <div className="grid gap-4 lg:grid-cols-3">

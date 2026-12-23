@@ -5,6 +5,7 @@ import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/Switch";
 import { useAccountThemeToggle, usePreferences } from "@/components/preferences/preferences-provider";
 import type { Preferences } from "@/lib/settings/preferences";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // The switches on Setup -> Settings. Each applies the moment it's flipped,
 // saves in the background and says so; a failed save puts it back and says
@@ -156,7 +157,7 @@ function TradeSummaryRow({ initial }: { initial: boolean | null }) {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500">{title}</h2>
+      <PanelTitle>{title}</PanelTitle>
       <div className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(28,27,24,0.05)] dark:divide-subtle dark:border-subtle dark:bg-card">
         {children}
       </div>

@@ -936,7 +936,7 @@ export function TourOverlay() {
         className="fixed bottom-4 right-4 z-[102] hidden w-[calc(100vw-2rem)] sm:flex max-w-sm items-center gap-3 rounded-2xl border border-primary/40 bg-white/95 p-4 shadow-[0_24px_64px_-24px_rgba(0,0,0,0.45)] backdrop-blur-md sm:w-auto dark:bg-card/95"
       >
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">Paid plan</p>
+          <p className="text-xs text-zinc-500">Paid plan</p>
           <p className="mt-0.5 text-sm font-semibold text-zinc-900 dark:text-zinc-50">Everything just unlocked</p>
           <p className="text-xs text-zinc-500">
             A {TOURS.paid.length}-step tour of the paid features, about two minutes.
@@ -1187,7 +1187,7 @@ export function TourOverlay() {
           className={strip ? "min-w-0 flex-1" : undefined}
         >
           <div className="flex items-start justify-between gap-3">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-primary">
+            <p className="text-xs text-zinc-500">
               Step {stepIndex + 1} of {steps.length} · {step.where}
             </p>
             <button
@@ -1211,7 +1211,7 @@ export function TourOverlay() {
                 {goingBack ? "Back" : "Next"}: {step.where}
               </h3>
               <div className="mt-3 flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
-                <span className="pt-0.5 font-mono text-[10px] uppercase tracking-wider text-primary">Your turn</span>
+                <span className="pt-0.5 text-xs text-zinc-500">Your turn</span>
                 <span className="text-sm font-medium text-zinc-800 dark:text-zinc-100">{goInstruction}</span>
               </div>
             </>
@@ -1227,7 +1227,7 @@ export function TourOverlay() {
 
               {(step.action || (viaOpener && step.phoneVia)) && (
                 <div className="mt-3 flex items-start gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2">
-                  <span className="pt-0.5 font-mono text-[10px] uppercase tracking-wider text-primary">Your turn</span>
+                  <span className="pt-0.5 text-xs text-zinc-500">Your turn</span>
                   <span className="text-sm font-medium text-zinc-800 dark:text-zinc-100">
                     {viaOpener && step.phoneVia ? (
                       <>

@@ -220,7 +220,7 @@ export function ImportWizard({
           <button
             onClick={handleImportJson}
             disabled={importing || result !== null}
-            className="w-fit rounded-full bg-primary px-5 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+            className="w-fit rounded-lg bg-primary px-5 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
           >
             {importing ? "Importing..." : `Import ${jsonRows.length} Trades`}
           </button>
@@ -309,7 +309,7 @@ export function ImportWizard({
           <button
             onClick={handleImportMapped}
             disabled={importing || result !== null}
-            className="w-fit rounded-full bg-primary px-5 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+            className="w-fit rounded-lg bg-primary px-5 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
           >
             {importing ? "Importing..." : `Import ${rows.length} Trades`}
           </button>

@@ -1,3 +1,4 @@
+import { Num } from "@/components/ui/Num";
 import type { SummaryFigure } from "@/lib/trades/summary-strip";
 
 // The summary strip above the trade table (Phase 4B). Server-rendered: the
@@ -17,20 +18,10 @@ export function SummaryStrip({ figures }: { figures: SummaryFigure[] }) {
     >
       {figures.map((figure) => (
         <div key={figure.key} className="flex flex-col gap-1 bg-white px-4 py-3 dark:bg-card">
-          <dt className="text-xs uppercase tracking-wide text-zinc-500">{figure.label}</dt>
-          <dd className="tnum font-mono text-lg font-semibold">
+          <dt className="text-xs text-zinc-500">{figure.label}</dt>
+          <dd className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
             {figure.value !== null ? (
-              <span
-                className={
-                  figure.tone === "profit"
-                    ? "text-profit"
-                    : figure.tone === "loss"
-                      ? "text-loss"
-                      : "text-zinc-900 dark:text-zinc-50"
-                }
-              >
-                {figure.value}
-              </span>
+              <Num signed={figure.tone !== undefined || figure.key === "expectancy"}>{figure.value}</Num>
             ) : (
               <span title={figure.reason} className="cursor-help text-zinc-400 dark:text-zinc-600">
                 <span aria-hidden>—</span>

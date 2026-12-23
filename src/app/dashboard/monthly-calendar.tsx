@@ -1,5 +1,6 @@
 "use client";
 
+import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import type { DailyPL } from "@/lib/dashboard/queries";
@@ -48,7 +49,7 @@ export function MonthlyCalendar({
     <div data-shot="calendar">
       <div className="mb-3 flex items-center justify-between">
         <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{monthLabel}</p>
-        <div className="flex items-center gap-3 text-[10px] uppercase tracking-wide text-zinc-500">
+        <div className="flex items-center gap-3 text-xs text-zinc-500">
           <span className="flex items-center gap-1">
             <span className="h-2 w-2 rounded-[3px] bg-profit/70" /> Gain
           </span>
@@ -63,7 +64,7 @@ export function MonthlyCalendar({
           docs/design-audit.md). The hover lift stays. */}
       <div className="grid grid-cols-7 gap-1 text-center text-xs">
         {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-          <div key={i} className="py-1 text-[10px] font-medium uppercase text-zinc-500 dark:text-zinc-400">
+          <div key={i} className="py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
             {d}
           </div>
         ))}
@@ -102,9 +103,7 @@ export function MonthlyCalendar({
       {picked !== null && byDay.has(picked) && (
         <p role="status" className="mt-2 text-center text-xs text-zinc-600 dark:text-zinc-300">
           {MONTH_NAMES[month]} {picked}:{" "}
-          <span className={`tnum font-mono ${(byDay.get(picked) ?? 0) >= 0 ? "text-profit" : "text-loss"}`}>
-            {formatMoney(byDay.get(picked), { sign: "always" })}
-          </span>
+          <Num signed>{formatMoney(byDay.get(picked), { sign: "always" })}</Num>
         </p>
       )}
     </div>

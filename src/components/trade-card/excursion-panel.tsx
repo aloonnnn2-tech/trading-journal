@@ -1,8 +1,11 @@
+import { formatR as r, formatSigned } from "@/lib/format/figure";
 import Link from "next/link";
 import { Card } from "@/components/ui/Card";
 import { captureRatio } from "@/lib/excursions/calculate";
 import type { ExcursionRow } from "@/lib/excursions/queries";
 import { formatMoney } from "@/lib/format/money";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 
 // MAE / MFE and exit efficiency for one trade.
 //
@@ -17,34 +20,22 @@ const STATUS_EXPLANATIONS: Record<string, string> = {
   coarse_data: "The price provider returned bars coarser than daily, which can't measure a hold this short.",
 };
 
-function pct(value: number | null): string {
-  if (value === null) return "—";
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
-}
-
-function r(value: number | null): string {
-  if (value === null) return "—";
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}R`;
-}
+const pct = (value: number | null) => formatSigned(value, { suffix: "%" });
 
 function Figure({
   label,
   price,
   detail,
-  tone,
 }: {
   label: string;
   price: string;
   detail: string;
-  tone?: "good" | "bad";
 }) {
-  const colour =
-    tone === "good" ? "text-profit" : tone === "bad" ? "text-loss" : "text-zinc-900 dark:text-zinc-100";
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-wider text-zinc-500">{label}</p>
-      <p className={`tnum mt-0.5 font-mono text-sm ${colour}`}>{price}</p>
-      <p className="font-mono text-[11px] text-zinc-500">{detail}</p>
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100"><Num>{price}</Num></p>
+      <p className="text-[11px] text-zinc-500"><Num>{detail}</Num></p>
     </div>
   );
 }
@@ -62,14 +53,14 @@ export function TradeExcursionPanel({
   if (!isPaid) return null;
 
   const heading = (
-    <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
+    <PanelTitle>
       Excursion
-    </h2>
+    </PanelTitle>
   );
 
   if (!excursion) {
     return (
-      <Card standalone={false} className="flex flex-col gap-2">
+      <Card className="flex flex-col gap-2">
         {heading}
         <p className="text-sm text-zinc-500">
           Not measured yet. Run <strong>Calculate</strong> in the MAE/MFE panel on{" "}
@@ -84,7 +75,7 @@ export function TradeExcursionPanel({
 
   if (excursion.status !== "ok") {
     return (
-      <Card standalone={false} className="flex flex-col gap-2">
+      <Card className="flex flex-col gap-2">
         {heading}
         {/* Always a reason, never a bare "no data". */}
         <p className="text-sm text-zinc-500">
@@ -112,7 +103,7 @@ export function TradeExcursionPanel({
   const capture = realised === null ? null : captureRatio(realised, mfeMove);
 
   return (
-    <Card standalone={false} className="flex flex-col gap-3">
+    <Card className="flex flex-col gap-3">
       {heading}
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -120,29 +111,27 @@ export function TradeExcursionPanel({
           label="Worst against you"
           price={formatMoney(excursion.mae_price)}
           detail={`${pct(excursion.mae_percent)} · ${r(excursion.mae_r)}`}
-          tone="bad"
         />
         <Figure
           label="Best in your favour"
           price={formatMoney(excursion.mfe_price)}
           detail={`${pct(excursion.mfe_percent)} · ${r(excursion.mfe_r)}`}
-          tone="good"
         />
         <Figure
           label="You exited at"
           price={formatMoney(trade.exit_price)}
-          detail={realised === null ? "—" : `${realised >= 0 ? "+" : ""}${realised.toFixed(2)} move`}
+          detail={realised === null ? "—" : `${formatSigned(realised)} move`}
         />
         <Figure
           label="Captured"
-          price={capture === null ? "—" : `${(capture * 100).toFixed(0)}%`}
+          price={capture === null ? "—" : formatSigned(capture * 100, { digits: 0, suffix: "%", sign: "negative" })}
           detail={capture === null ? "never moved in your favour" : "of the favourable move"}
         />
       </div>
 
       <p className="text-xs text-zinc-500">
         Measured from {excursion.candles_used} daily bar{excursion.candles_used === 1 ? "" : "s"} of{" "}
-        <span className="font-mono">{excursion.symbol}</span>.
+        <span className=""><Num>{excursion.symbol}</Num></span>.
         {excursion.includes_partial_days && (
           <>
             {" "}

@@ -87,7 +87,7 @@ export function RiskRewardCalculator() {
 
       <section aria-label="Results" className={CARD}>
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">Reward : risk</p>
+          <p className="text-xs text-zinc-500">Reward : risk</p>
           <p className="mt-1 text-5xl font-semibold tracking-tight tabular-nums text-zinc-900 dark:text-zinc-50">
             {r ? `${r.rewardToRisk.toFixed(2)} : 1` : DASH}
           </p>

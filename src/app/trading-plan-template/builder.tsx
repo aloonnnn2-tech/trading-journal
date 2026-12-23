@@ -55,7 +55,7 @@ export function TradingPlanBuilder() {
 
         {PLAN_SECTIONS.map((section) => (
           <fieldset key={section.heading} className="flex flex-col gap-4">
-            <legend className="mb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+            <legend className="mb-1 text-xs text-zinc-500">
               {section.heading}
             </legend>
             {section.fields.map((field) => {
@@ -88,7 +88,7 @@ export function TradingPlanBuilder() {
         className={`${CARD} md:sticky md:top-20 md:self-start print:border-0 print:bg-white print:p-0 print:**:text-black`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">Your plan</p>
+          <p className="text-xs text-zinc-500">Your plan</p>
           <div className="flex gap-2">
             {text && <CopyButton text={text} label="Copy as text" />}
             <button type="button" onClick={() => window.print()} className={SMALL_BUTTON} disabled={!text}>
@@ -108,7 +108,7 @@ export function TradingPlanBuilder() {
               if (filled.length === 0) return null;
               return (
                 <div key={section.heading} className="mt-5">
-                  <h3 className="border-b border-zinc-200 pb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-primary dark:border-subtle">
+                  <h3 className="border-b border-zinc-200 pb-1 text-xs text-zinc-500 dark:border-subtle">
                     {section.heading}
                   </h3>
                   <dl className="mt-2 flex flex-col gap-2.5">

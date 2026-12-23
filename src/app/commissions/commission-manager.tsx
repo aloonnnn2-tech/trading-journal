@@ -12,6 +12,7 @@ import { AddFees } from "./add-fees";
 import { FeeEditor } from "./fee-editor";
 import { MonthlyCosts } from "./monthly-costs";
 import type { MonthlyCost } from "@/lib/monthly-costs/due";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Setup -> Commissions, rebuilt around three screens (Alon approved the
 // sketch, 2026-09-29): your fees in plain words -> add fees (your broker, or
@@ -188,7 +189,7 @@ export function CommissionManager({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Your fees</h2>
+        <PanelTitle>Your fees</PanelTitle>
         <button
           type="button"
           data-tour-id="commissions-add"
