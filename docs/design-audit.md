@@ -40,10 +40,33 @@ Make the public homepage (`tradinglenz.netlify.app`) read as a serious, trustwor
   12. final CTA
   13. thin footer
 
+## The unslop redesign (23 Dec 2026, Alon's brief)
+
+Where this section and anything below disagree, this section wins. The rule above (never show anything that isn't true today) still overrides both.
+
+**Homepage**
+- Static: every section is complete in the server HTML. No scroll reveals, carousel, marquee, floating chips or cards, border beams, dot grid, glows or colored shadows.
+- No eyebrow labels, announcement bar or floating review button. The review link is in the footer.
+- One gray scale. Blue only on the primary button and links; green and red only on P/L figures. No tinted cards.
+- "What's included" is four rows, each a real screenshot labelled as sample data. All four are free features.
+- Free is the main pricing card. The paid plan is a small block with the waitlist form.
+
+**App**
+- The Dashboard has five key figures. Today's P/L, pending orders and the streak are a line of text under them.
+- Panel titles are sentence-case headings (`PanelTitle`), with no decorative icon.
+- Trades has one "Add trade" menu, one "Import/Export" menu and one "Filters" menu, with active filters as removable chips.
+- A trade with no ticker reads "No ticker yet" (`Ticker`).
+
+**Figures, everywhere**
+- They go through `Num`: Geist Mono, tabular digits, lighter decimals. Words stay in Inter.
+- A figure's color comes from its own sign (`Num signed`), never from which box it sits in. Zero has no color.
+
+**Homepage screenshots** come from `scripts/capture-marketing-shots.mjs`. With `--dev` it and `scripts/seed-demo-account.mjs` use the DEV project, so retaking them never touches the live database. If the figures change, update the alt text in `FeatureTour.tsx`.
+
 ## What to keep
 
 - The copy tone. It's specific and honest, and no competitor matches it. Don't rewrite existing copy unless a task says to.
-- FREE/PAID labels on every feature.
+- Paid features say so in plain text ("Part of the paid plan, coming soon"). *(Until 23 Dec 2026: FREE/PAID badges on every feature.)*
 - A single CTA wording everywhere: **"Start journaling free"**.
 - The dark neutral base, one blue accent, Inter + Geist Mono.
 - The demo-data caption ("Figures come from the demo account, so they are seeded rather than anyone's real trading history").
@@ -73,12 +96,12 @@ Add these as CSS variables in the global stylesheet (and in the Tailwind theme, 
 | Profit / Loss | `#10B981` / `#F87171` | keep |
 | H1 (desktop) | 600 weight | 56–64px, weight 700, letter-spacing −2% |
 | H2 (desktop) | 30px / 600 | 36–40px, weight 700 |
-| Eyebrow labels | Geist Mono caps | keep; use on every section |
+| Eyebrow labels | none | removed 23 Dec 2026 |
 | Numbers | mixed | Geist Mono, `font-variant-numeric: tabular-nums`, always with thousands separators |
 | Buttons | 8px + one pill | 8px everywhere |
 | Motion | long fade-ins | ≤250ms, content visible by default, none under `prefers-reduced-motion: reduce` |
 
-Headlines have exactly one colored keyword or phrase in accent blue, never more.
+Headlines are one color. *(Until 23 Dec 2026: one keyword in accent blue.)*
 
 Section backgrounds alternate `#101010` / `#161615`. The final CTA band uses `#0E1A2E`.
 

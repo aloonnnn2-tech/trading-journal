@@ -3,6 +3,9 @@
 //
 // Run:  node scripts/capture-marketing-shots.mjs   (dev server on :3000)
 //       PORT=3001 node scripts/capture-marketing-shots.mjs
+//       PORT=3001 npx tsx scripts/capture-marketing-shots.mjs --dev
+//         The DEV project's demo account (seed-demo-account.mjs --dev), for a
+//         server started with `npm run dev:devdb`. Refuses production.
 //
 // AFTERWARDS: delete .next/dev/cache/images and restart the dev server.
 // next/image keys its optimised copies on the request URL, and recapturing
@@ -31,7 +34,14 @@ const PORT = process.env.PORT ?? 3000;
 const BASE = `http://localhost:${PORT}`;
 const WIDE = 1500;
 const NARROW = 700;
-process.loadEnvFile(".env.local");
+if (process.argv.includes("--dev")) {
+  const { loadDevProject } = await import("../src/lib/env/dev-project.ts");
+  const dev = loadDevProject(process.cwd());
+  process.env.NEXT_PUBLIC_SUPABASE_URL = dev.url;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = dev.serviceRoleKey;
+} else {
+  process.loadEnvFile(".env.local");
+}
 
 const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY,
   { auth: { autoRefreshToken: false, persistSession: false } });
@@ -45,15 +55,28 @@ const SHOTS = [
   { route: "TRADE",      shot: "plan-adherence", file: "plan",      pad: 0  },
 ];
 
+// Whole pages for the homepage's "What's included" rows: 1200x750 at 2x, the
+// width a small laptop shows. STRATEGY is the first strategy that has rules.
+const PAGES = [
+  { route: "/dashboard",  file: "dashboard" },
+  { route: "/trades",     file: "trades" },
+  { route: "STRATEGY",    file: "strategies" },
+  { route: "/emotions",   file: "emotions" },
+];
+
+// --only=plan,trades retakes just those files.
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7).split(",");
+const wanted = (list) => list.filter((s) => !only || only.includes(s.file));
+
 mkdirSync("public/screenshots", { recursive: true });
 const b = await chromium.launch();
 
 // Find a closed trade that is tagged with a strategy, so the plan-adherence
 // panel has rules to show rather than its empty state.
-async function newPage(vw = NARROW, theme = "light") {
+async function newPage(vw = NARROW, theme = "light", height = 1100, scale = 3) {
   const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email: "demo@tradinglens.app" });
   if (error) throw new Error(error.message);
-  const ctx = await b.newContext({ viewport: { width: vw, height: 1100 }, deviceScaleFactor: 3 });
+  const ctx = await b.newContext({ viewport: { width: vw, height }, deviceScaleFactor: scale, reducedMotion: "reduce" });
   await ctx.addInitScript((t) => { try {
     localStorage.removeItem("tl-design"); localStorage.setItem("theme", t); localStorage.setItem("tl-tour-seen","1");
   } catch {} }, theme);
@@ -63,11 +86,17 @@ async function newPage(vw = NARROW, theme = "light") {
   // Opening the link spends nothing; the button does (src/app/auth/confirm).
   await p.getByRole("button", { name: "Confirm my email" }).click();
   await p.waitForURL(/\/dashboard/, { timeout: 60000 });
+  // The dev server's own badge is not part of the app.
+  await ctx.addInitScript(() => addEventListener("DOMContentLoaded", () => {
+    const style = document.createElement("style");
+    style.textContent = "nextjs-portal { display: none !important; }";
+    document.head.append(style);
+  }));
   return { ctx, p };
 }
 
 let tradeHref = null;
-{
+if (!only || only.includes("plan")) {
   const { ctx, p } = await newPage(WIDE);
   await p.goto(BASE + "/trades", { waitUntil: "domcontentloaded", timeout: 60000 });
   await p.waitForTimeout(2500);
@@ -75,7 +104,7 @@ let tradeHref = null;
     .filter(r => /closed/i.test(r.children[1]?.textContent ?? "")
       && (r.children[3]?.textContent ?? "").trim().length > 2)
     .map(r => r.querySelector("a[href^='/trades/']")?.getAttribute("href"))
-    .filter(Boolean).slice(0, 14));
+    .filter(Boolean).slice(0, 40));
   for (const href of candidates) {
     await p.goto(BASE + href, { waitUntil: "domcontentloaded", timeout: 60000 });
     await p.waitForTimeout(1500);
@@ -87,13 +116,34 @@ let tradeHref = null;
       return m ? { passed: +m[1], total: +m[2], len: t.length } : null;
     });
     // At least one rule broken, and short enough not to wrap into a wall.
-    if (info && info.total >= 2 && info.passed < info.total && info.len < 620) { tradeHref = href; break; }
+    if (info && info.total >= 2 && info.passed < info.total && info.len < 300) { tradeHref = href; break; }
   }
   console.log("trade for plan-adherence:", tradeHref);
   await ctx.close();
 }
 
-for (const s of SHOTS) for (const theme of ["light", "dark"]) {
+for (const theme of ["light", "dark"]) {
+  const { ctx, p } = await newPage(1200, theme, 750, 2);
+  for (const s of wanted(PAGES)) {
+    let route = s.route;
+    if (route === "STRATEGY") {
+      await p.goto(BASE + "/strategies", { waitUntil: "load", timeout: 60000 });
+      route = await p.locator('a[href^="/strategies?strategy="]').first().getAttribute("href");
+    }
+    await p.goto(BASE + route, { waitUntil: "load", timeout: 60000 });
+    await p.waitForTimeout(2500);
+    if (s.route === "STRATEGY") {
+      await p.getByText("Plan rules", { exact: false }).first().evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 84));
+      await p.waitForTimeout(400);
+    }
+    const file = theme === "dark" ? `${s.file}-dark` : s.file;
+    await p.screenshot({ path: `public/screenshots/${file}.png` });
+    console.log(file);
+  }
+  await ctx.close();
+}
+
+for (const s of wanted(SHOTS)) for (const theme of ["light", "dark"]) {
   const route = s.route === "TRADE" ? tradeHref : s.route;
   if (!route) { console.log(s.file, "SKIPPED (no trade found)"); continue; }
   const file = theme === "dark" ? `${s.file}-dark` : s.file;
@@ -124,8 +174,8 @@ for (const s of SHOTS) for (const theme of ["light", "dark"]) {
     // through one.
     const cut = await p.evaluate(({ sel, rows }) => {
       const node = document.querySelector(`[data-shot="${sel}"]`);
-      const card = node.querySelector('[class*="rounded"]') ?? node;
-      const kids = [...card.children].filter(k => k.getBoundingClientRect().height > 20);
+      // Every row of these panels is a hairline-topped block with this padding.
+      const kids = [...node.querySelectorAll("div.border-t.py-3")];
       const target = kids[Math.min(rows, kids.length) - 1];
       return target ? target.getBoundingClientRect().bottom : null;
     }, { sel: s.shot, rows: s.rows });
