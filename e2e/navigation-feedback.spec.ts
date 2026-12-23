@@ -67,7 +67,7 @@ test("a Trades tab shows it was clicked while the list reloads", async ({ page }
   expect(visibleAtRest).toBe(0);
   await slowDown(page, "/trades");
 
-  await page.getByRole("link", { name: /^Open \(/ }).click();
+  await page.getByRole("link", { name: /^Open \d/ }).click();
   const ms = await feedbackWithin(page, 1_000);
   expect(ms).toBeLessThan(1_000);
   await page.waitForURL(/status=open/, { timeout: 30_000 });

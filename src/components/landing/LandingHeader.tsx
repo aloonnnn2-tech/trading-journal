@@ -27,11 +27,13 @@ export function LandingHeader() {
   // with the header.
   return (
     <header
-      className="sticky top-0 z-50 flex items-center justify-between border-b border-zinc-200 dark:border-subtle bg-white/85 dark:bg-background/85 px-6 py-3.5 backdrop-blur-md sm:px-10 print:hidden"
+      className="sticky top-0 z-50 flex items-center justify-between border-b border-zinc-200 dark:border-subtle bg-white/85 dark:bg-background/85 px-4 py-3.5 backdrop-blur-md sm:px-10 print:hidden"
     >
       <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
         <BrandMark className="h-6 w-6" />
-        Trading Lenz
+        {/* Phones show the mark alone, as the app's own header does: with the
+            name too, all three items wrapped onto two lines. */}
+        <span className="sr-only min-[460px]:not-sr-only min-[460px]:whitespace-nowrap">Trading Lenz</span>
       </Link>
       <nav className="hidden items-center gap-6 sm:flex">
         <Link
@@ -63,13 +65,13 @@ export function LandingHeader() {
         </button>
         <Link
           href="/sign-in"
-          className="text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
+          className="whitespace-nowrap text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
         >
           Log in
         </Link>
         <Link
           href="/sign-up"
-          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:bg-primary-hover"
+          className="whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:bg-primary-hover"
         >
           Start journaling free
         </Link>

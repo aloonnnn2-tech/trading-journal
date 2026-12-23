@@ -12,7 +12,7 @@ test("the review link is in the footer and nothing floats over the hero", async 
     await page.goto("/");
     await expect(page.getByRole("link", { name: "See how it works" })).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('[data-track="review-cta-floating"]')).toHaveCount(0);
-    await expect(page.getByRole("contentinfo").getByRole("link", { name: "Leave a review" })).toBeVisible();
+    await expect(page.locator("footer").getByRole("link", { name: "Leave a review" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Leave a review" })).toHaveCount(1);
   }
 });
