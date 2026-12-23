@@ -5,51 +5,51 @@
 /*
   Design tokens.
 
-  Surfaces are warm-tinted neutrals (not pure black/white) and the data
-  colors come from a CVD-validated palette, checked against both surfaces
-  with the dataviz validator:
-    light  #2a78d6 / #008300 / #d03b3b  on #fdfdfc
-    dark   #3987e5 / #0ca30c / #e66767  on #1a1a19
+  Neutral base: white / near-black and one gray scale. Blue is for primary
+  buttons and links. Green and red are for figures with a sign (P/L, R), and
+  come from a CVD-validated palette.
   Charts read the --chart-* vars directly (see src/lib/theme/colors.ts),
   so light/dark switching needs no JS.
-
-  --color-primary/--color-accent are a bright blue on a white base — the
-  default light theme leads with #ffffff + #2563eb; dark mode keeps neutral
-  near-black surfaces with a brighter #4d8ef7 accent so blue-on-dark text
-  and buttons stay legible.
-  --chart-* and --color-profit/--color-loss are untouched by that change.
 */
 :root {
   --background: #ffffff;
-  --foreground: #1c1b18;
+  --foreground: #171717;
   --color-primary: #2563eb;
   --color-accent: #3b82f6;
   --color-profit: #047857;
   --color-loss: #dc2626;
   --color-deep: #ffffff;
-  --color-card: #fdfdfc;
-  --color-subtle: #e6e5df;
+  --color-card: #ffffff;
+  --color-subtle: #e5e5e5;
 
   --chart-pos: #059669;
   --chart-neg: #dc2626;
-  --chart-ref: #d9d8d0;
-  --chart-grid: #e9e8e2;
-  --chart-axis: #c3c2b7;
-  --chart-muted: #898781;
+  --chart-ref: #a3a3a3;
+  --chart-grid: #ebebeb;
+  --chart-axis: #c4c4c4;
+  --chart-muted: #6b6b6b;
 
-  /* Phase 2A of docs/design-audit.md. The spec gives only DARK values for
-     these three; the site defaults to light (layout.tsx, defaultTheme), so
-     the light ones are derived here, inside the locked palette:
-       --band-raised   white with a 3% ink wash baked in, the light twin
-       --band-cta      a pale tint of the light primary, chosen by Alon on
-                       2026-09-26 over carrying the dark navy into light mode
-       --color-primary-hover  blue-700: on a light page a hover darkens, where
-                       the spec's #6aa2fa lightens a dark one
-     No existing token changes. See src/lib/theme/tokens.test.ts, which reads
-     this file and holds all of it to AA contrast. */
-  --band-raised: #f8f8f7;
-  --band-cta: #eef3fd;
+  /* The raised section band is one flat step of gray off the page. A light
+     page's button darkens on hover; a dark one lightens. See
+     src/lib/theme/tokens.test.ts, which holds these to AA contrast. */
+  --band-raised: #f7f7f7;
   --color-primary-hover: #1d4ed8;
+
+  /* One gray scale, no tint. Tailwind's zinc is slightly blue, and the
+     surfaces used to be slightly warm. Every `zinc-*` class in the app reads
+     these, so there is a single gray everywhere. 400-600 are set per theme so
+     that muted text passes WCAG AA (4.5:1) on every surface it sits on. */
+  --color-zinc-50: #fafafa;
+  --color-zinc-100: #f5f5f5;
+  --color-zinc-200: #e5e5e5;
+  --color-zinc-300: #d4d4d4;
+  --color-zinc-400: #707070;
+  --color-zinc-500: #6b6b6b;
+  --color-zinc-600: #525252;
+  --color-zinc-700: #404040;
+  --color-zinc-800: #262626;
+  --color-zinc-900: #171717;
+  --color-zinc-950: #0a0a0a;
 }
 
 @theme inline {
@@ -71,7 +71,6 @@
   --color-card: var(--color-card);
   --color-subtle: var(--color-subtle);
   --color-band-raised: var(--band-raised);
-  --color-band-cta: var(--band-cta);
   --color-primary-hover: var(--color-primary-hover);
 
   /* Section headings, per the spec: H2 36-40px at weight 700, -2% tracking
@@ -87,90 +86,32 @@
   --font-sans: var(--font-inter);
   --font-mono: var(--font-geist-mono);
 
-  /* Continuous motion for the /home-v2 candidate. Transform-only, so none of
-     these repaint; the tracks they move are sized so the loop is seamless. */
-  --animate-aurora: aurora 60s linear infinite;
-  --animate-marquee: marquee 30s linear infinite;
-  --animate-shimmer: shimmer 3s ease-in-out infinite;
-  --animate-text-shimmer: text-shimmer 4s linear infinite;
-  /* Entrance for above-the-fold content. A CSS animation starts at first
-     paint; a framer `initial` state ships as opacity 0 in the HTML and waits
-     for hydration. `both` holds the start state during a delay.
-
-     200ms and 8px, matching the scroll reveals, and no blur: these run on the
-     hero headline, and a blurred word is a word nobody can read. They used to
-     be 450-500ms over 12-16px with a 6px blur, which put the last word of the
-     H1 nearly a second out (issue 7 of docs/design-audit.md). */
-  --animate-rise: rise 0.2s cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-rise-left: rise-left 0.2s cubic-bezier(0.23, 1, 0.32, 1) both;
-  --animate-rise-right: rise-right 0.2s cubic-bezier(0.23, 1, 0.32, 1) both;
-
-  @keyframes rise {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes rise-left {
-    from { opacity: 0; transform: translate(-8px, 0); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes rise-right {
-    from { opacity: 0; transform: translate(8px, 0); }
-    to { opacity: 1; transform: none; }
-  }
-  @keyframes aurora {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(calc(-100% - var(--gap))); }
-  }
-  @keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    35%, 100% { transform: translateX(100%); }
-  }
-  @keyframes text-shimmer {
-    to { background-position: 200% center; }
-  }
 }
-
-/* /home-v2 deliberately does NOT still its CSS keyframe animations under
-   prefers-reduced-motion. There was a rule here that did; it was removed on
-   purpose, because on Windows that query is driven by a setting that ships off
-   on many machines and is flipped off by Battery Saver, so it left most
-   visitors on a landing page that sat completely dead. The full reasoning and
-   the accepted trade-off live in one place: the motion-policy note at the top
-   of src/components/landing/v2/HomeV2.tsx.
-
-   This is scoped to that page only. The rest of the app has no blanket
-   reduced-motion override and never did -- individual components that animate
-   outside /home-v2 still make their own call. */
 
 .dark {
   --background: #101010;
-  --foreground: #eceae4;
+  --foreground: #ededed;
   --color-primary: #4d8ef7;
   --color-accent: #60a5fa;
   --color-profit: #10b981;
   --color-loss: #f87171;
-  --color-deep: #0c0c0b;
-  --color-card: #1a1a19;
-  --color-subtle: #2b2b28;
+  --color-deep: #0c0c0c;
+  --color-card: #1a1a1a;
+  --color-subtle: #2b2b2b;
 
   --chart-pos: #0aa971;
   --chart-neg: #ef4d4d;
-  --chart-ref: #3d3d39;
-  --chart-grid: #262624;
-  --chart-axis: #383835;
-  --chart-muted: #898781;
+  --chart-ref: #6b6b6b;
+  --chart-grid: #262626;
+  --chart-axis: #3a3a3a;
+  --chart-muted: #8f8f8f;
 
-  /* The spec's own values (docs/design-audit.md, "Design tokens"). The
-     raised band is solid and draws its own dot lattice (see Band.tsx): the
-     first, see-through version kept the page's dots but left edges that read
-     as a smudge. */
-  --band-raised: #161615;
-  --band-cta: #0e1a2e;
+  --band-raised: #161616;
   --color-primary-hover: #6aa2fa;
+
+  --color-zinc-400: #a3a3a3;
+  --color-zinc-500: #949494;
+  --color-zinc-600: #8a8a8a;
 }
 
 body {
@@ -178,6 +119,8 @@ body {
   color: var(--foreground);
   font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   font-feature-settings: "ss01";
+  /* Every figure in the app lines up, in or out of a table. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -209,61 +152,7 @@ summary:active {
   font-variant-numeric: tabular-nums;
 }
 
-/* Scroll reveals. See src/components/motion/Reveal.tsx for the mechanism.
- *
- * The default state is VISIBLE: an element only becomes transparent once the
- * client has decided it is far enough below the fold to animate safely, by
- * setting data-reveal-state="hidden". Nothing here can blank the server HTML,
- * which is the whole point -- the page used to arrive empty and fill in.
- *
- * 200ms and 8px, deliberately: at this size the motion registers as the page
- * settling rather than as something still loading. */
-[data-reveal] {
-  transition: opacity 200ms ease-out, transform 200ms ease-out;
-}
-
-[data-reveal][data-reveal-state="hidden"] {
-  opacity: 0;
-}
-
-[data-reveal="up"][data-reveal-state="hidden"] {
-  transform: translateY(8px);
-}
-
-[data-reveal="left"][data-reveal-state="hidden"] {
-  transform: translateX(-8px);
-}
-
-[data-reveal="right"][data-reveal-state="hidden"] {
-  transform: translateX(8px);
-}
-
-/* The homepage announcement bar, once closed. The attribute is set by an
- * inline script before first paint (src/components/landing/v2/announcement.ts),
- * so a dismissed bar is never drawn and the page never jumps up by its
- * height. */
-html[data-announcement-dismissed] [data-announcement] {
-  display: none;
-}
-
-/* Decorative in-place motion: a bar filling, a ring drawing, an underline
- * being struck. These never hide content, so they keep their own timing --
- * capped at 600ms. */
-[data-decor] {
-  transition-duration: 600ms;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  /* Belt and braces with the matchMedia check in Reveal.tsx: if the hidden
-   * state is ever applied anyway -- a preference changed mid-session, a stale
-   * attribute in the HTML -- the content still shows. */
-  [data-reveal],
-  [data-reveal][data-reveal-state="hidden"] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
   *,
   *::before,
   *::after {
