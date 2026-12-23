@@ -17,7 +17,7 @@ import { FREE_TOOLS, FREE_TOOLS_HUB } from "@/lib/free-tools";
 // each says what the document is without the surrounding context a
 // screen-reader user listing links doesn't get.
 
-const COLUMNS: { heading: string; links: { href: string; label: string }[] }[] = [
+const COLUMNS: { heading: string; links: { href: string; label: string; track?: string }[] }[] = [
   {
     heading: "Product",
     links: [
@@ -41,6 +41,7 @@ const COLUMNS: { heading: string; links: { href: string; label: string }[] }[] =
       { href: "/#faq", label: "FAQ" },
       { href: "/help?from=/", label: "Get help" },
       { href: "/contact", label: "Contact" },
+      { href: "/review?from=homepage", label: "Leave a review", track: "review-cta" },
     ],
   },
   {
@@ -90,9 +91,9 @@ export function LandingFooter() {
 
           {COLUMNS.map((column) => (
             <nav key={column.heading} aria-label={column.heading} className="flex flex-col gap-2.5">
-              <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">{column.heading}</p>
+              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">{column.heading}</p>
               {column.links.map((link) => (
-                <Link key={link.href} href={link.href} className={`w-fit ${LINK}`}>
+                <Link key={link.href} href={link.href} data-track={link.track} className={`w-fit ${LINK}`}>
                   {link.label}
                 </Link>
               ))}

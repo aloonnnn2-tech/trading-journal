@@ -178,7 +178,7 @@ export function FreeToolHero({
 }) {
   return (
     <section className={`${FREE_TOOL_SECTION} pt-12 pb-8 sm:pt-16 print:hidden`}>
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">{kicker}</p>
+      <p className="text-xs text-zinc-500">{kicker}</p>
       <h1 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
         {title}
       </h1>
@@ -232,7 +232,7 @@ export function FreeToolCard({ path, name, blurb, kind }: (typeof FREE_TOOLS)[nu
       href={path}
       className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-primary dark:border-subtle dark:bg-card dark:hover:border-primary"
     >
-      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">{kind}</span>
+      <span className="text-xs text-zinc-500">{kind}</span>
       <span className="mt-2 font-semibold tracking-tight text-zinc-900 group-hover:text-primary dark:text-zinc-50">
         {name}
       </span>

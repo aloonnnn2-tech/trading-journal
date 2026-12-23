@@ -12,7 +12,6 @@ export interface TourTab {
   id: string;
   /** The tab's own label. */
   label: string;
-  eyebrow: string;
   headline: string;
   bullets: [string, string, string];
   paid: boolean;
@@ -23,7 +22,6 @@ export const TOUR_TABS: TourTab[] = [
   {
     id: "rules",
     label: "Rules & mistakes",
-    eyebrow: "Rules & mistakes",
     headline: "Hold yourself to your own plan",
     bullets: [
       "Write the rules you actually trade by, and every trade comes back pass or fail.",
@@ -36,7 +34,6 @@ export const TOUR_TABS: TourTab[] = [
   {
     id: "mae-mfe",
     label: "MAE/MFE",
-    eyebrow: "MAE / MFE",
     headline: "See the heat you sat through",
     bullets: [
       "How far each trade went against you after entry, and how far it ran for you before you closed.",
@@ -49,7 +46,6 @@ export const TOUR_TABS: TourTab[] = [
   {
     id: "edge",
     label: "Find my edge",
-    eyebrow: "Find my edge",
     headline: "Which of your setups is carrying the rest",
     bullets: [
       "Setup, ticker, direction, day, hold time, even the mood you logged.",
@@ -62,7 +58,6 @@ export const TOUR_TABS: TourTab[] = [
   {
     id: "import",
     label: "Import",
-    eyebrow: "Import",
     headline: "Get a trade in without retyping it",
     bullets: [
       "Screenshot import, confirmed for Interactive Brokers stock trades.",
@@ -75,7 +70,6 @@ export const TOUR_TABS: TourTab[] = [
   {
     id: "ai-review",
     label: "AI review",
-    eyebrow: "AI review",
     headline: "Graded on execution, not outcome",
     bullets: [
       "Any closed trade scored out of 100 on setup, entry, risk, exit, plan and discipline.",
@@ -85,4 +79,17 @@ export const TOUR_TABS: TourTab[] = [
     paid: true,
     visual: "review",
   },
+];
+
+// The sample review card's score and its six sub-scores, in the real card's
+// order (src/components/ai-review/trade-review-card.tsx). Shared by the tour
+// and How it works so the two can't disagree.
+export const REVIEW_SCORE = 78;
+export const REVIEW_BREAKDOWN: [string, number][] = [
+  ["Setup", 84],
+  ["Entry", 82],
+  ["Risk", 91],
+  ["Exit", 61],
+  ["Plan", 75],
+  ["Discipline", 70],
 ];

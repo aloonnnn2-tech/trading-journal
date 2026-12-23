@@ -7,13 +7,12 @@ import {
   ArrowRight,
   CalendarRange,
   Check,
-  Clock,
   Crosshair,
   FileText,
   Gauge,
   MessageSquareText,
   Ruler,
-  Sparkles,
+  ClipboardCheck,
   Trophy,
   X,
   type LucideIcon,
@@ -21,7 +20,6 @@ import {
 import { useDialog } from "@/lib/a11y/use-dialog";
 import { authApi } from "@/lib/auth/client-api";
 import { WaitlistForm } from "@/components/landing/WaitlistForm";
-import { BorderBeam } from "@/components/landing/v2/BorderBeam";
 import { FREE_FEATURES, PAID_FEATURES, type PaidFeatureId } from "@/lib/plans/paid-features";
 
 // Free vs Paid, opened in place from any "See plans" button. Those buttons
@@ -29,9 +27,8 @@ import { FREE_FEATURES, PAID_FEATURES, type PaidFeatureId } from "@/lib/plans/pa
 // the dashboard -- so a free user who met a paid feature landed somewhere
 // unrelated and never saw the plans (Alon, 2026-10-10).
 //
-// The paid card is the hero, dressed like the homepage's paid card (border
-// beam, glow, shimmer), because this is the moment someone has just reached
-// for a paid feature (Alon: "way more selling and inviting").
+// The paid plan leads, because this is the moment someone has just reached for
+// a paid feature (Alon: "way more selling and inviting").
 //
 // The selling stays honest (docs/design-audit.md, the one rule): billing is
 // not live, so no price, no "Upgrade", nothing that looks buyable, no
@@ -44,7 +41,7 @@ const ICONS: Record<PaidFeatureId, LucideIcon> = {
   excursions: Ruler,
   scorecards: Trophy,
   "analysis-panels": Gauge,
-  "trade-review": Sparkles,
+  "trade-review": ClipboardCheck,
   "period-review": CalendarRange,
   ask: MessageSquareText,
   reports: FileText,
@@ -118,31 +115,10 @@ export function PlansPanel({
             </button>
 
             {/* ---- The paid plan: the hero ---------------------------------- */}
-            <section className="relative overflow-hidden rounded-2xl border border-primary/50 bg-white p-5 shadow-[0_24px_80px_-32px_color-mix(in_srgb,var(--color-primary)_55%,transparent)] dark:bg-card sm:p-7">
-              <BorderBeam size={140} duration={7} />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary/[0.08] via-transparent to-transparent"
-              />
-              <div
-                aria-hidden
-                className="pointer-events-none absolute inset-x-0 -top-32 h-72 bg-[radial-gradient(ellipse_at_top,color-mix(in_srgb,var(--color-primary)_30%,transparent),transparent_70%)]"
-              />
-
-              <div className="relative flex flex-wrap items-center justify-center gap-3">
-                <p
-                  className="animate-text-shimmer bg-[length:200%_auto] bg-clip-text font-mono text-[11px] uppercase tracking-[0.22em] text-transparent"
-                  style={{
-                    backgroundImage: "linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-primary))",
-                  }}
-                >
-                  Paid plan
-                </p>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-wider text-amber-600 dark:text-amber-400">
-                  <Clock className="h-3 w-3" strokeWidth={2} />
-                  Coming soon
-                </span>
-              </div>
+            <section className="rounded-xl border border-zinc-200 p-5 dark:border-subtle sm:p-7">
+              <p className="text-center text-sm font-medium text-zinc-600 dark:text-zinc-400">
+                Paid plan, coming soon
+              </p>
 
               <h2
                 id={titleId}
@@ -156,7 +132,7 @@ export function PlansPanel({
               </p>
 
               {met && (
-                <p className="relative mx-auto mt-4 w-fit rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-center text-xs text-zinc-700 dark:text-zinc-300">
+                <p className="relative mx-auto mt-4 text-center text-sm text-zinc-700 dark:text-zinc-300">
                   You just opened <span className="font-semibold text-zinc-900 dark:text-zinc-50">{met.name}</span>.
                   It&apos;s in here.
                 </p>
@@ -172,17 +148,11 @@ export function PlansPanel({
                       aria-current={lit ? "true" : undefined}
                       className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 transition sm:py-3 ${
                         lit
-                          ? "border-primary/60 bg-primary/10 shadow-[0_8px_24px_-12px_color-mix(in_srgb,var(--color-primary)_60%,transparent)]"
-                          : "border-zinc-200 bg-white/70 dark:border-subtle dark:bg-zinc-950/40"
+                          ? "border-zinc-900 dark:border-zinc-100"
+                          : "border-zinc-200 dark:border-subtle"
                       }`}
                     >
-                      <span
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                          lit ? "bg-primary text-white dark:text-zinc-950" : "bg-primary/10 text-primary"
-                        }`}
-                      >
-                        <Icon className="h-4 w-4" strokeWidth={2} />
-                      </span>
+                      <Icon aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" strokeWidth={2} />
                       <span className="min-w-0">
                         <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-50">{f.name}</span>
                         {/* On a phone, only the feature just opened keeps its line, so the
@@ -224,7 +194,7 @@ export function PlansPanel({
             <section className="mt-3 rounded-xl border border-zinc-200 px-4 py-3 dark:border-subtle">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Free</h3>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">Your plan</span>
+                <span className="text-xs text-zinc-500">Your plan</span>
                 <span className="text-xs text-zinc-500">· a complete journal, not a trial</span>
               </div>
               <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-zinc-600 dark:text-zinc-400">
