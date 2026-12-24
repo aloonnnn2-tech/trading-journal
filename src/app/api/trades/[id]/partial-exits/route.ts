@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { getUserIdFromHeader } from "@/lib/supabase/auth";
 import { getTrade, PartialExitsError, TradeConflictError, updateTrade } from "@/lib/trades/queries";
+import { tradeChanged } from "@/lib/trades/changed";
 import { partialExitInputSchema } from "@/lib/trades/partial-exits";
 import type { PartialExit } from "@/lib/trades/types";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -73,7 +74,9 @@ async function handle(
 
   try {
     const updated = await updateTrade(supabase, id, { partialExits: built.op });
-    void logEvent(userId, SERVER_SESSION_ID, "trade_edited", { tradeId: id });
+    if (tradeChanged(existing, updated)) {
+      void logEvent(userId, SERVER_SESSION_ID, "trade_edited", { tradeId: id });
+    }
     return NextResponse.json(updated);
   } catch (err) {
     if (err instanceof PartialExitsError || err instanceof SaleNotFoundError) {

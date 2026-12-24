@@ -40,7 +40,7 @@ export interface AccountBalance {
   /** balance - committedCash — what's actually free to put into a new trade. */
   availableCash: number;
   /** False until the user records their first deposit; the feature stays
-   *  dormant (no position-size prefill) before that. */
+   *  dormant before that. */
   hasTransactions: boolean;
 }
 
@@ -56,8 +56,7 @@ const isMissingTable = (error: { code?: string }) =>
   MISSING_TABLE_CODES.has(error.code ?? "");
 
 // What an open position "costs" -- prefers position_size (the number the
-// user explicitly allocated to the trade) since it's the field this app's
-// position-size autofill writes to; falls back to entry_price * shares
+// user explicitly allocated to the trade); falls back to entry_price * shares
 // (same basis dollar_pl is computed from) when position_size was never set,
 // e.g. for trades logged before this field existed or via CSV import.
 function costOf(trade: { position_size: number | null; entry_price: number | null; shares: number | null }): number {
@@ -92,8 +91,8 @@ function investmentCostOf(customFields: Record<string, unknown> | null): number 
 // same way from currently-open-or-pending trades, so they never go stale
 // either.
 // Split into two narrow queries rather than one `select(5 columns)` over
-// every trade. This runs on every dashboard view *and* on every trade
-// creation (position-size prefill), so it's on a hot path: the P/L sum only
+// every trade. This runs on every dashboard view and every trade
+// page, so it's on a hot path: the P/L sum only
 // needs one column and only from rows that have a P/L, and the committed-
 // cash sum only needs the three cost columns from open/pending trades
 // (typically a handful). The old single query pulled all five columns for
@@ -103,8 +102,8 @@ export async function getAccountBalance(supabase: SupabaseClient): Promise<Accou
   // fetchAllRows on all three: these are sums, and PostgREST's silent
   // 1,000-row page cap would otherwise truncate them past that count --
   // an account balance that quietly stops including older trades' P/L is
-  // the single worst number in the app to get wrong, since position-size
-  // prefill spends it. The `.order("id")` on each keeps offset pagination
+  // the single worst number in the app to get wrong, since risk % is
+  // worked out from it. The `.order("id")` on each keeps offset pagination
   // deterministic.
   const loadCommitted = (columns: string) =>
     fetchAllRows<CommittedRow>((from, to) =>
@@ -147,8 +146,8 @@ export async function getAccountBalance(supabase: SupabaseClient): Promise<Accou
     // Open AND pending: a pending limit/stop order already has its
     // position_size set aside for it (see scripts/seed-fake-data.mjs), so
     // it reserves cash the moment it's placed, not just once it triggers
-    // into "open". Excluding pending orders here made availableCash --
-    // and the new-trade prefill that spends it -- overstate what's
+    // into "open". Excluding pending orders here made availableCash
+    // overstate what's
     // actually free by however much was sitting in pending orders.
     // partial_exits (0079) when it exists; before that, no trade has sales.
     loadCommitted("mode, entry_price, shares, position_size, custom_fields, direction, partial_exits").catch(
@@ -197,7 +196,7 @@ export async function getAccountBalance(supabase: SupabaseClient): Promise<Accou
     availableCash: balance - committedCash,
     // Monthly costs alone don't switch cash tracking on: someone who never
     // entered a deposit would suddenly get a negative "balance" driving risk
-    // % and position-size prefill. They still count once real entries exist.
+    // %. They still count once real entries exist.
     hasTransactions: txRows.some((row) => !isMonthlyCostNote(row.note)),
   };
 }

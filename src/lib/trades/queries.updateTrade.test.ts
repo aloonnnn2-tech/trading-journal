@@ -98,13 +98,13 @@ describe("updateTrade's missing-column retry path", () => {
     expect(result.result).toBe("win");
   });
 
-  it("still respects an explicitly set result even through the retry", async () => {
+  it("lets the P/L decide over a result sent with the save, through the retry too", async () => {
     const supabase = fakeSupabase(closedTradeAboutToRecloseTrade());
 
     const result = await updateTrade(supabase, "trade-1", {
       core: { result: "break_even" },
     });
 
-    expect(result.result).toBe("break_even");
+    expect(result.result).toBe("win");
   });
 });

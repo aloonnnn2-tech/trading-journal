@@ -9,6 +9,7 @@ import { getUserDetail, getUserDirectory, isAdmin } from "@/lib/tracking/admin-q
 import { formatDate } from "@/lib/dates/format";
 import { buildActivity, getActivityRows, type ActivityRow } from "@/lib/tracking/activity";
 import { countLabelFor } from "@/lib/tracking/events";
+import { countOf } from "@/lib/format/count";
 import { StatCard } from "@/components/ui/StatCard";
 import { Card } from "@/components/ui/Card";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
@@ -134,7 +135,14 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
             <ul className="flex flex-col divide-y divide-zinc-100 dark:divide-subtle">
               {features.map((e) => (
                 <li key={e.eventName} className="flex items-center justify-between gap-3 py-1.5 text-sm">
-                  <span className="text-zinc-700 dark:text-zinc-300">{countLabelFor(e.eventName)}</span>
+                  <span className="text-zinc-700 dark:text-zinc-300">
+                    {countLabelFor(e.eventName)}
+                    {e.eventName === "trade_edited" && detail.editBursts !== null && e.count > 0 && (
+                      <span className="block text-xs text-zinc-500">
+                        {countOf(detail.editBursts, "editing burst")} · {(detail.editBursts / e.count).toFixed(1)} per trade
+                      </span>
+                    )}
+                  </span>
                   <span className="tabular-nums font-medium text-zinc-900 dark:text-zinc-100">{e.count}</span>
                 </li>
               ))}

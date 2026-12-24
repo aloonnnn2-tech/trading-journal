@@ -63,7 +63,7 @@ describe("getAccountBalance", () => {
     // Regression test: a pending limit/stop order already has a position_size
     // set aside for it (see scripts/seed-fake-data.mjs, which seeds pending
     // trades with position_size too) -- excluding "pending" from committed
-    // cash let availableCash and the new-trade prefill overstate what's
+    // cash let availableCash overstate what's
     // actually free, since that money is already earmarked once the order
     // triggers.
     const supabase = fakeSupabase({

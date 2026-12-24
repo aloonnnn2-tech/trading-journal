@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { computeDerivedFields } from "./compute";
-import { resultForClosedTrade } from "./result";
+import { settleClosedResult } from "./result";
 import type { EditableCoreField, PartialExit, Trade, TradeCoreFields } from "./types";
 import { partialExitsProblem, readPartialExits, sortSales } from "./partial-exits";
 import type { StreakTrade } from "./streak";
@@ -35,13 +35,11 @@ export async function getTrade(supabase: SupabaseClient, id: string): Promise<Tr
   return data as Trade | null;
 }
 
-// positionSize prefills the new trade's position size from the user's
-// current account cash (see getAccountBalance) -- null leaves it blank for
-// users who don't track their cash.
+// Position size starts blank: it used to be prefilled with the account's free
+// cash, which read as a size the user had chosen.
 export async function createBlankTrade(
   supabase: SupabaseClient,
   userId: string,
-  positionSize: number | null = null,
 ): Promise<Trade> {
   const { data, error } = await supabase
     .from("trades")
@@ -51,7 +49,6 @@ export async function createBlankTrade(
       ticker: "",
       status: "pending",
       result: "open",
-      position_size: positionSize,
       custom_fields: {},
       strategy_field_values: {},
     })
@@ -238,17 +235,15 @@ async function writeMergedTrade(
   // decision above is the single source of truth for what gets written.
   delete basePayload.commission;
 
-  // If this write closes the trade (or the trade is already closed) and the
-  // caller didn't explicitly set `result`, derive it from the commission-net
-  // `dollar_pl` we just computed rather than trusting whatever's already on
-  // the row. This is the single place `result` gets decided for both the
-  // auto-execute paths (browser hook + cron sweep, neither of which knows
-  // the final net P&L at decision time) and a manual close through the UI
-  // (which previously left `result` stuck at its pre-close value).
-  const resultTouched =
-    changes.core != null && Object.prototype.hasOwnProperty.call(changes.core, "result");
-  if (!resultTouched && mergedCore.status === "closed") {
-    basePayload.result = resultForClosedTrade(derived.dollar_pl);
+  // If this write closes the trade (or the trade is already closed), the
+  // commission-net `dollar_pl` we just computed decides `result`, even over a
+  // value sent with this save: the page shows it as calculated, not as a
+  // choice. With no P/L to go by, the user's choice (just made, or already on
+  // the row) is kept. See settleClosedResult. This also covers auto-execute
+  // from the browser, which doesn't know the net P&L at decision time.
+  const chosenResult = mergedCore.result as Trade["result"];
+  if (mergedCore.status === "closed") {
+    basePayload.result = settleClosedResult(derived.dollar_pl, chosenResult);
   }
 
   const { data, error } = await supabase
@@ -277,8 +272,7 @@ async function writeMergedTrade(
   // (e.g. a thin win that fees turned into a loss keeps "loss" here next
   // to a positive gross P&L). Mirrors restoreTradeVersion's equivalent
   // fallback in history.ts: re-derive result from the gross value actually
-  // being persisted, respecting the same "caller explicitly set result"
-  // escape hatch as the primary path above.
+  // being persisted, by the same rule as the primary path above.
   const grossDerived = computeDerivedFields({
     ...(mergedCore as unknown as TradeCoreFields),
     commission: null,
@@ -288,8 +282,8 @@ async function writeMergedTrade(
     .update({
       ...basePayload,
       ...grossDerived,
-      ...(!resultTouched && mergedCore.status === "closed"
-        ? { result: resultForClosedTrade(grossDerived.dollar_pl) }
+      ...(mergedCore.status === "closed"
+        ? { result: settleClosedResult(grossDerived.dollar_pl, chosenResult) }
         : {}),
     })
     .eq("id", id)

@@ -35,6 +35,7 @@ import { getMissingFields, type MissingField } from "@/lib/trades/missing-fields
 import { localToday } from "@/lib/trades/local-today";
 import { deriveBatchedMoneyFields } from "@/lib/trades/derive-inputs";
 import { pendingReason } from "@/lib/trades/pending-reason";
+import { resultFromPL } from "@/lib/trades/result";
 import { entryPriceLabels } from "@/lib/trades/order-labels";
 import { nextNumberFieldState } from "@/lib/trades/number-field-input";
 import {
@@ -385,6 +386,9 @@ export function TradeCard({
   ];
 
   const pl = trade.dollar_pl;
+  // A closed trade with a P/L has its result decided by it, here and on the
+  // server (settleClosedResult), so there is nothing to choose.
+  const resultIsCalculated = trade.status === "closed" && pl != null;
 
   // A resting order filled: ask at what price (src/lib/trades/fill-check.ts).
   // A new price goes through the normal edit path (P/L and R recomputed);
@@ -606,7 +610,15 @@ export function TradeCard({
             {!isInvestment && (
               <Field
                 label="Result"
-                tooltip={isPending ? "A resting order has no result yet. This unlocks when the order fills." : undefined}
+                tooltip={
+                  isPending
+                    ? "A resting order has no result yet. This unlocks when the order fills."
+                    : resultIsCalculated
+                      ? "Worked out from this trade's P/L, after fees."
+                      : trade.status === "closed"
+                        ? "Pick it yourself for now. Once the trade has its prices and number of shares, it's worked out from the P/L."
+                        : undefined
+                }
               >
                 {isPending ? (
                   // The row keeps the enum's neutral "open" underneath; what
@@ -615,13 +627,19 @@ export function TradeCard({
                   <select className={inputClass} value="pending" disabled aria-label="Result: pending order">
                     <option value="pending">Pending order</option>
                   </select>
+                ) : resultIsCalculated ? (
+                  <p className="px-0.5 py-2 text-sm text-zinc-900 dark:text-zinc-100" data-testid="calculated-result">
+                    {RESULT_LABELS[resultFromPL(pl)]}
+                  </p>
                 ) : (
                   <select
                     className={inputClass}
                     value={trade.result}
                     onChange={(e) => updateCoreField("result", e.target.value)}
                   >
-                    <option value="open">Open</option>
+                    {/* A closed trade can't be "open"; still listed for an
+                        old row that says so, or the box would misreport it. */}
+                    {(trade.status !== "closed" || trade.result === "open") && <option value="open">Open</option>}
                     <option value="win">Win</option>
                     <option value="loss">Loss</option>
                     <option value="break_even">Break Even</option>
@@ -1222,6 +1240,13 @@ function NumberField({
     </Field>
   );
 }
+
+const RESULT_LABELS: Record<Trade["result"], string> = {
+  open: "Open",
+  win: "Win",
+  loss: "Loss",
+  break_even: "Break Even",
+};
 
 function ReadOnlyField({
   label,

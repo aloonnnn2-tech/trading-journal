@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Trade, TradeCoreFields } from "./types";
 import { computeDerivedFields } from "./compute";
-import { resultForClosedTrade } from "./result";
+import { settleClosedResult } from "./result";
 
 // "Column doesn't exist": PGRST204 from PostgREST for an unknown column in a
 // write payload, 42703 from raw Postgres. See updateTrade for why this
@@ -88,13 +88,13 @@ export async function restoreTradeVersion(
   // snapshot's stored result was decided against whatever P&L existed when
   // it was taken, so restoring a pre-commission "win" whose gross profit is
   // thinner than the fee now owed would write "win" next to a negative
-  // dollar_pl. resultForClosedTrade is the single source of truth for that
-  // mapping (see result.ts -- it's what every write path uses).
+  // dollar_pl. A version with no computable P/L keeps the result it was saved
+  // with, which is the user's own choice (see settleClosedResult).
   const restored = {
     ...rest,
     commission,
     ...derived,
-    ...(rest.status === "closed" ? { result: resultForClosedTrade(derived.dollar_pl) } : {}),
+    ...(rest.status === "closed" ? { result: settleClosedResult(derived.dollar_pl, rest.result) } : {}),
   };
 
   const { data, error } = await supabase
@@ -125,7 +125,7 @@ export async function restoreTradeVersion(
   const withoutCommission: Record<string, unknown> = {
     ...rest,
     ...grossDerived,
-    ...(rest.status === "closed" ? { result: resultForClosedTrade(grossDerived.dollar_pl) } : {}),
+    ...(rest.status === "closed" ? { result: settleClosedResult(grossDerived.dollar_pl, rest.result) } : {}),
   };
   delete withoutCommission.commission;
   delete withoutCommission.commission_manual;

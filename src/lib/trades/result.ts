@@ -36,3 +36,19 @@ export function resultFromPL(pl: number | null | undefined): TradeResult {
 export function resultForClosedTrade(pl: number | null | undefined): TradeResult {
   return typeof pl === "number" ? resultFromPL(pl) : "break_even";
 }
+
+// What a closed trade's `result` should be saved as, given what it holds (or
+// what the user just picked). Used by every path that re-saves an existing
+// trade.
+//
+// A computable P/L decides it, always. Without one (no share count, say) the
+// user's own Win/Loss/Break even is the only record there is, so it stands:
+// falling back to break-even here used to undo it on the next autosave of any
+// other field. Only "open" is replaced, since a closed trade can't be open.
+export function settleClosedResult(
+  pl: number | null | undefined,
+  current: TradeResult | null | undefined,
+): TradeResult {
+  if (typeof pl === "number") return resultFromPL(pl);
+  return current && current !== "open" ? current : resultForClosedTrade(pl);
+}

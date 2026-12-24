@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resultFromPL, resultForClosedTrade } from "./result";
+import { resultFromPL, resultForClosedTrade, settleClosedResult } from "./result";
 import { decideAutoExecution, type AutoExecutableTrade } from "./auto-execute";
 import { computeDerivedFields } from "./compute";
 
@@ -125,5 +125,23 @@ describe("restoring an old snapshot re-derives result, not just P&L", () => {
     });
     expect(derived.dollar_pl).toBeNull();
     expect(resultFromPL(derived.dollar_pl)).toBe("open");
+  });
+});
+
+describe("settleClosedResult", () => {
+  it("follows the P/L whenever there is one, whatever was picked", () => {
+    expect(settleClosedResult(150, "loss")).toBe("win");
+    expect(settleClosedResult(-1, "win")).toBe("loss");
+    expect(settleClosedResult(0, "win")).toBe("break_even");
+  });
+
+  it.each(["win", "loss", "break_even"] as const)("keeps a picked %s when there is no P/L", (picked) => {
+    expect(settleClosedResult(null, picked)).toBe(picked);
+    expect(settleClosedResult(undefined, picked)).toBe(picked);
+  });
+
+  it("never leaves a closed trade open", () => {
+    expect(settleClosedResult(null, "open")).toBe("break_even");
+    expect(settleClosedResult(null, null)).toBe("break_even");
   });
 });

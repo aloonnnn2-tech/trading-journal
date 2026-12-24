@@ -170,7 +170,11 @@ export async function getUserDirectory(supabase: SupabaseClient): Promise<UserDi
 }
 
 export interface UserDetail {
+  /** Times each event happened, except trade_edited: distinct trades (0083). */
   eventCounts: { eventName: string; count: number }[];
+  /** Runs of edits to one trade with no pause over 10 seconds, summed over
+   *  trades. Null until migration 0083 is applied. */
+  editBursts: number | null;
   topClicks: { label: string; count: number }[];
   topPages: { path: string; count: number }[];
   recentEvents: { createdAt: string; eventName: string; props: Record<string, unknown> }[];
@@ -187,12 +191,14 @@ export async function getUserDetail(
   if (error) throw error;
   const d = (data ?? {}) as {
     event_counts?: { event_name: string; count: number }[];
+    edit_bursts?: number;
     top_clicks?: { label: string; count: number }[];
     top_pages?: { path: string; count: number }[];
     recent_events?: { created_at: string; event_name: string; props: Record<string, unknown> }[];
   };
   return {
     eventCounts: (d.event_counts ?? []).map((x) => ({ eventName: x.event_name, count: Number(x.count) })),
+    editBursts: d.edit_bursts == null ? null : Number(d.edit_bursts),
     topClicks: (d.top_clicks ?? []).map((x) => ({ label: x.label, count: Number(x.count) })),
     topPages: (d.top_pages ?? []).map((x) => ({ path: x.path, count: Number(x.count) })),
     recentEvents: (d.recent_events ?? []).map((x) => ({

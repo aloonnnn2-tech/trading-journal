@@ -113,7 +113,7 @@ export function MobileTabBar() {
  * The + sheet: the same ways to add a trade as the Trades page header, which
  * phones don't show. The cash balance is fetched when it opens -- the bar
  * lives in the root layout, which doesn't load it -- so quick trade and the
- * screenshot scan prefill position size from cash, as they do on desktop.
+ * screenshot scan can work out risk %, as they do on desktop.
  */
 function AddSheet() {
   const [accountBalance, setAccountBalance] = useState<number | null>(null);
