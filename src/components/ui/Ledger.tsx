@@ -3,7 +3,7 @@ import { InfoTip } from "@/components/ui/InfoTip";
 import { Num } from "@/components/ui/Num";
 
 // The layout of /analytics: a printed statement, not a wall of cards. (The
-// Dashboard is a workspace; it borrows HeadlineFigure and LedgerRow.) A black band carries the headline figures; under it, sections are
+// Dashboard borrows HeadlineFigure and Fact.) A black band carries the headline figures; under it, sections are
 // split by a heavy rule, with nothing boxed.
 
 /** Full-width black band at the top of a page. Black in light mode too: the

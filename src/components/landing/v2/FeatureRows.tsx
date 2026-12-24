@@ -9,9 +9,9 @@ import { SectionHeadline } from "@/components/landing/v2/SectionHeadline";
 const ROWS: { title: string; body: string; shot: string; alt: string; width: number; height: number }[] = [
   {
     title: "See where your account stands",
-    body: "Net P/L, win rate, open trades and account cash, worked out from the trades you log.",
+    body: "Net P/L, account cash, open trades and this month’s results, worked out from the trades you log.",
     shot: "/screenshots/dashboard.png",
-    alt: "The dashboard: net P/L, account cash and trade counts in a black panel on the left, beside the performance chart, the month's calendar and recent trades.",
+    alt: "The dashboard: net P/L, account cash and trade counts across the top, above the performance chart.",
     width: 2400,
     height: 1500,
   },

@@ -566,7 +566,7 @@ export async function getStatusCounts(
 // Narrow row shape for the "needs attention" streak (dashboard) -- only
 // the columns getMissingFields() reads, not custom_fields/notes, and
 // bounded to the last year so the query can't grow unbounded over years
-// of usage (same spirit as getRecentNotes' 50-row cap).
+// of usage.
 export async function listTradesForStreak(supabase: SupabaseClient): Promise<StreakTrade[]> {
   const since = new Date();
   since.setUTCDate(since.getUTCDate() - 400);

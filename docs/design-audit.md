@@ -53,7 +53,9 @@ Where this section and anything below disagree, this section wins. The rule abov
 
 **App**
 - **Analytics is laid out like a printed statement** (24 Dec 2026, "go more extreme"), built from `components/ui/Ledger.tsx`. A full-width black band, black in light mode too, carries the headline figures. Under it, sections are split by a 2px rule with a large title. No cards, no rounded boxes, no washes under chart lines.
-- **The Dashboard is a workspace, like trading software, not a page.** A black account panel is fixed on the left (net P/L, cash, counts, Quick trade); joined panels split by hairlines fill the rest of the window, edge to edge. Two versions of the statement layout were tried there and rejected (24 Dec 2026): "too big, you can barely see anything", then "looks like a reports internet page". At 1280x800 the figures, chart, calendar and recent trades must all show without scrolling.
+- **The Dashboard is one sheet.** Key figures run across the top (net P/L, cash, counts, streak, Quick trade); the panels sit under them on the same background, held apart by space, with no boxes, panel colours or dividing lines. Alon picked this over the same sheet with the figures down the side (24 Dec 2026). Rejected before it: a statement layout ("too big, you can barely see anything", then "looks like a reports internet page") and a black account panel with joined, ruled panels ("I don't like the split").
+- The Dashboard has three panels only: performance, calendar, recent trades. Win rate, best/worst setup, recent notes and recent emotions were taken off it at Alon's request (24 Dec 2026).
+- The performance chart is two plots on one axis: the running total as a plain line, and each day's result as green/red bars under it.
 - Net P/L shrinks to fit the panel and is never cut.
 - Calendar days show their amount in whole dollars; the exact figure is in the tooltip and under the grid when tapped.
 - Panel titles are sentence-case headings (`PanelTitle`), with no decorative icon.
