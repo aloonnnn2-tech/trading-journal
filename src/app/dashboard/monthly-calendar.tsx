@@ -2,7 +2,6 @@
 
 import { Num } from "@/components/ui/Num";
 import { useState } from "react";
-import { motion } from "framer-motion";
 import type { DailyPL } from "@/lib/dashboard/queries";
 import { useMounted } from "@/lib/use-mounted";
 import { formatMoney } from "@/lib/format/money";
@@ -13,6 +12,13 @@ const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ] as const;
+
+/** What fits in a day's square: whole dollars, or "$1.2K" from a thousand up.
+ *  The exact figure is in the tooltip and under the grid when tapped. */
+function cellAmount(pl: number): string {
+  const whole = Math.round(pl);
+  return formatMoney(whole === 0 || Math.abs(whole) >= 1000 ? pl : whole, { sign: "always", compact: true });
+}
 
 // P/L heatmap calendar: wash opacity scales with the day's |P/L| relative to
 // the month's largest move, so big days read at a glance. The exact figure
@@ -51,20 +57,20 @@ export function MonthlyCalendar({
         <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{monthLabel}</p>
         <div className="flex items-center gap-3 text-xs text-zinc-500">
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-[3px] bg-profit/70" /> Gain
+            <span className="h-2 w-2 bg-profit/70" /> Gain
           </span>
           <span className="flex items-center gap-1">
-            <span className="h-2 w-2 rounded-[3px] bg-loss/70" /> Loss
+            <span className="h-2 w-2 bg-loss/70" /> Loss
           </span>
         </div>
       </div>
       {/* The day cells used to fade in on a 12ms stagger from `opacity: 0`.
           Across a 31-day month that is the P/L wash arriving a cell at a time
           on a panel whose whole job is to be read at a glance (issue 7 of
-          docs/design-audit.md). The hover lift stays. */}
-      <div className="grid grid-cols-7 gap-1 text-center text-xs">
-        {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => (
-          <div key={i} className="py-1 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+          docs/design-audit.md). */}
+      <div className="grid grid-cols-7 gap-px text-xs">
+        {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d, i) => (
+          <div key={i} className="pb-2 text-xs text-zinc-500 dark:text-zinc-400">
             {d}
           </div>
         ))}
@@ -72,8 +78,8 @@ export function MonthlyCalendar({
           if (day === null) return <div key={i} />;
           const pl = byDay.get(day);
           const isToday = isThisMonth && day === today.getDate();
-          // Wash strength: 0.15 floor so small days still register, scaled to the month's max.
-          const strength = pl === undefined ? 0 : 0.15 + 0.55 * (Math.abs(pl) / maxAbs);
+          // Wash strength: 0.12 floor so small days still register, scaled to the month's max.
+          const strength = pl === undefined ? 0 : 0.12 + 0.48 * (Math.abs(pl) / maxAbs);
           const washColor =
             pl === undefined
               ? undefined
@@ -83,20 +89,26 @@ export function MonthlyCalendar({
                   ? `color-mix(in srgb, var(--chart-neg) ${Math.round(strength * 100)}%, transparent)`
                   : "color-mix(in srgb, var(--chart-muted) 20%, transparent)";
           return (
-            <motion.button
+            <button
               type="button"
               key={i}
-              whileHover={{ scale: 1.06 }}
               onClick={() => setPicked(pl !== undefined ? day : null)}
               aria-label={pl !== undefined ? `${MONTH_NAMES[month]} ${day}: ${formatMoney(pl, { sign: "always" })}` : undefined}
-              className={`tnum cursor-default rounded-md py-1.5 font-mono text-[11px] text-zinc-700 dark:text-zinc-300 ${
-                isToday ? "ring-1 ring-primary" : ""
+              className={`flex min-h-14 min-w-0 cursor-default flex-col justify-between overflow-hidden border-t border-zinc-200 p-1 text-left dark:border-subtle sm:min-h-20 sm:p-2 ${
+                isToday ? "border-t-2 !border-zinc-900 dark:!border-zinc-100" : ""
               }`}
               style={washColor ? { background: washColor } : undefined}
               title={pl !== undefined ? formatMoney(pl, { sign: "always" }) : undefined}
             >
-              {day}
-            </motion.button>
+              <span className={`tnum font-mono text-xs ${pl === undefined ? "text-zinc-500" : "text-zinc-900 dark:text-zinc-50"} ${isToday ? "font-bold" : ""}`}>
+                {day}
+              </span>
+              {pl !== undefined && (
+                <span className="tnum font-mono text-[10px] font-medium text-zinc-950 dark:text-white sm:text-sm">
+                  {cellAmount(pl)}
+                </span>
+              )}
+            </button>
           );
         })}
       </div>

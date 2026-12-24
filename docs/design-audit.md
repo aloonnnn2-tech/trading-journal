@@ -52,7 +52,9 @@ Where this section and anything below disagree, this section wins. The rule abov
 - Free is the main pricing card. The paid plan is a small block with the waitlist form.
 
 **App**
-- The Dashboard has five key figures. Today's P/L, pending orders and the streak are a line of text under them.
+- **Dashboard and Analytics are laid out like a printed statement** (24 Dec 2026, "go more extreme"), built from `components/ui/Ledger.tsx`. A full-width black band, black in light mode too, carries the headline figures. Under it, sections are split by a 2px rule with a large title. No cards, no rounded boxes, no washes under chart lines.
+- The Dashboard's key figures are net P/L (very large, sized to fit, never cut), win rate, open trades, closed trades and account cash. Today's P/L, pending orders and the streak sit beside net P/L.
+- Calendar days show their amount in whole dollars; the exact figure is in the tooltip and under the grid when tapped.
 - Panel titles are sentence-case headings (`PanelTitle`), with no decorative icon.
 - Trades has one "Add trade" menu, one "Import/Export" menu and one "Filters" menu, with active filters as removable chips.
 - A trade with no ticker reads "No ticker yet" (`Ticker`).

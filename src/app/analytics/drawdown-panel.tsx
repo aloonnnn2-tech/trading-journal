@@ -1,5 +1,5 @@
 import { formatSigned } from "@/lib/format/figure";
-import { Card } from "@/components/ui/Card";
+import { Fact, LedgerSection } from "@/components/ui/Ledger";
 import { MIN_EPISODES_TO_COMPARE, type DrawdownEpisode, type DrawdownReport } from "@/lib/drawdown/episodes";
 import { formatMoney } from "@/lib/format/money";
 
@@ -16,16 +16,6 @@ import { Num } from "@/components/ui/Num";
 function days(value: number | null): string {
   if (value === null) return "—";
   return `${value.toFixed(0)} day${Math.round(value) === 1 ? "" : "s"}`;
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div>
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100"><Num>{value}</Num></p>
-      {sub && <p className="text-[11px] text-zinc-500">{sub}</p>}
-    </div>
-  );
 }
 
 function EpisodeRow({ episode }: { episode: DrawdownEpisode }) {
@@ -58,15 +48,12 @@ function EpisodeRow({ episode }: { episode: DrawdownEpisode }) {
 export function DrawdownPanel({ report }: { report: DrawdownReport }) {
   if (report.episodes.length === 0) {
     return (
-      <Card hoverable={false} className="flex flex-col gap-2">
-        <PanelTitle>
-          Drawdown &amp; recovery
-        </PanelTitle>
+      <LedgerSection title="Drawdown &amp; recovery">
         <p className="text-sm text-zinc-500">
           Your trading curve has never fallen below a previous peak, so there is nothing to
           report yet.
         </p>
-      </Card>
+      </LedgerSection>
     );
   }
 
@@ -74,27 +61,18 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
   const shown = [...report.episodes].sort((a, b) => a.depth - b.depth).slice(0, 8);
 
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
-      <div>
-        <PanelTitle>
-          Drawdown &amp; recovery
-        </PanelTitle>
-        <p className="mt-1 text-sm text-zinc-500">
+    <LedgerSection
+      title="Drawdown &amp; recovery"
+      description={<>
           Every time your trading fell below a previous peak, how deep it went and how long it
           took to climb back.
-        </p>
-      </div>
+        </>}
+    >
 
       {report.current && (
-        <div
-          className={`rounded-lg border px-3 py-2.5 ${
-            report.currentIsDeepest
-              ? "border-zinc-300 dark:border-zinc-700"
-              : "border-zinc-200 dark:border-subtle"
-          }`}
-        >
-          <p className="text-sm text-zinc-800 dark:text-zinc-200">
-            You are currently <strong>{formatMoney(report.current.depth)}</strong> below your peak
+        <div>
+          <p className="text-xl leading-snug tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-2xl">
+            You are currently <Num signed className="font-semibold">{formatMoney(report.current.depth)}</Num> below your peak
             {report.current.depthPercent !== null && (
               <> ({formatSigned(report.current.depthPercent * 100, { digits: 1, suffix: "%", sign: "negative" })} of the account then)</>
             )}
@@ -123,15 +101,15 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+        <Fact
           label="Deepest"
           value={formatMoney(report.deepest?.depth ?? null)}
           sub={report.deepest?.recovered ? "recovered" : "ongoing"}
         />
-        <Stat label="Typical depth" value={formatMoney(report.medianDepth)} sub="median, finished only" />
-        <Stat label="Typical recovery" value={days(report.medianDays)} sub="median, finished only" />
-        <Stat
+        <Fact label="Typical depth" value={formatMoney(report.medianDepth)} sub="median, finished only" />
+        <Fact label="Typical recovery" value={days(report.medianDays)} sub="median, finished only" />
+        <Fact
           label="Trades to recover"
           value={report.medianTradesToRecover === null ? "—" : String(report.medianTradesToRecover)}
           sub="median, from the trough"
@@ -174,22 +152,19 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
           above; a difference there is a pattern, not proof that drawdowns cause it.
         </p>
       </div>
-    </Card>
+    </LedgerSection>
   );
 }
 
 /** What free users see in place of the panel. */
 export function DrawdownUpsell() {
   return (
-    <Card hoverable={false} className="flex flex-col gap-2">
-      <PanelTitle>
-        Drawdown &amp; recovery
-      </PanelTitle>
+    <LedgerSection title="Drawdown &amp; recovery">
       <p className="text-sm text-zinc-500">
         Every drawdown you have had, how deep, how long, how many trades it took to climb back,
         and whether the one you are in now is normal for you. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
-    </Card>
+    </LedgerSection>
   );
 }

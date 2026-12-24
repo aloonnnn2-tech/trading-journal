@@ -129,7 +129,7 @@ function Visual({ kind }: { kind: TourVisual }) {
           src="/screenshots/excursion.png"
           alt="The MAE and MFE panel: average adverse excursion of −2.45 percent and average favourable excursion of +3.47 percent across 141 measured trades, then the same figures for winners alone."
           width={1992}
-          height={1056}
+          height={1260}
           sizes={SHOT_SIZES}
           caption={DEMO_CAPTION}
         />

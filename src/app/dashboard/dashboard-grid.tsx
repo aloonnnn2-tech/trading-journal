@@ -104,7 +104,7 @@ export function DashboardGrid({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-flow-dense lg:grid-cols-6">
+    <div className="grid gap-x-10 gap-y-12 sm:gap-y-16 lg:grid-flow-dense lg:grid-cols-6">
       {saveFailed && (
         <p role="status" className="col-span-full text-xs text-loss">
           Layout changes couldn&apos;t be saved. They&apos;ll revert on reload. Check your connection and move a widget again to retry.
@@ -125,13 +125,13 @@ export function DashboardGrid({
             onDragEnd={() => setDraggingId(null)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => reorder(id)}
-            whileDrag={{ scale: 1.01, boxShadow: "0 16px 40px -16px rgba(0,0,0,0.4)" }}
-            className={`${SIZE_SPAN[size]} ${foldedOnPhone ? "hidden sm:block" : ""} rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4 sm:p-5 ${
+            whileDrag={{ scale: 1.01 }}
+            className={`${SIZE_SPAN[size]} ${foldedOnPhone ? "hidden sm:block" : ""} min-w-0 border-t-2 border-zinc-900 bg-background pt-4 dark:border-zinc-100 ${
               draggingId === id ? "opacity-50" : ""
             }`}
           >
-            <div className="mb-4 flex cursor-move items-center justify-between">
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+            <div className="mb-5 flex cursor-move items-center justify-between">
+              <h2 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
                 {WIDGET_TITLES[id]}
               </h2>
               <button

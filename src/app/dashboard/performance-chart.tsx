@@ -19,14 +19,8 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
   const colour = last > 0 ? CHART.pos : last < 0 ? CHART.neg : CHART.ref;
 
   return (
-    <ResponsiveContainer width="100%" height={220}>
+    <ResponsiveContainer width="100%" height={340}>
       <AreaChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
-        <defs>
-          <linearGradient id="perfWash" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={colour} stopOpacity={0.14} />
-            <stop offset="100%" stopColor={colour} stopOpacity={0.02} />
-          </linearGradient>
-        </defs>
         <CartesianGrid stroke={CHART.grid} strokeWidth={1} vertical={false} />
         <XAxis
           dataKey="date"
@@ -53,13 +47,13 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
           cursor={{ stroke: CHART.axis, strokeWidth: 1 }}
         />
         <Area
-          type="monotone"
+          type="linear"
           dataKey="cumulative"
           stroke={colour}
-          strokeWidth={2}
+          strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
-          fill="url(#perfWash)"
+          fill="none"
           activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--color-card)" }}
           animationDuration={700}
           animationEasing="ease-out"

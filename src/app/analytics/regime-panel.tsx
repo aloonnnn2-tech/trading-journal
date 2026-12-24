@@ -1,10 +1,9 @@
 import { formatR as r } from "@/lib/format/figure";
-import { Card } from "@/components/ui/Card";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { MIN_SEGMENT_TRADES } from "@/lib/segments/engine";
 import { VOL_WINDOW, type RegimeReport } from "@/lib/regime/queries";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 import { Num } from "@/components/ui/Num";
 // Performance split by the market volatility each trade closed in.
 //
@@ -22,33 +21,27 @@ function pct(value: number | null): string {
 export function RegimePanel({ report }: { report: RegimeReport }) {
   if (!report.available) {
     return (
-      <Card hoverable={false} className="flex flex-col gap-2">
-        <PanelTitle>
-          Market conditions
-        </PanelTitle>
+      <LedgerSection title="Market conditions">
         {/* Said plainly rather than rendering an empty table, which would read
             as "you have no trades" instead of "we couldn't fetch the data". */}
         <p className="text-sm text-zinc-500">
           Couldn&apos;t fetch {report.benchmark} price history just now, so trades can&apos;t be
           matched to market conditions. Nothing is wrong with your journal. Try again later.
         </p>
-      </Card>
+      </LedgerSection>
     );
   }
 
   const usable = report.segments.filter((s) => s.stats.trades >= MIN_SEGMENT_TRADES);
 
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
-      <div>
-        <PanelTitle>
-          Market conditions
-        </PanelTitle>
-        <p className="mt-1 text-sm text-zinc-500">
+    <LedgerSection
+      title="Market conditions"
+      description={<>
           Your trades split by how volatile the market was when you closed them, measured on{" "}
           {report.benchmark}.
-        </p>
-      </div>
+        </>}
+    >
 
       {usable.length < 2 ? (
         <p className="text-sm text-zinc-500">
@@ -115,22 +108,19 @@ export function RegimePanel({ report }: { report: RegimeReport }) {
           in your journal so far closed in the same one, so it would be a table with a single row.
         </p>
       </div>
-    </Card>
+    </LedgerSection>
   );
 }
 
 /** What free users see in place of the panel. */
 export function RegimeUpsell() {
   return (
-    <Card hoverable={false} className="flex flex-col gap-2">
-      <PanelTitle>
-        Market conditions
-      </PanelTitle>
+    <LedgerSection title="Market conditions">
       <p className="text-sm text-zinc-500">
         See whether you trade better in calm or volatile markets, measured against the S&amp;P and
         matched to the day you closed each trade. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
-    </Card>
+    </LedgerSection>
   );
 }

@@ -11,7 +11,7 @@ const ROWS: { title: string; body: string; shot: string; alt: string; width: num
     title: "See where your account stands",
     body: "Net P/L, win rate, open trades and account cash, worked out from the trades you log.",
     shot: "/screenshots/dashboard.png",
-    alt: "The dashboard: a row of key figures above the account performance chart.",
+    alt: "The dashboard: net P/L in large figures on a black band, with win rate, trade counts and account cash under it, above the performance chart.",
     width: 2400,
     height: 1500,
   },

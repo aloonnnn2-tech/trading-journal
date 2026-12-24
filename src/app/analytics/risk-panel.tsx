@@ -1,7 +1,7 @@
 import { Ticker } from "@/components/ui/Ticker";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
+import { Fact, LedgerSection } from "@/components/ui/Ledger";
 import { MIN_COMPARISON, OUTLIER_MULTIPLE, type Comparison } from "@/lib/risk/analyze";
 import type { FullRiskReport } from "@/lib/risk/queries";
 import { formatMoney } from "@/lib/format/money";
@@ -22,16 +22,6 @@ const MAX_OUTLIERS_SHOWN = 8;
 
 function pct(value: number | null, digits = 2): string {
   return value === null ? "—" : `${value.toFixed(digits)}%`;
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div>
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100"><Num>{value}</Num></p>
-      {sub && <p className="text-[11px] text-zinc-500">{sub}</p>}
-    </div>
-  );
 }
 
 /** A pair of cohorts side by side. Both means are withheld until each side has
@@ -69,10 +59,7 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
 
   if (risk.n === 0) {
     return (
-      <Card hoverable={false} className="flex flex-col gap-2">
-        <PanelTitle>
-          Risk management
-        </PanelTitle>
+      <LedgerSection title="Risk management">
         {/* Two sentences, because "none of your 0 closed trades" is what the
             one-size version said to every brand-new account -- true, and
             written by a computer. A new user needs to be told to log a trade,
@@ -91,27 +78,24 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
             </>
           )}
         </p>
-      </Card>
+      </LedgerSection>
     );
   }
 
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
-      <div>
-        <PanelTitle>
-          Risk management
-        </PanelTitle>
-        <p className="mt-1 text-sm text-zinc-500">
+    <LedgerSection
+      title="Risk management"
+      description={<>
           How much you risked, how consistently, and whether it moved with circumstances.
           Everything below is measured against your own history. There is no target here.
-        </p>
-      </div>
+        </>}
+    >
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Median risk" value={pct(risk.median)} sub={`over ${countOf(risk.n, "trade")}`} />
-        <Stat label="Average" value={pct(risk.mean)} />
-        <Stat label="Range" value={`${pct(risk.min)} – ${pct(risk.max)}`} />
-        <Stat
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+        <Fact label="Median risk" value={pct(risk.median)} sub={`over ${countOf(risk.n, "trade")}`} />
+        <Fact label="Average" value={pct(risk.mean)} />
+        <Fact label="Range" value={`${pct(risk.min)} – ${pct(risk.max)}`} />
+        <Fact
           label="Spread"
           value={risk.stdev === null ? "—" : `±${risk.stdev.toFixed(2)}%`}
           sub="standard deviation"
@@ -125,9 +109,9 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
         {report.distribution.map((band) => (
           <div key={band.label} className="flex items-center gap-2">
             <span className="w-24 shrink-0 text-xs text-zinc-500">{band.label}</span>
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+            <div className="h-5 flex-1 bg-zinc-100 dark:bg-zinc-800/60">
               <div
-                className="h-full rounded-full bg-primary"
+                className="h-full bg-zinc-900 dark:bg-zinc-200"
                 style={{ width: `${(band.trades / maxBand) * 100}%` }}
               />
             </div>
@@ -160,10 +144,10 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
         <PanelTitle as="p" className="mb-1.5">
           Position sizing
         </PanelTitle>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="Median size" value={formatMoney(report.positionSize.median)} />
-          <Stat label="Range" value={`${formatMoney(report.positionSize.min)} – ${formatMoney(report.positionSize.max)}`} />
-          <Stat
+        <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+          <Fact label="Median size" value={formatMoney(report.positionSize.median)} />
+          <Fact label="Range" value={`${formatMoney(report.positionSize.min)} – ${formatMoney(report.positionSize.max)}`} />
+          <Fact
             label="Variation"
             value={
               report.positionSizeVariation === null
@@ -172,7 +156,7 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
             }
             sub="relative to your average"
           />
-          <Stat label="Sizes recorded" value={`${report.positionSize.n}`} />
+          <Fact label="Sizes recorded" value={`${report.positionSize.n}`} />
         </div>
       </div>
 
@@ -234,23 +218,20 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
           </p>
         </div>
       )}
-    </Card>
+    </LedgerSection>
   );
 }
 
 /** What free users see in place of the panel. */
 export function RiskUpsell() {
   return (
-    <Card hoverable={false} className="flex flex-col gap-2">
-      <PanelTitle>
-        Risk management
-      </PanelTitle>
+    <LedgerSection title="Risk management">
       <p className="text-sm text-zinc-500">
         Your risk distribution, position-size consistency, whether you size up after losses or
         during drawdowns, and which trades were unusually large for you. Available on the paid
         plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
-    </Card>
+    </LedgerSection>
   );
 }

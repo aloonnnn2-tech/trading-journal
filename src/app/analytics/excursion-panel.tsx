@@ -5,12 +5,11 @@ import { countOf } from "@/lib/format/count";
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/Card";
+import { Fact, LedgerSection } from "@/components/ui/Ledger";
 import type { CaptureBand, ExcursionAverages, ExcursionReport } from "@/lib/excursions/aggregate";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
 import { NETWORK_FAILURE } from "@/lib/api/failure-message";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 import { Num } from "@/components/ui/Num";
 // MAE / MFE aggregates -- the paid section of /analytics.
 //
@@ -30,16 +29,6 @@ const STATUS_EXPLANATIONS: Record<string, string> = {
 
 const pct = (value: number | null) => formatSigned(value, { suffix: "%" });
 
-function Stat({ label, value, sub, signed }: { label: string; value: string; sub?: string; signed?: boolean }) {
-  return (
-    <div>
-      <p className="text-xs text-zinc-500">{label}</p>
-      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100"><Num signed={signed}>{value}</Num></p>
-      {sub && <p className="text-[11px] text-zinc-500">{sub}</p>}
-    </div>
-  );
-}
-
 function AveragesRow({ title, stats }: { title: string; stats: ExcursionAverages }) {
   if (stats.trades === 0) {
     return (
@@ -57,17 +46,17 @@ function AveragesRow({ title, stats }: { title: string; stats: ExcursionAverages
         {title}
         <span className="ml-2 text-xs font-normal text-zinc-500">{countOf(stats.trades, "trade")}</span>
       </p>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Avg MAE" value={pct(stats.avgMaePercent)} sub={r(stats.avgMaeR)} />
-        <Stat label="Avg MFE" value={pct(stats.avgMfePercent)} sub={r(stats.avgMfeR)} />
-        <Stat
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+        <Fact label="Avg MAE" value={pct(stats.avgMaePercent)} sub={r(stats.avgMaeR)} />
+        <Fact label="Avg MFE" value={pct(stats.avgMfePercent)} sub={r(stats.avgMfeR)} />
+        <Fact
           label="Captured"
           value={stats.medianCapture === null ? "—" : formatSigned(stats.medianCapture * 100, { digits: 0, suffix: "%", sign: "negative" })}
           sub={stats.captureSample > 0 ? `median of ${stats.captureSample}` : "no favourable move"}
         />
         {/* Stated because the R averages cover fewer trades than the % ones
             whenever a trade recorded no stop. */}
-        <Stat label="With a stop" value={`${stats.withR}/${stats.trades}`} sub="R figures rest on these" />
+        <Fact label="With a stop" value={`${stats.withR}/${stats.trades}`} sub="R figures rest on these" />
       </div>
     </div>
   );
@@ -116,9 +105,9 @@ function ExitEfficiency({ stats }: { stats: ExcursionAverages }) {
       {/* Available vs kept, both on the same price basis so the pair is
           directly comparable and their ratio is the capture. */}
       <div className="mb-3 grid grid-cols-3 gap-3">
-        <Stat label="Move available" value={r(stats.avgMfeR)} sub="average MFE" />
-        <Stat label="You kept" signed value={r(stats.avgRealisedR)} sub={`over ${stats.realisedRSample}`} />
-        <Stat
+        <Fact label="Move available" value={r(stats.avgMfeR)} sub="average MFE" />
+        <Fact label="You kept" signed value={r(stats.avgRealisedR)} sub={`over ${stats.realisedRSample}`} />
+        <Fact
           label="Median capture"
           value={stats.medianCapture === null ? "—" : formatSigned(stats.medianCapture * 100, { digits: 0, suffix: "%", sign: "negative" })}
           sub="of the favourable move"
@@ -129,9 +118,9 @@ function ExitEfficiency({ stats }: { stats: ExcursionAverages }) {
         {bands.map((band: CaptureBand) => (
           <div key={band.label} className="flex items-center gap-2">
             <span className="w-24 shrink-0 text-xs text-zinc-500">{band.label}</span>
-            <div className="h-2 flex-1 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+            <div className="h-5 flex-1 bg-zinc-100 dark:bg-zinc-800/60">
               <div
-                className="h-full rounded-full bg-zinc-500 dark:bg-zinc-400"
+                className="h-full bg-zinc-900 dark:bg-zinc-200"
                 style={{ width: `${(band.trades / maxInBand) * 100}%` }}
               />
             </div>
@@ -197,17 +186,13 @@ export function ExcursionPanel({ report }: { report: ExcursionReport }) {
   const hasAny = report.overall.trades > 0;
 
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <PanelTitle>
-            MAE / MFE
-          </PanelTitle>
-          <p className="mt-1 text-sm text-zinc-500">
+    <LedgerSection
+      title="MAE / MFE"
+      description={<>
             How far each trade went against you after entry, and how far it went in your favour
             before you closed it.
-          </p>
-        </div>
+          </>}
+      action={
         <button
           onClick={recompute}
           disabled={running}
@@ -215,7 +200,8 @@ export function ExcursionPanel({ report }: { report: ExcursionReport }) {
         >
           {running ? "Measuring..." : hasAny ? "Recalculate" : "Calculate"}
         </button>
-      </div>
+      }
+    >
 
       {hasAny ? (
         <>
@@ -293,23 +279,20 @@ export function ExcursionPanel({ report }: { report: ExcursionReport }) {
         {message && <p className="mt-1.5 text-zinc-600 dark:text-zinc-400">{message}</p>}
         <FormError className="mt-1.5">{error}</FormError>
       </div>
-    </Card>
+    </LedgerSection>
   );
 }
 
 /** What free users see in place of the panel. */
 export function ExcursionUpsell() {
   return (
-    <Card hoverable={false} className="flex flex-col gap-2">
-      <PanelTitle>
-        MAE / MFE
-      </PanelTitle>
+    <LedgerSection title="MAE / MFE">
       <p className="text-sm text-zinc-500">
         Measure how far each trade moved against you after entry, and how much of the favourable
         move you actually captured. The honest test of where your stops sit and whether you exit
         too early. Available on the paid plan.
       </p>
       <SeePlansButton feature="excursions" />
-    </Card>
+    </LedgerSection>
   );
 }

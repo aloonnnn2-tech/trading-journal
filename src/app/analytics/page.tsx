@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatR } from "@/lib/format/figure";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
@@ -5,9 +6,6 @@ import { getAnalyticsSummary } from "@/lib/analytics/queries";
 import { getUserSettings } from "@/lib/settings/queries";
 import { EquityDrawdownChart } from "./equity-drawdown-chart";
 import { RMultipleHistogram } from "./r-multiple-histogram";
-import { Card } from "@/components/ui/Card";
-import { StatCard } from "@/components/ui/StatCard";
-import { StaggerGrid } from "@/components/motion/StaggerGrid";
 import { CollapseOnPhone } from "@/components/mobile/collapse-on-phone";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { TrackPageView } from "@/components/track-page-view";
@@ -26,6 +24,7 @@ import { formatMoney } from "@/lib/format/money";
 import { formatMonthKey } from "@/lib/format/count";
 import { getClosedMissingExitDate } from "@/lib/trades/missing-exit-date";
 import { MissingExitDateNotice } from "@/components/missing-exit-date-notice";
+import { Fact, LedgerRow, LedgerSection, StatementBand } from "@/components/ui/Ledger";
 import { PanelTitle } from "@/components/ui/PanelTitle";
 import { Num } from "@/components/ui/Num";
 
@@ -70,109 +69,103 @@ export default async function AnalyticsPage() {
   ]);
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
+    <div className="flex w-full flex-1 flex-col">
       <TrackPageView event="analytics_panel_viewed" />
-      <div data-tour-id="analytics-header">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Analytics</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">Every stat below is computed from your closed trades.</p>
-      </div>
+      <StatementBand>
+        <div data-tour-id="analytics-header">
+          <h1 className="text-lg font-semibold tracking-tight text-zinc-50">Analytics</h1>
+          <p className="mt-0.5 text-sm text-zinc-400">Every stat below is computed from your closed trades.</p>
+        </div>
 
-      <MissingExitDateNotice missing={missingExitDate} />
+        <div className="grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
+          <Fact size="lg" label="Total P/L" value={formatMoney(summary.totalPL, { sign: "always" })} signed />
+          <Fact
+            size="lg"
+            label="Win rate"
+            value={summary.winRate === null ? "—" : `${(summary.winRate * 100).toFixed(0)}%`}
+          />
+          <Fact
+            size="lg"
+            label="Profit factor"
+            tooltip="How much you make for every $1 you lose. Above 1 means you're profitable overall."
+            value={summary.profitFactor === null ? "—" : summary.profitFactor.toFixed(2)}
+          />
+          <Fact
+            size="lg"
+            label="Avg return per trade"
+            tooltip="Your average result per trade, measured in multiples of how much you risked (called 'R'). 0.5 means you typically gain half your risk amount per trade."
+            value={formatR(summary.expectancy)}
+            signed
+          />
+        </div>
 
-      <StaggerGrid className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-6">
-        <StatCard
-          label="Total P/L"
-          value={formatMoney(summary.totalPL, { sign: "always" })}
-          signed
-        />
-        <StatCard
-          label="Win rate"
-          value={summary.winRate === null ? "—" : `${(summary.winRate * 100).toFixed(0)}%`}
-          meter={summary.winRate ?? undefined}
-        />
-        <StatCard
-          label="Profit factor"
-          tooltip="How much you make for every $1 you lose. Above 1 means you're profitable overall."
-          value={summary.profitFactor === null ? "—" : summary.profitFactor.toFixed(2)}
-        />
-        <StatCard
-          label="Avg return per trade"
-          tooltip="Your average result per trade, measured in multiples of how much you risked (called 'R'). 0.5 means you typically gain half your risk amount per trade."
-          value={formatR(summary.expectancy)}
-          signed
-        />
-        <StatCard label="Avg win" signed value={formatMoney(summary.avgWin, { sign: "always", placeholder: "—" })} />
-        <StatCard label="Avg loss" signed value={formatMoney(summary.avgLoss === null ? null : -summary.avgLoss, { placeholder: "—" })} />
-        <StatCard label="Longest win streak" value={String(summary.longestWinStreak)} />
-        <StatCard label="Longest loss streak" value={String(summary.longestLossStreak)} />
-        <StatCard
-          label="Current streak"
-          tooltip="How many wins or losses you've had in a row, most recent first."
-          value={
-            summary.currentStreak.type === null
-              ? "—"
-              : `${summary.currentStreak.count} ${summary.currentStreak.type === "loss" ? "loss" : "win"}${summary.currentStreak.count > 1 ? (summary.currentStreak.type === "loss" ? "es" : "s") : ""}`
-          }
-        />
-        <StatCard
-          label="Best month"
-          value={summary.bestMonth === null ? "—" : formatMonthKey(summary.bestMonth.month)}
-          hint={summary.bestMonth === null ? undefined : formatMoney(summary.bestMonth.totalPL, { sign: "always" })}
-          hintSigned
-        />
-        <StatCard
-          label="Worst month"
-          value={summary.worstMonth === null ? "—" : formatMonthKey(summary.worstMonth.month)}
-          hint={summary.worstMonth === null ? undefined : formatMoney(summary.worstMonth.totalPL, { sign: "always" })}
-          hintSigned
-        />
-        <StatCard
-          label="Avg holding time"
-          value={summary.avgHoldingDays === null ? "—" : `${summary.avgHoldingDays.toFixed(1)} days`}
-        />
-        <StatCard
-          label="Largest winner"
-          signed
-          value={formatMoney(summary.largestWinner, { sign: "always", placeholder: "—" })}
-        />
-        <StatCard
-          label="Largest loser"
-          signed
-          value={formatMoney(summary.largestLoser, { placeholder: "—" })}
-        />
-        <StatCard
-          label="Avg position size"
-          tooltip="The average dollar amount you put into a single trade."
-          value={summary.avgPositionSize === null ? "—" : formatMoney(summary.avgPositionSize)}
-        />
-      </StaggerGrid>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card hoverable={false}>
+        <div>
           <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
             <PanelTitle>
               Cumulative P&amp;L over time
-              <InfoTip text="The green line is profit and loss from your trading, added up over time. It starts at zero and does not include deposits or withdrawals, so it is not your account balance. The red line shows drawdown: how far you have fallen from your highest point." />
+              <InfoTip text="The green line is profit and loss from your trading, added up over time. It starts at zero and does not include deposits or withdrawals, so it is not your account balance. The red area shows drawdown: how far you have fallen from your highest point." />
             </PanelTitle>
-            <span className="text-xs text-zinc-500">
+            <span className="text-sm text-zinc-400">
               Max drawdown <Num signed>{formatMoney(summary.maxDrawdown)}</Num>
             </span>
           </div>
           <EquityDrawdownChart data={summary.equityCurve} />
-        </Card>
+        </div>
+      </StatementBand>
 
-        <Card hoverable={false}>
-          <PanelTitle className="mb-4">
-            Win/loss size breakdown
-            <InfoTip text="Groups your trades by how big the win or loss was, relative to how much you risked. Bars on the right (bigger wins) are better than bars on the left (bigger losses)." />
-          </PanelTitle>
-          <RMultipleHistogram data={summary.rMultiples} />
-        </Card>
-      </div>
+      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-8 sm:gap-16 sm:px-8 sm:py-14">
+      <MissingExitDateNotice missing={missingExitDate} />
+
+      <LedgerSection title="Trade by trade">
+        <div className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+          <LedgerGroup title="Size of a trade">
+            <LedgerRow label="Avg win">
+              <Num signed>{formatMoney(summary.avgWin, { sign: "always", placeholder: "—" })}</Num>
+            </LedgerRow>
+            <LedgerRow label="Avg loss">
+              <Num signed>{formatMoney(summary.avgLoss === null ? null : -summary.avgLoss, { placeholder: "—" })}</Num>
+            </LedgerRow>
+            <LedgerRow label="Largest winner">
+              <Num signed>{formatMoney(summary.largestWinner, { sign: "always", placeholder: "—" })}</Num>
+            </LedgerRow>
+            <LedgerRow label="Largest loser">
+              <Num signed>{formatMoney(summary.largestLoser, { placeholder: "—" })}</Num>
+            </LedgerRow>
+          </LedgerGroup>
+          <LedgerGroup title="Streaks and months">
+            <LedgerRow label="Longest win streak"><Num>{summary.longestWinStreak}</Num></LedgerRow>
+            <LedgerRow label="Longest loss streak"><Num>{summary.longestLossStreak}</Num></LedgerRow>
+            <LedgerRow label="Current streak" tooltip="How many wins or losses you've had in a row, most recent first.">
+              <Num>
+                {summary.currentStreak.type === null
+                  ? "—"
+                  : `${summary.currentStreak.count} ${summary.currentStreak.type === "loss" ? "loss" : "win"}${summary.currentStreak.count > 1 ? (summary.currentStreak.type === "loss" ? "es" : "s") : ""}`}
+              </Num>
+            </LedgerRow>
+            <MonthRow label="Best month" month={summary.bestMonth} />
+            <MonthRow label="Worst month" month={summary.worstMonth} />
+          </LedgerGroup>
+          <LedgerGroup title="How you hold">
+            <LedgerRow label="Avg holding time">
+              <Num>{summary.avgHoldingDays === null ? "—" : `${summary.avgHoldingDays.toFixed(1)} days`}</Num>
+            </LedgerRow>
+            <LedgerRow label="Avg position size" tooltip="The average dollar amount you put into a single trade.">
+              <Num>{summary.avgPositionSize === null ? "—" : formatMoney(summary.avgPositionSize)}</Num>
+            </LedgerRow>
+          </LedgerGroup>
+        </div>
+      </LedgerSection>
+
+      <LedgerSection
+        title="Win/loss size breakdown"
+        description="Groups your trades by how big the win or loss was, relative to how much you risked. Bars on the right (bigger wins) are better than bars on the left (bigger losses)."
+      >
+        <RMultipleHistogram data={summary.rMultiples} />
+      </LedgerSection>
 
       {/* Phones fold everything below the two charts into one-line buttons:
           open, this page was ~6,800px tall on a 390px screen. */}
-      <CollapseOnPhone label="Win rate by direction and tag" className="flex-col gap-4 lg:grid lg:grid-cols-2">
+      <CollapseOnPhone label="Win rate by direction and tag" className="flex-col gap-10 sm:gap-16">
         <BreakdownTable
           title="Win rate by direction"
           rows={summary.byDirection.map((row) => ({
@@ -232,7 +225,32 @@ export default async function AnalyticsPage() {
           {paid ? regimeReport && <RegimePanel report={regimeReport} /> : <RegimeUpsell />}
         </CollapseOnPhone>
       </section>
+      </div>
     </div>
+  );
+}
+
+function LedgerGroup({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h3 className="pb-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">{title}</h3>
+      <dl className="border-b border-zinc-200 dark:border-subtle">{children}</dl>
+    </div>
+  );
+}
+
+function MonthRow({ label, month }: { label: string; month: { month: string; totalPL: number } | null }) {
+  return (
+    <LedgerRow label={label}>
+      {month === null ? (
+        "—"
+      ) : (
+        <>
+          <span className="mr-2 text-sm font-normal text-zinc-500">{formatMonthKey(month.month)}</span>
+          <Num signed>{formatMoney(month.totalPL, { sign: "always" })}</Num>
+        </>
+      )}
+    </LedgerRow>
   );
 }
 
@@ -244,15 +262,12 @@ function BreakdownTable({
   rows: { key: string; label: string; trades: number; winRate: number | null; totalPL: number }[];
 }) {
   return (
-    <Card hoverable={false}>
-      <PanelTitle className="mb-4">
-        {title}
-      </PanelTitle>
+    <LedgerSection title={title}>
       {rows.length === 0 ? (
         <p className="text-sm text-zinc-500">No closed trades yet.</p>
       ) : (
         <div className="overflow-x-auto">
-        <table className="w-full text-sm">
+        <table className="w-full text-base">
           <thead>
             <tr className="text-xs text-zinc-400 dark:text-zinc-500">
               <th className="py-1.5 text-left font-medium">Segment</th>
@@ -264,13 +279,13 @@ function BreakdownTable({
           <tbody>
             {rows.map((row) => (
               <tr key={row.key} className="border-t border-zinc-100 dark:border-subtle">
-                <td className="py-2 capitalize text-zinc-900 dark:text-zinc-100">{row.label}</td>
-                <td className="py-2 text-right text-zinc-600 dark:text-zinc-400"><Num>{row.trades}</Num></td>
-                <td className="py-2 pl-4">
+                <td className="py-3 capitalize text-zinc-900 dark:text-zinc-100">{row.label}</td>
+                <td className="py-3 text-right text-zinc-600 dark:text-zinc-400"><Num>{row.trades}</Num></td>
+                <td className="py-3 pl-4">
                   <span className="flex items-center justify-end gap-2">
-                    <span className="hidden h-1 w-14 overflow-hidden rounded-full bg-zinc-200 sm:block dark:bg-zinc-800">
+                    <span className="hidden h-3 w-40 bg-zinc-100 sm:block dark:bg-zinc-800/60">
                       <span
-                        className="block h-full rounded-full bg-zinc-500 dark:bg-zinc-400"
+                        className="block h-full bg-zinc-900 dark:bg-zinc-200"
                         style={{ width: `${((row.winRate ?? 0) * 100).toFixed(0)}%` }}
                       />
                     </span>
@@ -279,7 +294,7 @@ function BreakdownTable({
                     </span>
                   </span>
                 </td>
-                <td className="py-2 pl-4 text-right">
+                <td className="py-3 pl-4 text-right">
                   <Num signed>{formatMoney(row.totalPL, { sign: "always" })}</Num>
                 </td>
               </tr>
@@ -288,6 +303,6 @@ function BreakdownTable({
         </table>
         </div>
       )}
-    </Card>
+    </LedgerSection>
   );
 }

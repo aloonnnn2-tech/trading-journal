@@ -15,8 +15,8 @@ export function RMultipleHistogram({ data }: { data: RMultipleBucket[] }) {
   }
 
   return (
-    <ResponsiveContainer width="100%" height={260}>
-      <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap="30%">
+    <ResponsiveContainer width="100%" height={320}>
+      <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }} barCategoryGap={2}>
         <CartesianGrid stroke={CHART.grid} strokeWidth={1} vertical={false} />
         <XAxis
           dataKey="label"
@@ -34,7 +34,7 @@ export function RMultipleHistogram({ data }: { data: RMultipleBucket[] }) {
           formatter={(value) => [value, "Trades"]}
           contentStyle={TOOLTIP_STYLE}
         />
-        <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={24} animationDuration={600}>
+        <Bar dataKey="count" animationDuration={600}>
           {data.map((bucket) => (
             <Cell key={bucket.label} fill={bucket.label.trim().startsWith("-") ? CHART.neg : CHART.pos} />
           ))}

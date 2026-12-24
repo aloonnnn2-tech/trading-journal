@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { Card } from "@/components/ui/Card";
 import { FormError } from "@/components/form-error";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { Num } from "@/components/ui/Num";
@@ -103,13 +102,13 @@ export function AccountCashCard({
 
   return (
     <div className="relative" data-tour-id="dashboard-cash">
-      <Card className="h-full p-4" hoverable={false}>
+      <div>
         <div className="flex items-start justify-between gap-2">
           <p className="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
             Account cash
             <InfoTip text="Total cash: money you've added or removed, plus every closed trade's win or loss. Updated automatically. Available: total cash minus what's tied up in open positions. New trades pre-fill their position size from what's available." />
           </p>
-            <div className="flex shrink-0 gap-1">
+            <div className="-my-0.5 flex shrink-0 gap-1">
               {/* aria-label as well as title: these three buttons contain only
                   an icon, and `title` is not a name assistive tech can be
                   relied on to announce -- it is a tooltip, and several screen
@@ -141,7 +140,7 @@ export function AccountCashCard({
               </button>
             </div>
         </div>
-        <p className="mt-1.5 text-lg font-semibold leading-tight tracking-tight text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50 sm:text-[22px]">
+        <p className="mt-1 text-2xl font-semibold leading-tight tracking-tight text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50 sm:text-4xl">
           {account.hasTransactions ? <Num>{formatMoney(account.balance)}</Num> : "—"}
         </p>
         <p className={`mt-1 text-xs ${isOverCommitted ? "text-loss" : "text-zinc-500 dark:text-zinc-400"}`}>
@@ -153,10 +152,10 @@ export function AccountCashCard({
             "Set your starting cash"
           )}
         </p>
-      </Card>
+      </div>
 
       {panel !== null && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-subtle dark:bg-card">
+        <div className="absolute left-0 right-0 top-full z-30 lg:left-auto lg:w-80 mt-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-subtle dark:bg-card">
           <form onSubmit={handleSubmit} className="flex flex-col gap-2">
             <label className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
               {panel === "deposit"
