@@ -525,17 +525,8 @@ async function main() {
       excluded_from_analytics: true,
       has_completed_tour: true,
       hidden_core_fields: [],
-      dashboard_layout: {
-        order: ["performance", "calendar", "recent_trades", "best_worst_setup", "recent_emotions", "recent_notes"],
-        sizes: {
-          performance: "lg",
-          calendar: "lg",
-          recent_trades: "lg",
-          best_worst_setup: "md",
-          recent_emotions: "md",
-          recent_notes: "md",
-        },
-      },
+      // Empty: the app's own default layout (src/lib/dashboard/layout.ts).
+      dashboard_layout: {},
     },
     { onConflict: "user_id" },
   );

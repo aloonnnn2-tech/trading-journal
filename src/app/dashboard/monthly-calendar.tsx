@@ -53,7 +53,7 @@ export function MonthlyCalendar({
 
   return (
     <div data-shot="calendar">
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{monthLabel}</p>
         <div className="flex items-center gap-3 text-xs text-zinc-500">
           <span className="flex items-center gap-1">
@@ -94,17 +94,17 @@ export function MonthlyCalendar({
               key={i}
               onClick={() => setPicked(pl !== undefined ? day : null)}
               aria-label={pl !== undefined ? `${MONTH_NAMES[month]} ${day}: ${formatMoney(pl, { sign: "always" })}` : undefined}
-              className={`flex min-h-14 min-w-0 cursor-default flex-col justify-between overflow-hidden border-t border-zinc-200 p-1 text-left dark:border-subtle sm:min-h-20 sm:p-2 ${
+              className={`flex min-h-11 min-w-0 cursor-default flex-col justify-between overflow-hidden border-t border-zinc-200 p-1 text-left leading-none dark:border-subtle ${
                 isToday ? "border-t-2 !border-zinc-900 dark:!border-zinc-100" : ""
               }`}
               style={washColor ? { background: washColor } : undefined}
               title={pl !== undefined ? formatMoney(pl, { sign: "always" }) : undefined}
             >
-              <span className={`tnum font-mono text-xs ${pl === undefined ? "text-zinc-500" : "text-zinc-900 dark:text-zinc-50"} ${isToday ? "font-bold" : ""}`}>
+              <span className={`tnum font-mono text-[11px] ${pl === undefined ? "text-zinc-500" : "text-zinc-900 dark:text-zinc-50"} ${isToday ? "font-bold" : ""}`}>
                 {day}
               </span>
               {pl !== undefined && (
-                <span className="tnum font-mono text-[10px] font-medium text-zinc-950 dark:text-white sm:text-sm">
+                <span className="tnum font-mono text-[10px] font-medium text-zinc-950 dark:text-white sm:text-[11px]">
                   {cellAmount(pl)}
                 </span>
               )}

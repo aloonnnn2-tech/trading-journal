@@ -8,22 +8,26 @@ import { Num } from "@/components/ui/Num";
 
 /** Full-width black band at the top of a page. Black in light mode too: the
  *  `dark` class gives everything inside the dark theme's own colours. */
-export function StatementBand({ children }: { children: ReactNode }) {
+export function StatementBand({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
   return (
     <div className="dark border-b border-subtle bg-zinc-950 text-zinc-100">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:gap-10 sm:px-8 sm:py-10">{children}</div>
+      <div
+        className={`mx-auto flex w-full max-w-7xl flex-col px-4 sm:px-8 ${compact ? "gap-5 py-5" : "gap-8 py-6 sm:gap-10 sm:py-10"}`}
+      >
+        {children}
+      </div>
     </div>
   );
 }
 
-/** One enormous figure. Its size comes from the width it has and how many
+/** The page's main figure. Its size comes from the width it has and how many
  *  characters it must fit, so a seven-figure P/L shrinks and is never cut. */
 export function HeadlineFigure({ children, signed = false }: { children: string; signed?: boolean }) {
   return (
     <span className="block w-full [container-type:inline-size]">
       <span
-        className="block whitespace-nowrap font-semibold leading-none tracking-[-0.06em]"
-        style={{ fontSize: `min(9rem, ${(100 / (children.length * 0.56)).toFixed(2)}cqw)` }}
+        className="block whitespace-nowrap font-semibold leading-tight tracking-[-0.06em]"
+        style={{ fontSize: `min(2.75rem, ${(100 / (children.length * 0.56)).toFixed(2)}cqw)` }}
       >
         <Num signed={signed}>{children}</Num>
       </span>
@@ -34,6 +38,7 @@ export function HeadlineFigure({ children, signed = false }: { children: string;
 const FACT_SIZE = {
   md: "text-xl",
   lg: "text-2xl sm:text-4xl",
+  sm: "text-xl sm:text-2xl",
 } as const;
 
 /** A label over a figure. */
@@ -48,7 +53,7 @@ export function Fact({
   label: string;
   /** Already formatted. */
   value: string;
-  sub?: string;
+  sub?: ReactNode;
   /** Colours the figure by its own sign. */
   signed?: boolean;
   tooltip?: string;

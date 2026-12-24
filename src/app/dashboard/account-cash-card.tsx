@@ -140,10 +140,10 @@ export function AccountCashCard({
               </button>
             </div>
         </div>
-        <p className="mt-1 text-2xl font-semibold leading-tight tracking-tight text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50 sm:text-4xl">
+        <p className="mt-1 text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50">
           {account.hasTransactions ? <Num>{formatMoney(account.balance)}</Num> : "—"}
         </p>
-        <p className={`mt-1 text-xs ${isOverCommitted ? "text-loss" : "text-zinc-500 dark:text-zinc-400"}`}>
+        <p className={`mt-0.5 text-xs ${isOverCommitted ? "text-loss" : "text-zinc-500 dark:text-zinc-400"}`}>
           {account.hasTransactions ? (
             <>
               <Num>{formatMoney(account.availableCash)}</Num> available

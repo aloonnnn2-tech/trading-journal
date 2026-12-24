@@ -53,7 +53,8 @@ Where this section and anything below disagree, this section wins. The rule abov
 
 **App**
 - **Dashboard and Analytics are laid out like a printed statement** (24 Dec 2026, "go more extreme"), built from `components/ui/Ledger.tsx`. A full-width black band, black in light mode too, carries the headline figures. Under it, sections are split by a 2px rule with a large title. No cards, no rounded boxes, no washes under chart lines.
-- The Dashboard's key figures are net P/L (very large, sized to fit, never cut), win rate, open trades, closed trades and account cash. Today's P/L, pending orders and the streak sit beside net P/L.
+- **The Dashboard is the compact version of that layout.** Net P/L at 120px and full-width sections were tried and rejected (24 Dec 2026: "too big, you can barely see anything"). At 1280x800 the figures, chart and calendar must all show without scrolling.
+- Its band is one slim row: net P/L (44px at most, shrinks to fit, never cut), win rate, open trades, closed trades, account cash. Default widgets: chart beside calendar, three lists in a row, notes across.
 - Calendar days show their amount in whole dollars; the exact figure is in the tooltip and under the grid when tapped.
 - Panel titles are sentence-case headings (`PanelTitle`), with no decorative icon.
 - Trades has one "Add trade" menu, one "Import/Export" menu and one "Filters" menu, with active filters as removable chips.
