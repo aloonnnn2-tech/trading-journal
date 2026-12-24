@@ -31,7 +31,11 @@ test("rules on the Strategies page are checked on the trade and added up for the
 
   // ---- The rules, made through the page -----------------------------------
   await page.goto("/strategies");
-  const card = page.locator("div").filter({ has: page.getByRole("heading", { name: "Your overall rules" }) }).last();
+  const card = page
+    .locator("div")
+    .filter({ has: page.getByRole("heading", { name: "Your overall rules" }) })
+    .filter({ has: page.getByRole("button", { name: "Moving-average exit" }) })
+    .last();
   await card.getByRole("button", { name: "Moving-average exit" }).click();
   await card.getByLabel("Average days").fill("5");
   await card.getByLabel("Trading days to get out").fill("0");
@@ -52,6 +56,8 @@ test("rules on the Strategies page are checked on the trade and added up for the
   await expect(card.getByText("No trades in the first 15 minutes")).toBeVisible({ timeout: 15_000 });
 
   // ---- A closed AAPL trade that held on past the close below the SMA 5 ----
+  // Closed today, so it always counts under "This month".
+  const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString().slice(0, 10);
   const { id } = (await (await page.request.post("/api/trades")).json()) as { id: string };
   const setup = await page.request.patch(`/api/trades/${id}`, {
     data: {
@@ -63,8 +69,8 @@ test("rules on the Strategies page are checked on the trade and added up for the
         exit_price: 210,
         shares: 10,
         risk_percent: 2,
-        entry_date: "2026-09-01",
-        exit_date: "2026-10-15",
+        entry_date: daysAgo(44),
+        exit_date: daysAgo(0),
         commission: 0,
       },
     },
@@ -86,7 +92,7 @@ test("rules on the Strategies page are checked on the trade and added up for the
     )
     .toBe("broken");
   await page.reload();
-  await expect(rules.getByText(/Closed below the SMA 5 on .*, 2026/)).toBeVisible({ timeout: 30_000 });
+  await expect(rules.getByText(/Closed below the SMA 5 on .*, \d{4}/)).toBeVisible({ timeout: 30_000 });
   await expect(rules.getByText(/trading days? late/)).toBeVisible();
   // Field rule: 2% risk against "at most 1".
   await expect(rules.getByText("Was 2.")).toBeVisible();
@@ -96,7 +102,11 @@ test("rules on the Strategies page are checked on the trade and added up for the
 
   // ---- This month on the Strategies page ----------------------------------
   await page.goto("/strategies");
-  const thisMonth = page.locator("div").filter({ has: page.getByRole("heading", { name: "This month" }) }).last();
+  const thisMonth = page
+    .locator("div")
+    .filter({ has: page.getByRole("heading", { name: "This month" }) })
+    .filter({ has: page.getByText(/trades? kept every rule/) })
+    .last();
   await expect(thisMonth.getByText(/0 of 1 trade kept every rule/)).toBeVisible({ timeout: 30_000 });
   await expect(thisMonth.getByRole("row", { name: /Exit when the close is below the SMA 5/ })).toContainText("0/1 (0%)");
   await expect(thisMonth.getByText(/judged by\s+the AI monthly review/)).toBeVisible();
