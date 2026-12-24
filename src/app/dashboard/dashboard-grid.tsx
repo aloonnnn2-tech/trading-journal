@@ -104,7 +104,7 @@ export function DashboardGrid({
   }
 
   return (
-    <div className="grid gap-x-10 gap-y-8 lg:grid-flow-dense lg:grid-cols-6">
+    <div className="grid lg:grid-flow-dense lg:grid-cols-6">
       {saveFailed && (
         <p role="status" className="col-span-full text-xs text-loss">
           Layout changes couldn&apos;t be saved. They&apos;ll revert on reload. Check your connection and move a widget again to retry.
@@ -125,13 +125,13 @@ export function DashboardGrid({
             onDragEnd={() => setDraggingId(null)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => reorder(id)}
-            whileDrag={{ scale: 1.01 }}
-            className={`${SIZE_SPAN[size]} ${foldedOnPhone ? "hidden sm:block" : ""} min-w-0 border-t-2 border-zinc-900 bg-background pt-3 dark:border-zinc-100 ${
+            whileDrag={{ scale: 1.01, zIndex: 10 }}
+            className={`${SIZE_SPAN[size]} ${foldedOnPhone ? "hidden sm:block" : ""} min-w-0 border-b border-r border-zinc-200 bg-white px-4 pb-4 dark:border-subtle dark:bg-card ${
               draggingId === id ? "opacity-50" : ""
             }`}
           >
-            <div className="mb-3 flex cursor-move items-center justify-between">
-              <h2 className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
+            <div className="-mx-4 mb-3 flex h-10 cursor-move items-center border-b border-zinc-100 px-4 dark:border-subtle justify-between">
+              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                 {WIDGET_TITLES[id]}
               </h2>
               <button
@@ -155,7 +155,7 @@ export function DashboardGrid({
         <button
           type="button"
           onClick={() => setShowAllOnPhone(true)}
-          className="rounded-lg border border-zinc-300 py-2.5 text-sm text-zinc-700 dark:border-zinc-700 dark:text-zinc-200 sm:hidden"
+          className="m-4 rounded-lg border border-zinc-300 bg-white py-2.5 dark:bg-card text-sm text-zinc-700 dark:border-zinc-700 dark:text-zinc-200 sm:hidden"
         >
           Show all widgets ({layout.order.length - PHONE_VISIBLE} more)
         </button>

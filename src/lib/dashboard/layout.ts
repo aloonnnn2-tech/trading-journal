@@ -16,14 +16,14 @@ export interface DashboardLayout {
 }
 
 export const DEFAULT_DASHBOARD_LAYOUT: DashboardLayout = {
-  // Chart beside calendar, three short lists in a row, notes across.
+  // Chart across the top, calendar beside the trades, three short lists.
   order: ["performance", "calendar", "recent_trades", "best_worst_setup", "recent_emotions", "recent_notes"],
   sizes: {
-    performance: "md",
+    performance: "lg",
     calendar: "md",
-    recent_trades: "sm",
+    recent_trades: "md",
     best_worst_setup: "sm",
-    recent_notes: "lg",
+    recent_notes: "sm",
     recent_emotions: "sm",
   },
 };

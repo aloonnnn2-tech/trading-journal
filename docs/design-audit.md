@@ -52,9 +52,9 @@ Where this section and anything below disagree, this section wins. The rule abov
 - Free is the main pricing card. The paid plan is a small block with the waitlist form.
 
 **App**
-- **Dashboard and Analytics are laid out like a printed statement** (24 Dec 2026, "go more extreme"), built from `components/ui/Ledger.tsx`. A full-width black band, black in light mode too, carries the headline figures. Under it, sections are split by a 2px rule with a large title. No cards, no rounded boxes, no washes under chart lines.
-- **The Dashboard is the compact version of that layout.** Net P/L at 120px and full-width sections were tried and rejected (24 Dec 2026: "too big, you can barely see anything"). At 1280x800 the figures, chart and calendar must all show without scrolling.
-- Its band is one slim row: net P/L (44px at most, shrinks to fit, never cut), win rate, open trades, closed trades, account cash. Default widgets: chart beside calendar, three lists in a row, notes across.
+- **Analytics is laid out like a printed statement** (24 Dec 2026, "go more extreme"), built from `components/ui/Ledger.tsx`. A full-width black band, black in light mode too, carries the headline figures. Under it, sections are split by a 2px rule with a large title. No cards, no rounded boxes, no washes under chart lines.
+- **The Dashboard is a workspace, like trading software, not a page.** A black account panel is fixed on the left (net P/L, cash, counts, Quick trade); joined panels split by hairlines fill the rest of the window, edge to edge. Two versions of the statement layout were tried there and rejected (24 Dec 2026): "too big, you can barely see anything", then "looks like a reports internet page". At 1280x800 the figures, chart, calendar and recent trades must all show without scrolling.
+- Net P/L shrinks to fit the panel and is never cut.
 - Calendar days show their amount in whole dollars; the exact figure is in the tooltip and under the grid when tapped.
 - Panel titles are sentence-case headings (`PanelTitle`), with no decorative icon.
 - Trades has one "Add trade" menu, one "Import/Export" menu and one "Filters" menu, with active filters as removable chips.

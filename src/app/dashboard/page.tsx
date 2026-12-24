@@ -16,7 +16,7 @@ import { PerformanceChart } from "./performance-chart";
 import { MonthlyCalendar } from "./monthly-calendar";
 import { DashboardGrid } from "./dashboard-grid";
 import { AccountCashCard } from "./account-cash-card";
-import { Fact, HeadlineFigure, StatementBand } from "@/components/ui/Ledger";
+import { HeadlineFigure, LedgerRow } from "@/components/ui/Ledger";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { Num } from "@/components/ui/Num";
 import { Ticker } from "@/components/ui/Ticker";
@@ -66,60 +66,66 @@ export default async function DashboardPage() {
   });
 
   return (
-    <div className="flex w-full flex-1 flex-col">
+    // A workspace, not a page: the account down the left, panels filling the
+    // rest of the window edge to edge. On a phone the account comes first.
+    <div className="grid w-full flex-1 lg:grid-cols-[18rem_minmax(0,1fr)]">
       <TrackPageView event="dashboard_viewed" />
-      <StatementBand compact>
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex flex-wrap items-baseline gap-x-3">
-            <h1 className="text-lg font-semibold tracking-tight text-zinc-50">Dashboard</h1>
-            <p className="text-sm text-zinc-400">{dateLabel}</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-            <p className="flex items-center gap-1.5 text-sm text-zinc-400">
-              Needs-attention streak
-              <span className="text-zinc-100">
-                <Num>{`${attentionStreak} ${attentionStreak === 1 ? "day" : "days"}`}</Num>
-              </span>
-              <InfoTip text="Consecutive days with at least one trade that has every required field filled in. A day with no trades, or with only incomplete ones, breaks the streak." />
-            </p>
+      {/* Black in light mode too; `dark` gives its contents the dark colours. */}
+      <aside aria-labelledby="key-figures" className="dark bg-zinc-950 text-zinc-100 lg:border-r lg:border-subtle">
+        <div className="flex flex-col gap-5 px-4 py-5 lg:sticky lg:top-[53px] lg:z-20 lg:px-5">
+          <div className="flex items-center justify-between gap-4 lg:flex-col lg:items-stretch">
+            <div>
+              <h1 className="text-lg font-semibold tracking-tight text-zinc-50">Dashboard</h1>
+              <p className="text-sm text-zinc-400">{dateLabel}</p>
+            </div>
             <QuickTradeButton
               accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null}
             />
           </div>
-        </div>
 
-        <h2 className="sr-only">Key figures</h2>
-        {/* All five in one row. On a phone: P/L, then three counts, then cash. */}
-        <div className="grid grid-cols-3 items-start gap-x-6 gap-y-5 border-t border-zinc-800 pt-4 lg:grid-cols-[1.8fr_0.7fr_0.7fr_0.8fr_1.3fr] [&>*:first-child]:col-span-3 [&>*:last-child]:col-span-3 lg:[&>*:first-child]:col-span-1 lg:[&>*:last-child]:col-span-1">
-          <div className="min-w-0">
+          <h2 id="key-figures" className="sr-only">Key figures</h2>
+          <div>
             <p className="flex items-center gap-1.5 text-sm text-zinc-400">
               Net P/L
               <InfoTip text="Everything your trades have made or lost so far, including shares already sold from positions that are still open." />
             </p>
             <HeadlineFigure signed>{formatMoney(accountBalance.tradePL, { sign: "always" })}</HeadlineFigure>
-            <p className="mt-0.5 text-xs text-zinc-400">
+            <p className="mt-0.5 text-sm text-zinc-400">
               <Num signed>{formatMoney(todayPL, { sign: "always" })}</Num> today
             </p>
           </div>
-          <Fact
-            size="sm"
-            label="Win rate"
-            value={winRate.rate === null ? "—" : `${(winRate.rate * 100).toFixed(0)}%`}
-          />
-          <Fact size="sm" label="Open trades" value={String(counts.open)} sub={countOf(counts.pending, "pending order")} />
-          <Fact size="sm" label="Closed trades" value={String(counts.closed)} />
+
           <AccountCashCard initialBalance={accountBalance} initialTransactions={accountTransactions} />
+
+          <dl className="grid grid-cols-2 gap-x-6 lg:block">
+            <LedgerRow label="Win rate">
+              <Num>{winRate.rate === null ? "—" : `${(winRate.rate * 100).toFixed(0)}%`}</Num>
+            </LedgerRow>
+            <LedgerRow label="Open trades"><Num>{counts.open}</Num></LedgerRow>
+            <LedgerRow label="Pending orders"><Num>{counts.pending}</Num></LedgerRow>
+            <LedgerRow label="Closed trades"><Num>{counts.closed}</Num></LedgerRow>
+            <div className="col-span-2">
+              <LedgerRow
+                label="Needs-attention streak"
+                tooltip="Consecutive days with at least one trade that has every required field filled in. A day with no trades, or with only incomplete ones, breaks the streak."
+              >
+                <Num>{`${attentionStreak} ${attentionStreak === 1 ? "day" : "days"}`}</Num>
+              </LedgerRow>
+            </div>
+          </dl>
         </div>
-      </StatementBand>
+      </aside>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-8">
-      {/* Phase 4D: an empty journal says how to start it. */}
-      {counts.all === 0 && (
-        <ImportFirstTrade accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />
-      )}
-
-      {/* "Closed trades 1" beside a blank win rate, explained. */}
-      <MissingExitDateNotice missing={missingExitDate} />
+      <div className="flex min-w-0 flex-col bg-zinc-50 dark:bg-background">
+      {/* Takes no space when there is nothing to say. */}
+      <div className="flex flex-col gap-4 p-4 empty:hidden">
+        {/* Phase 4D: an empty journal says how to start it. */}
+        {counts.all === 0 && (
+          <ImportFirstTrade accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />
+        )}
+        {/* "Closed trades 1" beside a blank win rate, explained. */}
+        <MissingExitDateNotice missing={missingExitDate} />
+      </div>
 
       <DashboardGrid
         initialLayout={settings.dashboard_layout}
@@ -143,26 +149,21 @@ function RecentTradesList({ trades }: { trades: Trade[] }) {
   }
 
   return (
-    <ul className="flex flex-col">
+    <ul className="-mx-4 -mt-3 flex flex-col">
       {trades.map((trade) => (
-        <li key={trade.id} className="border-b border-zinc-100 last:border-0 dark:border-subtle">
+        <li key={trade.id} className="border-b border-zinc-100 dark:border-subtle">
           <Link
             href={`/trades/${trade.id}`}
-            className="flex items-baseline justify-between gap-3 py-2 hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
+            className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_6.5rem] items-center gap-3 px-4 py-2.5 text-sm hover:bg-zinc-50 dark:hover:bg-zinc-800/60"
           >
-            <span className="flex min-w-0 items-baseline gap-2.5">
-              <span className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                <Ticker>{trade.ticker}</Ticker>
-              </span>
-              <span className="text-xs capitalize text-zinc-500">
-                {trade.status}
-              </span>
+            <span className="truncate font-semibold text-zinc-900 dark:text-zinc-100">
+              <Ticker>{trade.ticker}</Ticker>
             </span>
-            {trade.dollar_pl !== null && (
-              <Num signed className="shrink-0 text-sm">
-                {formatMoney(trade.dollar_pl, { sign: "always" })}
-              </Num>
-            )}
+            <span className="capitalize text-zinc-500">{trade.direction ?? ""}</span>
+            <span className="capitalize text-zinc-500">{trade.status}</span>
+            <span className="whitespace-nowrap text-right">
+              {trade.dollar_pl !== null && <Num signed>{formatMoney(trade.dollar_pl, { sign: "always" })}</Num>}
+            </span>
           </Link>
         </li>
       ))}
@@ -218,7 +219,7 @@ function RecentNotesList({ notes }: { notes: RecentNote[] }) {
                 </span>{" "}
                 · {note.label}
               </p>
-              <p className="mt-0.5 line-clamp-2 text-sm text-zinc-700 dark:text-zinc-300 @3xl:mt-0 @3xl:line-clamp-1">{note.text}</p>
+              <p className="mt-0.5 line-clamp-1 text-sm text-zinc-700 dark:text-zinc-300 @3xl:mt-0">{note.text}</p>
             </div>
           </Link>
         </li>

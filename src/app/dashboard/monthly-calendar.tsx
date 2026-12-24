@@ -104,7 +104,7 @@ export function MonthlyCalendar({
                 {day}
               </span>
               {pl !== undefined && (
-                <span className="tnum font-mono text-[10px] font-medium text-zinc-950 dark:text-white sm:text-[11px]">
+                <span className="tnum whitespace-nowrap font-mono text-[10px] font-medium tracking-tighter text-zinc-950 dark:text-white sm:text-[11px]">
                   {cellAmount(pl)}
                 </span>
               )}

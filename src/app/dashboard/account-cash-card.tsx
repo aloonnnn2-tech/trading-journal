@@ -155,7 +155,7 @@ export function AccountCashCard({
       </div>
 
       {panel !== null && (
-        <div className="absolute left-0 right-0 top-full z-30 lg:left-auto lg:w-80 mt-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-subtle dark:bg-card">
+        <div className="absolute left-0 right-0 top-full z-30 lg:right-auto lg:w-80 mt-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-subtle dark:bg-card">
           <form onSubmit={handleSubmit} className="flex flex-col gap-2">
             <label className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
               {panel === "deposit"

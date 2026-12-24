@@ -19,7 +19,7 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
   const colour = last > 0 ? CHART.pos : last < 0 ? CHART.neg : CHART.ref;
 
   return (
-    <ResponsiveContainer width="100%" height={280}>
+    <ResponsiveContainer width="100%" height={260}>
       <AreaChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
         <CartesianGrid stroke={CHART.grid} strokeWidth={1} vertical={false} />
         <XAxis
@@ -53,7 +53,8 @@ export function PerformanceChart({ data }: { data: PerformancePoint[] }) {
           strokeWidth={2}
           strokeLinejoin="round"
           strokeLinecap="round"
-          fill="none"
+          fill={colour}
+          fillOpacity={0.1}
           activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--color-card)" }}
           animationDuration={700}
           animationEasing="ease-out"

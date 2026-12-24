@@ -2,20 +2,16 @@ import type { ReactNode } from "react";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { Num } from "@/components/ui/Num";
 
-// The layout of /dashboard and /analytics: a printed statement, not a wall of
-// cards. A black band carries the headline figures; under it, sections are
+// The layout of /analytics: a printed statement, not a wall of cards. (The
+// Dashboard is a workspace; it borrows HeadlineFigure and LedgerRow.) A black band carries the headline figures; under it, sections are
 // split by a heavy rule, with nothing boxed.
 
 /** Full-width black band at the top of a page. Black in light mode too: the
  *  `dark` class gives everything inside the dark theme's own colours. */
-export function StatementBand({ children, compact = false }: { children: ReactNode; compact?: boolean }) {
+export function StatementBand({ children }: { children: ReactNode }) {
   return (
     <div className="dark border-b border-subtle bg-zinc-950 text-zinc-100">
-      <div
-        className={`mx-auto flex w-full max-w-7xl flex-col px-4 sm:px-8 ${compact ? "gap-5 py-5" : "gap-8 py-6 sm:gap-10 sm:py-10"}`}
-      >
-        {children}
-      </div>
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:gap-10 sm:px-8 sm:py-10">{children}</div>
     </div>
   );
 }
@@ -38,7 +34,6 @@ export function HeadlineFigure({ children, signed = false }: { children: string;
 const FACT_SIZE = {
   md: "text-xl",
   lg: "text-2xl sm:text-4xl",
-  sm: "text-xl sm:text-2xl",
 } as const;
 
 /** A label over a figure. */
@@ -83,7 +78,7 @@ export function LedgerRow({ label, tooltip, children }: { label: string; tooltip
         {label}
         {tooltip && <InfoTip text={tooltip} />}
       </dt>
-      <dd className="text-right text-base font-medium text-zinc-900 dark:text-zinc-50">{children}</dd>
+      <dd className="whitespace-nowrap text-right text-base font-medium text-zinc-900 dark:text-zinc-50">{children}</dd>
     </div>
   );
 }

@@ -4,5 +4,5 @@ import { LedgerSkeleton } from "@/components/ui/LedgerSkeleton";
 // ran five Supabase round-trips, which read as a blank page for a second or
 // two (issue 4 of docs/design-audit.md).
 export default function AnalyticsLoading() {
-  return <LedgerSkeleton chartInBand />;
+  return <LedgerSkeleton />;
 }
