@@ -1,4 +1,4 @@
-import { SkeletonCard, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
+import { SkeletonSection, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
 
 // Shown while the server renders /strategies, so a click on it (from the menu
 // or the guided tour, which preloads it) shows the page's frame at once.
@@ -8,10 +8,10 @@ export default function StrategiesLoading() {
     <SkeletonPage>
       <SkeletonHeading />
       <div className="flex flex-col gap-3">
-        <SkeletonCard className="h-20" />
-        <SkeletonCard className="h-20" />
+        <SkeletonSection className="h-20" />
+        <SkeletonSection className="h-20" />
       </div>
-      <SkeletonCard className="h-48" />
+      <SkeletonSection className="h-48" />
     </SkeletonPage>
   );
 }

@@ -100,7 +100,7 @@ export function Menu({
           // data-keep-open: an action that reports progress or an error here.
           if (target.closest("a[href], button") && !target.closest("[data-keep-open]")) close();
         }}
-        className={`absolute top-full z-30 mt-2 rounded-lg border border-zinc-200 bg-white shadow-lg shadow-black/5 dark:border-subtle dark:bg-card ${
+        className={`absolute top-full z-30 mt-2 rounded-lg border border-zinc-200 bg-white shadow-lg dark:border-subtle dark:bg-card ${
           align === "right" ? "right-0" : "left-0"
         } ${panelClassName}`}
       >

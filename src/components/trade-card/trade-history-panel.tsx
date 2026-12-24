@@ -3,7 +3,7 @@
 import { Ticker } from "@/components/ui/Ticker";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import type { Trade } from "@/lib/trades/types";
 import { formatDateTime } from "@/lib/dates/format";
 import { formatMoney } from "@/lib/format/money";
@@ -56,12 +56,12 @@ export function TradeHistoryPanel({ tradeId }: { tradeId: string }) {
   }
 
   return (
-    <Card>
+    <Panel className="border-t border-zinc-200 pt-5 dark:border-subtle">
       <button
         onClick={() => (open ? setOpen(false) : loadHistory())}
-        className="text-sm font-semibold text-zinc-600 dark:text-zinc-50 hover:text-zinc-900 dark:hover:text-zinc-100"
+        className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
       >
-        Version History {open ? "▲" : "▼"}
+        Version history {open ? "▲" : "▼"}
       </button>
 
       {open && (
@@ -99,7 +99,7 @@ export function TradeHistoryPanel({ tradeId }: { tradeId: string }) {
                   <button
                     onClick={() => handleRestore(entry.id)}
                     disabled={restoringId === entry.id}
-                    className="rounded-full border border-zinc-300 dark:border-zinc-700 px-3 py-1 text-xs text-zinc-700 dark:text-zinc-200 hover:border-zinc-500 disabled:opacity-50"
+                    className="rounded-lg border border-zinc-300 dark:border-zinc-700 px-3 py-1 text-xs text-zinc-700 dark:text-zinc-200 hover:border-zinc-500 disabled:opacity-50"
                   >
                     {restoringId === entry.id ? "Restoring..." : "Restore"}
                   </button>
@@ -109,6 +109,6 @@ export function TradeHistoryPanel({ tradeId }: { tradeId: string }) {
           )}
         </div>
       )}
-    </Card>
+    </Panel>
   );
 }

@@ -233,7 +233,7 @@ function PanelBody({ data }: { data: TradePanelData }) {
           </h2>
           {trade.direction && (
             <span
-              className="rounded-full border border-zinc-300 px-2 py-0.5 text-xs font-medium capitalize text-zinc-600 dark:border-zinc-700 dark:text-zinc-300"
+              className="text-sm capitalize text-zinc-600 dark:text-zinc-300"
             >
               {trade.direction}
             </span>

@@ -37,7 +37,7 @@ export default function TradingChecklistPage() {
       <JsonLd data={JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero kicker="Free checklist" title="Pre-trade checklist">
+      <FreeToolHero title="Pre-trade checklist">
         {CHECKLIST_COUNT} questions to run through before every entry. If you can&rsquo;t tick a box,
         that&rsquo;s your reason to wait. Use it here or print it and keep it next to your screen.
         Nothing you tick is saved or sent.

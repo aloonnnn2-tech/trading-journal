@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
  */
 export function SkeletonPage({ children }: { children: ReactNode }) {
   return (
-    <div data-route-loading className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
+    <div data-route-loading className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-10 px-4 py-6 sm:px-8 sm:py-8">
       {children}
     </div>
   );
@@ -28,17 +28,17 @@ export function SkeletonHeading({ subtitle = true }: { subtitle?: boolean }) {
   );
 }
 
-export function SkeletonCard({ className = "" }: { className?: string }) {
+export function SkeletonSection({ className = "" }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgba(28,27,24,0.05)] dark:border-subtle dark:bg-card ${className}`}
+      className={`animate-pulse border-t-2 border-zinc-200 pt-5 dark:border-zinc-800 ${className}`}
     >
-      <div className="h-full w-full rounded-lg bg-zinc-100 dark:bg-zinc-800/60" />
+      <div className="h-full w-full rounded-md bg-zinc-100 dark:bg-zinc-800/60" />
     </div>
   );
 }
 
 /** A plain bar, for a row of buttons or tabs. */
 export function SkeletonBar({ className = "" }: { className?: string }) {
-  return <div className={`animate-pulse rounded-full bg-zinc-100 dark:bg-zinc-800/60 ${className}`} />;
+  return <div className={`animate-pulse rounded-md bg-zinc-100 dark:bg-zinc-800/60 ${className}`} />;
 }

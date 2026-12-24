@@ -5,7 +5,7 @@ import { requireUserId } from "@/lib/supabase/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { isAdmin } from "@/lib/tracking/admin-queries";
 import { isMissingReviews, listAllReviews, type AdminReview } from "@/lib/reviews/queries";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { Stars } from "@/components/reviews/StarInput";
 import { AdminTabs } from "../admin-tabs";
 import { ReviewsTable } from "./reviews-table";
@@ -50,13 +50,13 @@ export default async function AdminReviewsPage() {
       </div>
 
       {missing ? (
-        <Card className="text-sm text-zinc-500" hoverable={false}>
+        <Panel className="text-sm text-zinc-500">
           Reviews aren&apos;t set up yet. Apply <code>supabase/migrations/0064_app_reviews.sql</code> in the
           Supabase SQL editor.
-        </Card>
+        </Panel>
       ) : (
         <>
-          <Card hoverable={false} className="flex flex-wrap items-center gap-x-10 gap-y-4">
+          <Panel className="flex flex-wrap items-center gap-x-10 gap-y-4">
             <div>
               <PanelTitle as="p">Reviews</PanelTitle>
               <p className="text-2xl font-semibold text-zinc-900 dark:text-zinc-50"><Num>{total}</Num></p>
@@ -82,7 +82,7 @@ export default async function AdminReviewsPage() {
                 </li>
               ))}
             </ul>
-          </Card>
+          </Panel>
           <ReviewsTable initialReviews={reviews} />
         </>
       )}

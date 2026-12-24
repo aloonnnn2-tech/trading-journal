@@ -1,5 +1,7 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { tickerLabel } from "@/lib/trades/ticker-label";
 import { formatR as r } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
@@ -13,7 +15,6 @@ import { useMounted } from "@/lib/use-mounted";
 import { formatMoney } from "@/lib/format/money";
 import { RuleAdherenceTable } from "@/components/rules/rule-adherence-table";
 import type { PeriodAdherence } from "@/lib/overall-rules/month";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 import { Num } from "@/components/ui/Num";
 
 // The report document, and the controls for choosing what it covers.
@@ -105,21 +106,15 @@ export function ReportView({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-10">
       {/* Controls: on screen only. */}
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-3 print:hidden">
         {REPORT_PRESETS.filter((p) => p !== "custom").map((p) => (
           <button
             key={p}
             onClick={() => choose(p)}
             aria-busy={pending && choosing === p}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-              pending && choosing === p ? "animate-pulse ring-2 ring-primary/50 " : ""
-            }${
-              preset === p
-                ? "bg-primary text-white dark:text-zinc-950"
-                : "border border-zinc-300 text-zinc-600 hover:border-primary dark:border-zinc-700 dark:text-zinc-400"
-            }`}
+            className={`${tabClass(preset === p)} ${pending && choosing === p ? "animate-pulse" : ""}`}
           >
             {PRESET_LABELS[p]}
           </button>
@@ -142,7 +137,7 @@ export function ReportView({
           of dashes.
         </p>
       ) : (
-        <article className="flex flex-col gap-5">
+        <article className="flex flex-col gap-10">
           <header>
             <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 print:text-black">
               {report.period.label} Trading Report
@@ -165,10 +160,8 @@ export function ReportView({
             <Headline signed label="Max drawdown" value={formatMoney(report.summary.maxDrawdown)} />
           </section>
 
-          <section>
-            <PanelTitle as="h3" className="mb-1">
-              Strategies
-            </PanelTitle>
+          <LedgerSection title="Strategies">
+              <div>
             {report.bestStrategy ? (
               <Row
                 label="Best strategy"
@@ -190,12 +183,11 @@ export function ReportView({
                 href={report.worstStrategy.drillDownUrl ?? undefined}
               />
             )}
-          </section>
+            </div>
+          </LedgerSection>
 
-          <section>
-            <PanelTitle as="h3" className="mb-1">
-              Execution
-            </PanelTitle>
+          <LedgerSection title="Execution">
+              <div>
             <Row
               label="Most frequent mistake"
               value={report.biggestMistake?.label ?? "None recorded this period"}
@@ -225,21 +217,19 @@ export function ReportView({
               label="Longest win / loss streak"
               value={`${report.summary.longestWinStreak} / ${report.summary.longestLossStreak}`}
             />
-          </section>
+            </div>
+          </LedgerSection>
 
           {ruleAdherence && (
-            <section>
-              <PanelTitle as="h3" className="mb-2">
-                Your rules
-              </PanelTitle>
+            <LedgerSection title="Your rules">
+              <div>
               <RuleAdherenceTable adherence={ruleAdherence} />
-            </section>
+              </div>
+            </LedgerSection>
           )}
 
-          <section>
-            <PanelTitle as="h3" className="mb-1">
-              Risk
-            </PanelTitle>
+          <LedgerSection title="Risk">
+              <div>
             <Row
               label="Median risk per trade"
               value={report.risk.median === null ? "Not recorded" : `${report.risk.median.toFixed(2)}%`}
@@ -254,7 +244,8 @@ export function ReportView({
               value={`${report.risk.outliers} trade${report.risk.outliers === 1 ? "" : "s"}`}
               detail="more than 3× your median"
             />
-          </section>
+            </div>
+          </LedgerSection>
 
           <footer className="border-t border-zinc-200 pt-3 text-xs text-zinc-500 dark:border-subtle print:border-zinc-300">
             {/* Every figure traces to a calculation elsewhere in the app --

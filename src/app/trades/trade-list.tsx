@@ -126,23 +126,25 @@ export function TradeList({
           scrolling sideways, cutting every row off mid-way. The card keeps
           what a trader scans for -- ticker, result, P/L, R:R, date -- and the
           full detail is one tap away. */}
-      <ul className="flex flex-col gap-2 sm:hidden">
+      <ul className="-mx-4 flex flex-col sm:hidden">
         {trades.map((trade) => (
           <li key={trade.id}>
             <a
               href={`/trades/${trade.id}`}
               data-trade-link={trade.id}
               onClick={(e) => onRowClick(trade.id, e)}
-              className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-3 ${
+              className={`flex items-center justify-between gap-3 border-b border-zinc-100 px-4 py-3 dark:border-subtle ${
                 trade.id === openId
-                  ? "border-primary/50 bg-primary/[0.07]"
-                  : "border-zinc-200 bg-white dark:border-subtle dark:bg-card"
+                  ? "bg-zinc-100 dark:bg-white/5"
+                  : ""
               }`}
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="truncate font-semibold text-zinc-900 dark:text-zinc-50"><Ticker>{trade.ticker}</Ticker></span>
-                  <ResultBadge result={trade.result} status={trade.status} />
+                  {trade.dollar_pl !== null && (
+                    <span className="text-xs"><ResultBadge result={trade.result} status={trade.status} /></span>
+                  )}
                 </div>
                 <p className="mt-0.5 truncate text-xs text-zinc-500">
                   {formatDate(trade.entry_date)}
@@ -163,19 +165,19 @@ export function TradeList({
         ))}
       </ul>
 
-      <div className="hidden overflow-x-auto rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card sm:block">
+      <div className="hidden overflow-x-auto sm:block">
         <table className="min-w-full text-left text-sm">
           <thead className="border-b border-zinc-200 dark:border-subtle text-xs text-zinc-500">
             <tr>
-              <th className="px-4 py-3">Ticker</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Result</th>
-              <th className="px-4 py-3">Tags</th>
+              <th className="px-3 py-3 first:pl-0 last:pr-0">Ticker</th>
+              <th className="px-3 py-3 first:pl-0 last:pr-0">Status</th>
+              <th className="px-3 py-3 first:pl-0 last:pr-0">Result</th>
+              <th className="px-3 py-3 first:pl-0 last:pr-0">Tags</th>
               {/* data-num is inert in V1. In V2 it right-aligns the column and
                   gives it the mono, tabular figures a numeric column needs. */}
-              <th data-num className="px-4 py-3">Entry Date</th>
-              <th data-num className="px-4 py-3">R:R</th>
-              <th data-num className="px-4 py-3">Dollar P/L</th>
+              <th data-num className="px-3 py-3 first:pl-0 last:pr-0">Entry Date</th>
+              <th data-num className="px-3 py-3 first:pl-0 last:pr-0">R:R</th>
+              <th data-num className="px-3 py-3 first:pl-0 last:pr-0">Dollar P/L</th>
             </tr>
           </thead>
           <tbody>
@@ -187,10 +189,10 @@ export function TradeList({
                   data-selected={selected || undefined}
                   onClick={(e) => onRowClick(trade.id, e)}
                   className={`cursor-pointer border-b border-zinc-100 dark:border-zinc-800/60 last:border-0 ${
-                    selected ? "bg-primary/[0.07]" : "hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
+                    selected ? "bg-zinc-100 dark:bg-white/5" : "hover:bg-zinc-50 dark:hover:bg-zinc-800/40"
                   }`}
                 >
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3 first:pl-0 last:pr-0">
                     <Link
                       href={`/trades/${trade.id}`}
                       data-trade-link={trade.id}
@@ -202,14 +204,14 @@ export function TradeList({
                       <span className="ml-2 text-xs text-zinc-500">(Investment)</span>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                  <td className="px-3 py-3 first:pl-0 last:pr-0 text-zinc-600 dark:text-zinc-400">
                     <span className="capitalize">{trade.status}</span>
                     {orderTypeLabel(trade) && <span className="block text-[11px] text-zinc-500">{orderTypeLabel(trade)}</span>}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3 first:pl-0 last:pr-0">
                     <ResultBadge result={trade.result} status={trade.status} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-3 py-3 first:pl-0 last:pr-0">
                     <TagChips tags={stratNamesByTradeId[trade.id] ?? []} />
                   </td>
                   {/* formatDate, not toLocaleDateString(): this is a client
@@ -217,20 +219,20 @@ export function TradeList({
                       differently on the server and in the browser -- a
                       hydration mismatch React answers by re-rendering the page.
                       See src/lib/dates/format.ts. */}
-                  <td data-num className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                  <td data-num className="px-3 py-3 first:pl-0 last:pr-0 text-zinc-600 dark:text-zinc-400">
                     {formatDate(trade.entry_date)}
                   </td>
                   {/* Planned reward against planned risk. Unlike P/L it's known
                       before the trade is over, so it's the one number here that
                       says something about a position still open. */}
-                  <td data-num className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
+                  <td data-num className="px-3 py-3 first:pl-0 last:pr-0 text-zinc-600 dark:text-zinc-400">
                     {trade.risk_reward_ratio != null ? (
                       <Num>{trade.risk_reward_ratio.toFixed(2)}</Num>
                     ) : (
                       <span className="text-zinc-400 dark:text-zinc-600">—</span>
                     )}
                   </td>
-                  <td data-num className="px-4 py-3">
+                  <td data-num className="px-3 py-3 first:pl-0 last:pr-0">
                     {trade.dollar_pl !== null ? (
                       <Num signed>{formatMoney(trade.dollar_pl, { sign: "always" })}</Num>
                     ) : (
@@ -252,15 +254,6 @@ export function TradeList({
 function TagChips({ tags }: { tags: string[] }) {
   if (tags.length === 0) return <span className="text-zinc-400 dark:text-zinc-600">—</span>;
   return (
-    <div className="flex flex-wrap gap-1">
-      {tags.map((tag) => (
-        <span
-          key={tag}
-          className="rounded-full bg-zinc-100 dark:bg-zinc-800 px-2 py-0.5 text-xs text-zinc-600 dark:text-zinc-300"
-        >
-          {tag}
-        </span>
-      ))}
-    </div>
+    <span className="text-zinc-600 dark:text-zinc-400">{tags.join(", ")}</span>
   );
 }

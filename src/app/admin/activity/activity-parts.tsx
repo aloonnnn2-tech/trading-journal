@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import type { Activity, ClickStat, ExitStat, FeedItem, Session } from "@/lib/tracking/activity";
 import { formatRelative } from "../users/format";
 
@@ -114,7 +114,7 @@ export function FeedTable({
 }
 
 const EXIT_BADGE: Record<Session["exit"]["kind"], string> = {
-  sent: "bg-primary/10 text-primary",
+  sent: "bg-zinc-100 text-zinc-900 dark:bg-white/10 dark:text-zinc-50",
   inferred: "bg-amber-500/10 text-amber-700 dark:text-amber-400",
   active: "bg-profit/10 text-profit",
 };
@@ -174,7 +174,7 @@ export function SessionsTable({ sessions, showUser }: { sessions: Session[]; sho
 
 export function ExitsPanel({ exits }: { exits: ExitStat[] }) {
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
+    <Panel className="flex flex-col gap-3">
       <div>
         <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Where users leave</h2>
         <p className="text-xs text-zinc-500">The page each finished session ended on.</p>
@@ -198,13 +198,13 @@ export function ExitsPanel({ exits }: { exits: ExitStat[] }) {
           ))}
         </ul>
       )}
-    </Card>
+    </Panel>
   );
 }
 
 export function ClicksPanel({ clicks, showRaw }: { clicks: ClickStat[]; showRaw: boolean }) {
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
+    <Panel className="flex flex-col gap-3">
       <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Most clicked</h2>
       {clicks.length === 0 ? (
         <p className={EMPTY}>No clicks recorded in this window.</p>
@@ -222,7 +222,7 @@ export function ClicksPanel({ clicks, showRaw }: { clicks: ClickStat[]; showRaw:
           ))}
         </ul>
       )}
-    </Card>
+    </Panel>
   );
 }
 

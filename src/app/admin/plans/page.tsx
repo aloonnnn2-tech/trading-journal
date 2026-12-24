@@ -6,7 +6,7 @@ import { requireUserId } from "@/lib/supabase/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { isAdmin } from "@/lib/tracking/admin-queries";
 import { listUsersWithPlans, type AdminUserPlan } from "@/lib/settings/admin-queries";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { AdminTabs } from "../admin-tabs";
 import { PlanManager } from "./plan-manager";
 
@@ -54,18 +54,18 @@ export default async function AdminPlansPage() {
       </div>
 
       {configError ? (
-        <Card className="text-sm text-zinc-500" hoverable={false}>
+        <Panel className="text-sm text-zinc-500">
           Plan management isn&apos;t configured: <code>SUPABASE_SERVICE_ROLE_KEY</code> is not set.
           Plans can still be changed directly in the Supabase table editor.
-        </Card>
+        </Panel>
       ) : (
         <>
           <PlanManager initialUsers={users} currentUserId={userId} />
           {hasMore && (
-            <Card className="text-sm text-zinc-500" hoverable={false}>
+            <Panel className="text-sm text-zinc-500">
               Showing the first 200 users only. Add pagination here before relying on this list
               being complete.
-            </Card>
+            </Panel>
           )}
         </>
       )}

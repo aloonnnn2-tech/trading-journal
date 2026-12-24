@@ -182,11 +182,11 @@ export function RuleManager({
           be scored against them.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {rules.map((rule) => (
             <li
               key={rule.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 px-3 py-2 dark:border-subtle"
+              className="flex items-center justify-between gap-3 border-b border-zinc-100 py-2.5 dark:border-subtle"
             >
               <div className="min-w-0">
                 <span
@@ -199,7 +199,7 @@ export function RuleManager({
                   {rule.label}
                 </span>
                 {!rule.enabled && (
-                  <span className="ml-2 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-500">
+                  <span className="ml-2 text-xs text-amber-600 dark:text-amber-400">
                     off
                   </span>
                 )}
@@ -224,7 +224,7 @@ export function RuleManager({
         </ul>
       )}
 
-      <div className="flex flex-col gap-2 border-t border-zinc-200 pt-4 dark:border-subtle">
+      <div className="flex flex-col gap-2 pt-2">
         <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Add a rule</h3>
 
         <div className="flex flex-wrap items-center gap-2">

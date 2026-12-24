@@ -444,7 +444,7 @@ export function PaidPlanModal({ open, onClose }: { open: boolean; onClose: () =>
             transition={{ duration: reduceMotion ? 0.12 : 0.25, ease: "easeOut" }}
             onClick={(e) => e.stopPropagation()}
             ref={dialogRef}
-            className="relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-2xl dark:border-subtle dark:bg-card"
+            className="relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl dark:border-subtle dark:bg-card"
           >
             <button
               onClick={onClose}

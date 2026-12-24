@@ -1,3 +1,6 @@
+import { tabClass } from "@/components/ui/choice";
+import { Page } from "@/components/ui/Page";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { Ticker } from "@/components/ui/Ticker";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -6,7 +9,7 @@ import { listFieldDefinitions } from "@/lib/fields/definitions";
 import { getStrategyBreakdown, listStrategies } from "@/lib/strategies/queries";
 import { listTradesPage } from "@/lib/trades/queries";
 import type { Trade } from "@/lib/trades/types";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { FieldManager } from "@/app/fields/field-manager";
 import { StrategyManager } from "./strategy-manager";
 import { RuleManager } from "./rule-manager";
@@ -21,7 +24,6 @@ import { isPaidUser } from "@/lib/settings/plan";
 import { getUserSettings } from "@/lib/settings/queries";
 import { StrategyScorecards, ScorecardUpsell } from "./scorecards";
 import { formatMoney } from "@/lib/format/money";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 import { Num } from "@/components/ui/Num";
 
 export default async function StrategiesPage({
@@ -81,18 +83,9 @@ export default async function StrategiesPage({
     : [null, [], [], []];
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Strategies</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          Mark which strategy each trade used to see which ones actually work.
-        </p>
-      </div>
+    <Page title="Strategies" description="Mark which strategy each trade used to see which ones actually work.">
 
-      <Card hoverable={false}>
-        <PanelTitle className="mb-4">
-          Win rate by strategy
-        </PanelTitle>
+      <LedgerSection title="Win rate by strategy">
         {breakdown.length === 0 ? (
           <p className="text-sm text-zinc-500">No strategies yet. Add one below to get started.</p>
         ) : (
@@ -101,9 +94,9 @@ export default async function StrategiesPage({
             <thead>
               <tr className="text-xs text-zinc-400 dark:text-zinc-500">
                 <th className="py-1.5 text-left font-medium">Strategy</th>
-                <th className="py-1.5 text-right font-medium">Trades</th>
-                <th className="py-1.5 text-right font-medium">Win rate</th>
-                <th className="py-1.5 text-right font-medium">Total P/L</th>
+                <th className="py-1.5 pl-3 text-right font-medium">Trades</th>
+                <th className="py-1.5 pl-3 text-right font-medium">Win rate</th>
+                <th className="py-1.5 pl-3 text-right font-medium">Total P/L</th>
               </tr>
             </thead>
             <tbody>
@@ -121,11 +114,11 @@ export default async function StrategiesPage({
                       {row.strategy.name}
                     </Link>
                   </td>
-                  <td className="py-2 text-right text-zinc-600 dark:text-zinc-400"><Num>{row.trades}</Num></td>
-                  <td className="py-2 text-right text-zinc-600 dark:text-zinc-400">
+                  <td className="py-2 pl-3 text-right text-zinc-600 dark:text-zinc-400"><Num>{row.trades}</Num></td>
+                  <td className="py-2 pl-3 text-right text-zinc-600 dark:text-zinc-400">
                     <Num>{row.winRate === null ? "—" : `${(row.winRate * 100).toFixed(0)}%`}</Num>
                   </td>
-                  <td className="py-2 text-right">
+                  <td className="py-2 pl-3 text-right">
                     <Num signed>{formatMoney(row.totalPL, { sign: "always" })}</Num>
                   </td>
                 </tr>
@@ -134,23 +127,24 @@ export default async function StrategiesPage({
           </table>
           </div>
         )}
-      </Card>
+      </LedgerSection>
 
-      <Card hoverable={false}>
-        <PanelTitle>
-          Your overall rules
-        </PanelTitle>
-        <p className="mb-4 mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <LedgerSection
+        title="Your overall rules"
+        description={
+          <>
           The rules you trade by, whatever the strategy. Every trade shows which ones you kept, and the monthly report
           and AI review add it up.
-        </p>
+          </>
+        }
+      >
         <OverallRulesManager
           ready={overallRules !== null}
           initialRules={overallRules ?? []}
           customFields={tradeFields.map((f) => ({ key: f.key, label: f.label, field_type: f.field_type }))}
         />
         {months.some(Boolean) && (
-          <div className="mt-6 grid gap-6 border-t border-zinc-200 pt-4 dark:border-subtle lg:grid-cols-2">
+          <div className="mt-2 grid gap-x-12 gap-y-6 border-t border-zinc-200 pt-4 dark:border-subtle lg:grid-cols-2">
             {months.map(
               (m) =>
                 m && (
@@ -162,14 +156,14 @@ export default async function StrategiesPage({
             )}
           </div>
         )}
-      </Card>
+      </LedgerSection>
 
-      <section className="flex flex-col gap-2" data-tour-id="tour-scorecards">
+      <section data-tour-id="tour-scorecards">
         {paid ? scorecards && <StrategyScorecards report={scorecards} /> : <ScorecardUpsell />}
       </section>
 
-      <div className="flex flex-wrap gap-2">
-        <TabLink href="/strategies" label="Manage Strategies" active={!activeStrategy} />
+      <div className="flex gap-5 overflow-x-auto border-b border-zinc-200 dark:border-subtle">
+        <TabLink href="/strategies" label="Manage strategies" active={!activeStrategy} />
         {strategies.map((strategy) => (
           <TabLink
             key={strategy.id}
@@ -182,31 +176,31 @@ export default async function StrategiesPage({
 
       {activeStrategy ? (
         <>
-          <Card hoverable={false}>
-            <div className="mb-4 flex items-center justify-between">
-              <PanelTitle>
-                Trades using {activeStrategy.name}
-              </PanelTitle>
+          <LedgerSection
+            title={<>Trades using {activeStrategy.name}</>}
+            action={
               <Link
                 href={`/trades?strategy=${activeStrategy.id}`}
                 className="text-xs text-primary hover:underline"
               >
                 View in Trades →
               </Link>
-            </div>
+            }
+          >
             <StrategyTradeList trades={strategyTrades?.trades ?? []} />
-          </Card>
+          </LedgerSection>
 
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Plan rules for {activeStrategy.name}
-            </h2>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+          <LedgerSection
+            title={<>Plan rules for {activeStrategy.name}</>}
+            description={
+              <>
               Measurable conditions this strategy&apos;s trades are scored against. Every trade
               tagged with it shows which rules it followed. A rule whose field wasn&apos;t recorded
               on a trade is reported as unchecked, never as broken.
-            </p>
-            <Card hoverable={false} className="mt-4 max-w-2xl">
+              </>
+            }
+          >
+            <Panel className="max-w-3xl">
               <RuleManager
                 key={activeStrategy.id}
                 strategyId={activeStrategy.id}
@@ -218,27 +212,24 @@ export default async function StrategiesPage({
                   field_type: f.field_type,
                 }))}
               />
-            </Card>
-          </div>
+            </Panel>
+          </LedgerSection>
 
-          <div>
-            <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-              Custom fields for {activeStrategy.name}
-            </h2>
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              These fields only show up on the trade form for trades tagged with this strategy.
-            </p>
-            <div className="mt-4 max-w-lg">
+          <LedgerSection
+            title={<>Custom fields for {activeStrategy.name}</>}
+            description="              These fields only show up on the trade form for trades tagged with this strategy."
+          >
+            <div>
               <FieldManager entityType="trade" strategyId={activeStrategy.id} initialFields={strategyFields} />
             </div>
-          </div>
+          </LedgerSection>
         </>
       ) : (
-        <div className="max-w-lg">
+        <LedgerSection title="Manage strategies" description="Add, rename or remove the strategies you tag trades with.">
           <StrategyManager initialStrategies={strategies} />
-        </div>
+        </LedgerSection>
       )}
-    </div>
+    </Page>
   );
 }
 
@@ -246,11 +237,7 @@ function TabLink({ href, label, active }: { href: string; label: string; active:
   return (
     <Link
       href={href}
-      className={`rounded-full border px-3 py-1.5 text-sm font-medium ${
-        active
-          ? "border-primary bg-primary/10 text-primary"
-          : "border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-400 hover:border-zinc-500"
-      }`}
+      className={`-mb-px ${tabClass(active)}`}
     >
       {label}
     </Link>
@@ -262,20 +249,20 @@ function StrategyTradeList({ trades }: { trades: Trade[] }) {
     return <p className="text-sm text-zinc-500">No trades tagged with this strategy yet.</p>;
   }
   return (
-    <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-subtle">
+    <div className="overflow-x-auto">
       <table className="min-w-full text-left text-sm">
         <thead className="border-b border-zinc-200 dark:border-subtle text-xs text-zinc-500">
           <tr>
-            <th className="px-4 py-2">Ticker</th>
-            <th className="px-4 py-2">Status</th>
-            <th className="px-4 py-2">Entry Date</th>
-            <th className="px-4 py-2">Dollar P/L</th>
+            <th className="py-2 pr-4">Ticker</th>
+            <th className="py-2 pr-4">Status</th>
+            <th className="py-2 pr-4">Entry Date</th>
+            <th className="py-2 pr-4">Dollar P/L</th>
           </tr>
         </thead>
         <tbody>
           {trades.map((trade) => (
             <tr key={trade.id} className="border-b border-zinc-100 dark:border-zinc-800/60 last:border-0">
-              <td className="px-4 py-2">
+              <td className="py-2 pr-4">
                 <Link
                   href={`/trades/${trade.id}`}
                   className="font-semibold text-zinc-900 dark:text-zinc-100 hover:text-primary"
@@ -283,11 +270,11 @@ function StrategyTradeList({ trades }: { trades: Trade[] }) {
                   <Ticker>{trade.ticker}</Ticker>
                 </Link>
               </td>
-              <td className="px-4 py-2 text-zinc-600 dark:text-zinc-400 capitalize">{trade.status}</td>
-              <td className="px-4 py-2 text-zinc-600 dark:text-zinc-400">
+              <td className="py-2 pr-4 text-zinc-600 dark:text-zinc-400 capitalize">{trade.status}</td>
+              <td className="py-2 pr-4 text-zinc-600 dark:text-zinc-400">
                 {trade.entry_date ? new Date(trade.entry_date).toLocaleDateString() : "—"}
               </td>
-              <td className="px-4 py-2">
+              <td className="py-2 pr-4">
                 {trade.dollar_pl !== null ? (
                   <Num signed>{formatMoney(trade.dollar_pl, { sign: "always" })}</Num>
                 ) : (

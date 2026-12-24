@@ -1,6 +1,5 @@
-import { Card } from "@/components/ui/Card";
+import { LedgerSection } from "@/components/ui/Ledger";
 import type { Replay, ReplayEvent } from "@/lib/replay/build";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // The chronological record of one trade.
 //
@@ -14,9 +13,9 @@ import { PanelTitle } from "@/components/ui/PanelTitle";
 
 const DOT: Record<ReplayEvent["kind"], string> = {
   created: "bg-zinc-400 dark:bg-zinc-600",
-  entry: "bg-primary",
+  entry: "bg-zinc-900 dark:bg-zinc-100",
   change: "bg-amber-500",
-  exit: "bg-profit",
+  exit: "bg-zinc-900 dark:bg-zinc-100",
 };
 
 function when(iso: string): string {
@@ -32,10 +31,7 @@ function when(iso: string): string {
 
 export function TradeTimeline({ replay }: { replay: Replay }) {
   return (
-    <Card className="flex flex-col gap-3">
-      <PanelTitle>
-        Timeline
-      </PanelTitle>
+    <LedgerSection quiet title="Timeline">
 
       <ol className="flex flex-col">
         {replay.events.map((event, i) => (
@@ -94,6 +90,6 @@ export function TradeTimeline({ replay }: { replay: Replay }) {
           to replay.
         </p>
       </div>
-    </Card>
+    </LedgerSection>
   );
 }

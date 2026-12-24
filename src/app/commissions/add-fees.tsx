@@ -1,7 +1,8 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
 import { useMemo, useState } from "react";
-import { PencilLine, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import {
   BROKER_PRESETS,
   CHECKED_ON,
@@ -48,15 +49,10 @@ export function AddFees({
     );
   }, [query, category]);
 
-  const chip = (active: boolean) =>
-    `rounded-full border px-3 py-1.5 text-xs ${
-      active
-        ? "border-primary bg-primary/10 text-zinc-900 dark:text-zinc-50"
-        : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
-    }`;
+  const chip = tabClass;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-8">
       <div className="flex items-center justify-between gap-4">
         <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Add fees</h2>
         <button type="button" onClick={onCancel} className="text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100">
@@ -64,10 +60,10 @@ export function AddFees({
         </button>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-xl border border-primary bg-primary/[0.06] p-4 sm:p-5">
+      <div className="grid gap-x-10 gap-y-6 sm:grid-cols-2">
+        <div className="border-t-2 border-zinc-900 pt-4 dark:border-zinc-100">
           <p className="flex items-center gap-2 font-semibold text-zinc-900 dark:text-zinc-50">
-            <Search className="h-5 w-5 text-primary" /> Pick my broker
+            Pick my broker
           </p>
           <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             {BROKER_PRESETS.length} brokers, prices read on each broker&apos;s own site on {CHECKED_ON}. Search below.
@@ -76,10 +72,10 @@ export function AddFees({
         <button
           type="button"
           onClick={onCreateOwn}
-          className="rounded-xl border border-zinc-200 bg-white p-4 text-left hover:border-primary/60 dark:border-subtle dark:bg-card sm:p-5"
+          className="border-t-2 border-zinc-200 pt-4 text-left hover:border-zinc-900 dark:border-zinc-700 dark:hover:border-zinc-100"
         >
           <span className="flex items-center gap-2 font-semibold text-zinc-900 dark:text-zinc-50">
-            <PencilLine className="h-5 w-5 text-primary" /> Create my own
+            Create my own
           </span>
           <span className="mt-1 block text-sm text-zinc-600 dark:text-zinc-400">
             Any fee: a fixed amount, per share, or a % of the trade. For banks (including Israeli banks) and brokers that
@@ -96,7 +92,7 @@ export function AddFees({
               key={t.id}
               type="button"
               onClick={() => onPickTemplate(t)}
-              className="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 text-left hover:border-primary/60 dark:border-subtle dark:bg-card"
+              className="rounded-lg border border-zinc-300 px-3 py-2.5 text-left hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-500"
             >
               <span className="block text-sm font-medium text-zinc-900 dark:text-zinc-50">{t.name}</span>
               <span className="mt-0.5 block text-xs text-zinc-500">{t.hint}</span>
@@ -105,7 +101,7 @@ export function AddFees({
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card sm:p-5">
+      <div className="flex flex-col gap-3">
         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Pick my broker</p>
         <label className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-50 px-3 dark:border-zinc-700 dark:bg-zinc-950">
           <Search className="h-4 w-4 shrink-0 text-zinc-500" />
@@ -117,7 +113,7 @@ export function AddFees({
             className="w-full bg-transparent py-2.5 text-sm text-zinc-900 outline-none dark:text-zinc-100"
           />
         </label>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-x-5 gap-y-2">
           <button type="button" onClick={() => setCategory("all")} className={chip(category === "all")}>
             All
           </button>

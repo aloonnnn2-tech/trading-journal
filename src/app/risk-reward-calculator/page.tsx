@@ -40,7 +40,7 @@ export default function RiskRewardCalculatorPage() {
       <JsonLd data={JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero kicker="Free tool" title="Risk/reward calculator">
+      <FreeToolHero title="Risk/reward calculator">
         Enter your entry, stop and target. You get the reward-to-risk ratio, the win rate you need to
         break even at it, and how far price has to move each way. Add a share count to see it in
         dollars. Long or short. No sign-up, and nothing you type leaves your browser.
@@ -57,19 +57,19 @@ export default function RiskRewardCalculatorPage() {
             The higher the ratio, the less often you need to be right. These ignore commissions and
             slippage, which push every number up a little.
           </p>
-          <div className="mt-5 overflow-hidden rounded-xl border border-zinc-200 dark:border-subtle">
+          <div className="mt-5 border-y border-zinc-200 dark:border-subtle">
             <table className="w-full text-left text-sm tabular-nums">
-              <thead className="bg-zinc-50 text-xs text-zinc-500 dark:bg-card">
+              <thead className="text-xs text-zinc-500">
                 <tr>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Reward : risk</th>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Win rate to break even</th>
+                  <th scope="col" className="px-4 py-2.5 first:pl-0 last:pr-0 font-medium">Reward : risk</th>
+                  <th scope="col" className="px-4 py-2.5 first:pl-0 last:pr-0 font-medium">Win rate to break even</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200 dark:divide-subtle">
                 {TABLE_RATIOS.map((rr) => (
                   <tr key={rr}>
-                    <td className="px-4 py-2.5 font-medium text-zinc-900 dark:text-zinc-100">{rr} : 1</td>
-                    <td className="px-4 py-2.5 text-zinc-700 dark:text-zinc-300">
+                    <td className="px-4 py-2.5 first:pl-0 last:pr-0 font-medium text-zinc-900 dark:text-zinc-100">{rr} : 1</td>
+                    <td className="px-4 py-2.5 first:pl-0 last:pr-0 text-zinc-700 dark:text-zinc-300">
                       {(breakEvenWinRate(rr) * 100).toFixed(1)}%
                     </td>
                   </tr>

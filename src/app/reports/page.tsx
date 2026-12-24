@@ -1,9 +1,10 @@
+import { Page } from "@/components/ui/Page";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { getUserSettings } from "@/lib/settings/queries";
 import { isPaidUser } from "@/lib/settings/plan";
-import { Card } from "@/components/ui/Card";
 import { buildTradingReport, resolveReportPeriod, REPORT_PRESETS, type ReportPreset } from "@/lib/report/build";
 import { ReportView } from "./report-view";
 import { loadPeriodRuleAdherence } from "@/lib/overall-rules/load";
@@ -25,30 +26,16 @@ export default async function ReportsPage({
 
   if (!isPaidUser(settings)) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-        <div>
-          <h1
-            data-tour-id="tour-reports"
-            className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
-          >
-            Reports
-          </h1>
-          <p className="mt-0.5 text-sm text-zinc-500">
-            Your month as a document you can keep or share.
-          </p>
-        </div>
-        <Card hoverable={false} className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-            This is a paid-plan feature
-          </h2>
-          <p className="text-sm text-zinc-500">
+      <Page title="Reports" tourId="tour-reports" description="Your month as a document you can keep or share.">
+        <LedgerSection title="This is a paid-plan feature">
+          <p className="max-w-2xl text-sm text-zinc-500">
             A printable performance report for any period: headline figures, best and worst
             strategy, most frequent mistake, best and worst trade, and your risk profile. Every
             number computed by the app from your own trades. No API key needed.
           </p>
           <SeePlansButton feature="reports" />
-        </Card>
-      </div>
+        </LedgerSection>
+      </Page>
     );
   }
 
@@ -76,24 +63,17 @@ export default async function ReportsPage({
     : [null, null];
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8 print:max-w-none print:p-0">
-      <div className="print:hidden">
-        <h1
-            data-tour-id="tour-reports"
-            className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
-          >
-          Reports
-        </h1>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          Every figure is computed by the app from your closed trades. Nothing here is written
-          by a model.
-        </p>
-      </div>
+    <Page
+      title="Reports"
+      tourId="tour-reports"
+      description="Every figure is computed by the app from your closed trades. Nothing here is written by a model."
+      className="print:max-w-none print:p-0"
+    >
 
       {/* useSearchParams needs a Suspense boundary in a server-rendered page. */}
       <Suspense fallback={<p className="text-sm text-zinc-500">Loading…</p>}>
         <ReportView report={report} preset={preset} ruleAdherence={rules?.adherence ?? null} />
       </Suspense>
-    </div>
+    </Page>
   );
 }

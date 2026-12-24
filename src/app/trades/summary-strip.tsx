@@ -14,12 +14,12 @@ export function SummaryStrip({ figures }: { figures: SummaryFigure[] }) {
   return (
     <dl
       aria-label="Summary of the filtered closed trades"
-      className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-zinc-200 bg-zinc-200 dark:border-subtle dark:bg-subtle sm:grid-cols-3 lg:grid-cols-6"
+      className="grid grid-cols-2 gap-x-6 gap-y-4 py-2 sm:grid-cols-3 lg:grid-cols-6"
     >
       {figures.map((figure) => (
-        <div key={figure.key} className="flex flex-col gap-1 bg-white px-4 py-3 dark:bg-card">
-          <dt className="text-xs text-zinc-500">{figure.label}</dt>
-          <dd className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+        <div key={figure.key} className="flex min-w-0 flex-col gap-0.5">
+          <dt className="text-sm text-zinc-500 dark:text-zinc-400">{figure.label}</dt>
+          <dd className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             {figure.value !== null ? (
               <Num signed={figure.tone !== undefined || figure.key === "expectancy"}>{figure.value}</Num>
             ) : (

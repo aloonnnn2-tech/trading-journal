@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useMounted } from "@/lib/use-mounted";
 import { Trash2 } from "lucide-react";
 import { PROVIDER_LABELS, PROVIDER_MODELS, type StoredApiKey } from "@/lib/ai-keys/types";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { KeyForm } from "./key-form";
 
 // The stored-key list: test, switch on/off, remove, add another. Lifted out
@@ -143,12 +143,12 @@ export function KeyManager({
   }
 
   return (
-    <Card hoverable={false} className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-2">
+    <Panel className="flex flex-col gap-4">
+      <ul className="flex flex-col">
         {keys.map((k) => (
           <li
             key={k.id}
-            className="flex flex-col gap-1.5 rounded-lg border border-zinc-200 dark:border-subtle px-3 py-2"
+            className="flex flex-col gap-1.5 border-b border-zinc-100 py-2.5 dark:border-subtle"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
@@ -171,7 +171,7 @@ export function KeyManager({
                   // purpose. Say so, and point at Test as the way to tell.
                   <span
                     title="Either you turned this off, or the provider rejected it. Test it to find out."
-                    className="ml-2 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-500"
+                    className="ml-2 text-[11px] text-amber-600 dark:text-amber-400"
                   >
                     off — test to check
                   </span>
@@ -251,6 +251,6 @@ export function KeyManager({
         </h3>
         <KeyForm onAdded={onAdded} compact />
       </div>
-    </Card>
+    </Panel>
   );
 }

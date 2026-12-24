@@ -1,4 +1,4 @@
-import { SkeletonBar, SkeletonCard, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
+import { SkeletonBar, SkeletonSection, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
 
 // Shown the moment someone clicks through to Reports, while the server builds
 // the page. Without it the old page sat there unchanged for up to a second on
@@ -9,7 +9,7 @@ export default function ReportsLoading() {
     <SkeletonPage>
       <SkeletonHeading />
       <div className="flex gap-2"><SkeletonBar className="h-8 w-24" /><SkeletonBar className="h-8 w-24" /><SkeletonBar className="h-8 w-24" /></div>
-      <SkeletonCard className="h-96" />
+      <SkeletonSection className="h-96" />
     </SkeletonPage>
   );
 }

@@ -98,7 +98,7 @@ export default async function ConfirmDeletePage({ params }: { params: Promise<{ 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex flex-1 flex-col items-center justify-center px-6 py-16">
-      <div className="flex w-full max-w-md flex-col items-start gap-4 rounded-xl border border-loss/30 bg-white p-8 dark:bg-card">
+      <div className="flex w-full max-w-md flex-col items-start gap-4 border-t-2 border-zinc-900 pt-6 dark:border-zinc-100">
         <BrandMark className="h-8 w-8" />
         {children}
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { LedgerSection } from "@/components/ui/Ledger";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plus, RefreshCw } from "lucide-react";
@@ -12,7 +13,6 @@ import { AddFees } from "./add-fees";
 import { FeeEditor } from "./fee-editor";
 import { MonthlyCosts } from "./monthly-costs";
 import type { MonthlyCost } from "@/lib/monthly-costs/due";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Setup -> Commissions, rebuilt around three screens (Alon approved the
 // sketch, 2026-09-29): your fees in plain words -> add fees (your broker, or
@@ -187,9 +187,10 @@ export function CommissionManager({
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <PanelTitle>Your fees</PanelTitle>
+    <>
+      <LedgerSection
+        title="Your fees"
+        action={
         <button
           type="button"
           data-tour-id="commissions-add"
@@ -198,9 +199,10 @@ export function CommissionManager({
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} /> Add fees
         </button>
-      </div>
+        }
+      >
 
-      <FormError className="rounded-lg border border-loss/30 bg-loss/5 px-3 py-2">{error}</FormError>
+      <FormError className="empty:hidden">{error}</FormError>
 
       <FeeList
         rules={rules}
@@ -210,27 +212,25 @@ export function CommissionManager({
         onMove={move}
         onEdit={(rule) => setView({ kind: "form", editing: rule, initial: formFromRule(rule), title: `Edit "${rule.name}"` })}
       />
+      </LedgerSection>
 
       <MonthlyCosts initial={monthlyCosts} takenCounts={takenCounts} />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div>
-          <p className="font-semibold text-zinc-900 dark:text-zinc-50">Trades you logged before</p>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Changing fees only affects new and edited trades. Apply them to your older trades too?
-          </p>
-          {recalcMessage && <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{recalcMessage}</p>}
-        </div>
+      <LedgerSection
+        title="Trades you logged before"
+        description="Changing fees only affects new and edited trades. Apply them to your older trades too?"
+      >
+          {recalcMessage && <p className="text-sm text-zinc-700 dark:text-zinc-300">{recalcMessage}</p>}
         <button
           type="button"
           onClick={recalculate}
           disabled={recalc === "running"}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 px-4 py-2.5 text-sm text-zinc-800 hover:border-zinc-500 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-100"
+          className="inline-flex w-fit shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 px-4 py-2.5 text-sm text-zinc-800 hover:border-zinc-500 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-100"
         >
           <RefreshCw className={`h-4 w-4 ${recalc === "running" ? "animate-spin" : ""}`} />
           {recalc === "running" ? "Updating…" : "Update old trades"}
         </button>
-      </div>
-    </div>
+      </LedgerSection>
+    </>
   );
 }

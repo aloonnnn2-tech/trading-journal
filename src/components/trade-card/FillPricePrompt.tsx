@@ -39,7 +39,7 @@ export function FillPricePrompt({
   return (
     <section
       aria-labelledby={`${id}-q`}
-      className="rounded-xl border border-amber-500/40 bg-amber-500/[0.07] px-4 py-3.5"
+      className="border-l-2 border-amber-500 pl-3"
     >
       <div className="flex items-start gap-3">
         <CircleDollarSign className="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" strokeWidth={2} />

@@ -1,9 +1,10 @@
+import { LedgerSection } from "@/components/ui/Ledger";
 import type { Metadata } from "next";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import {
   FREE_TOOL_SECTION,
-  FreeToolCard,
+  FreeToolRow,
   FreeToolCta,
   FreeToolHero,
   freeToolMetadata,
@@ -48,21 +49,20 @@ export default function FreeToolsPage() {
       <JsonLd data={JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero kicker="Free tools" title="Free trading tools">
+      <FreeToolHero title="Free trading tools">
         Calculators, templates and guides for swing traders. All free, no sign-up, and nothing you
         type is saved or sent.
       </FreeToolHero>
 
       {KINDS.map((kind) => (
-        <section key={kind} className={`${FREE_TOOL_SECTION} pb-10`} aria-labelledby={`tools-${kind}`}>
-          <h2 id={`tools-${kind}`} className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            {HEADINGS[kind]}
-          </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            {FREE_TOOLS.filter((t) => t.kind === kind).map((tool) => (
-              <FreeToolCard key={tool.path} {...tool} />
-            ))}
-          </div>
+        <section key={kind} className={`${FREE_TOOL_SECTION} pb-10`}>
+          <LedgerSection title={HEADINGS[kind]}>
+            <div className="grid gap-x-8 sm:grid-cols-2 [&>*:first-child]:border-t-0 [&>*:first-child]:pt-0 sm:[&>*:nth-child(2)]:border-t-0 sm:[&>*:nth-child(2)]:pt-0">
+              {FREE_TOOLS.filter((t) => t.kind === kind).map((tool) => (
+                <FreeToolRow key={tool.path} {...tool} />
+              ))}
+            </div>
+          </LedgerSection>
         </section>
       ))}
 

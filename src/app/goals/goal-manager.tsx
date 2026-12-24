@@ -1,10 +1,10 @@
 "use client";
 
+import { LedgerSection } from "@/components/ui/Ledger";
 import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
 import { Trash2 } from "lucide-react";
-import { Card } from "@/components/ui/Card";
 import {
   METRIC_LABELS,
   METRIC_UNITS,
@@ -109,9 +109,9 @@ function ProgressRow({
         <p className="mt-1 text-xs text-zinc-500">{reason}</p>
       ) : (
         <>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+          <div className="mt-2 h-1.5 overflow-hidden bg-zinc-200 dark:bg-zinc-800">
             <div
-              className="h-full rounded-full bg-zinc-700 dark:bg-zinc-300"
+              className="h-full bg-zinc-700 dark:bg-zinc-300"
               style={{ width: `${fraction * 100}%` }}
             />
           </div>
@@ -211,8 +211,9 @@ export function GoalManager({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card hoverable={false} className="flex flex-col">
+    <>
+      <LedgerSection title="Your goals">
+        <div className="flex max-w-3xl flex-col">
         {progress.length === 0 ? (
           <p className="text-sm text-zinc-500">
             No goals yet. Add one below.
@@ -222,10 +223,11 @@ export function GoalManager({
             <ProgressRow key={p.goal.id} progress={p} onDelete={removeGoal} />
           ))
         )}
-      </Card>
+        </div>
+      </LedgerSection>
 
-      <Card hoverable={false} className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Add a goal</h2>
+      <LedgerSection title="Add a goal">
+        <div className="flex max-w-3xl flex-col gap-3">
 
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -364,7 +366,8 @@ export function GoalManager({
         </div>
 
         <FormError>{error}</FormError>
-      </Card>
-    </div>
+        </div>
+      </LedgerSection>
+    </>
   );
 }

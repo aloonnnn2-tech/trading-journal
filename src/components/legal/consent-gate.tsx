@@ -76,7 +76,7 @@ export function ConsentGate() {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="dialog-panel flex w-full max-w-md flex-col gap-4 rounded-2xl border border-zinc-200 bg-white p-8 shadow-2xl dark:border-subtle dark:bg-card"
+        className="dialog-panel flex w-full max-w-md flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-8 shadow-2xl dark:border-subtle dark:bg-card"
       >
         <BrandMark className="h-10 w-10" />
         <div>

@@ -308,7 +308,7 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
               title="Admin analytics"
               className={`flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] ${
                 pathname.startsWith("/admin")
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-zinc-100 text-zinc-900 dark:bg-white/10 dark:text-zinc-50"
                   : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               }`}
             >
@@ -371,7 +371,7 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
               aria-haspopup="true"
               className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                 isActive(pathname, "/account")
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-zinc-100 text-zinc-900 dark:bg-white/10 dark:text-zinc-50"
                   : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               }`}
             >

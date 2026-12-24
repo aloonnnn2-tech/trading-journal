@@ -1,5 +1,6 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { Check } from "lucide-react";
 import { ProductShotFrame } from "@/components/landing/ProductShotFrame";
@@ -48,7 +49,7 @@ const IMPORT_ROUTES: { label: string; value: string; note: string }[] = [
 
 function ImportCard() {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-subtle dark:bg-card sm:p-6">
+    <div className="border-t border-zinc-200 pt-4 dark:border-subtle">
       <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Ways in, and out</p>
       <dl className="mt-4 flex flex-col">
         {IMPORT_ROUTES.map((route) => (
@@ -69,7 +70,7 @@ function ImportCard() {
 function ReviewCard() {
   return (
     <figure className="m-0">
-      <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-subtle dark:bg-card sm:p-6">
+      <div className="border-t border-zinc-200 pt-4 dark:border-subtle">
         <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">AI trade review</p>
         <div className="mt-4 flex flex-col gap-6 sm:flex-row sm:items-start sm:gap-10">
           <p className="shrink-0 text-zinc-900 dark:text-zinc-50">
@@ -111,7 +112,7 @@ function Visual({ kind }: { kind: TourVisual }) {
           {/* Cropped to its first rows with a fade. Whole, this tab stood
               ~300px taller than the others, and since every panel shares the
               tallest one's height, each other tab sat in a mostly empty box. */}
-          <div className="max-h-64 overflow-hidden rounded-xl [mask-image:linear-gradient(to_bottom,black_65%,transparent)]">
+          <div className="max-h-64 overflow-hidden rounded-lg [mask-image:linear-gradient(to_bottom,black_65%,transparent)]">
             <ProductShotFrame
               src="/screenshots/mistakes.png"
               alt="The Mistakes panel: recurring errors across 324 closed trades, each showing expectancy with that mistake against every other trade."
@@ -165,7 +166,7 @@ function Panel({ tab, active }: { tab: TourTab; active: boolean }) {
       // content-start: stacked (below lg), a shorter panel keeps its text and
       // picture together and leaves the spare height below them, rather than
       // the grid stretching the gap between the two.
-      className={`grid content-start gap-8 rounded-2xl lg:content-center [grid-area:1/1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 ${
+      className={`grid content-start gap-8 lg:content-center [grid-area:1/1] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-center lg:gap-12 ${
         active ? "" : "invisible"
       }`}
     >
@@ -232,7 +233,7 @@ export function FeatureTour() {
           role="tablist"
           aria-label="Feature tour"
           onKeyDown={onKeyDown}
-          className="mb-10 flex flex-wrap gap-2"
+          className="mb-10 flex gap-x-6 overflow-x-auto border-b border-zinc-200 dark:border-subtle"
         >
           {TOUR_TABS.map((tab, i) => {
             const active = i === selected;
@@ -249,11 +250,7 @@ export function FeatureTour() {
                 aria-controls={`tour-panel-${tab.id}`}
                 tabIndex={active ? 0 : -1}
                 onClick={() => select(i)}
-                className={`rounded-lg border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
-                  active
-                    ? "border-zinc-900 bg-white text-zinc-900 dark:border-zinc-100 dark:bg-card dark:text-zinc-50"
-                    : "border-zinc-200 text-zinc-600 hover:border-zinc-400 hover:text-zinc-900 dark:border-subtle dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:text-zinc-100"
-                }`}
+                className={`-mb-px shrink-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${tabClass(active)}`}
               >
                 {tab.label}
               </button>

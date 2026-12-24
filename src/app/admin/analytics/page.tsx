@@ -19,7 +19,7 @@ import { getHeardFromByUser } from "@/lib/onboarding/heard-from-admin";
 import { summarizeHeardFrom, type HeardFromSummary } from "@/lib/onboarding/heard-from";
 import { HeardFromChart } from "./heard-from-chart";
 import { StatCard } from "@/components/ui/StatCard";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
 import { AdminTabs } from "../admin-tabs";
 import { UsageLineChart } from "./usage-line-chart";
@@ -142,29 +142,29 @@ export default async function AdminAnalyticsPage() {
       </StaggerGrid>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card hoverable={false}>
+        <Panel>
           <PanelTitle className="mb-4">
             Homepage views &amp; signups, last 30 days
           </PanelTitle>
           <VisitsLineChart data={publicViews} />
-        </Card>
+        </Panel>
 
-        <Card hoverable={false}>
+        <Panel>
           <PanelTitle className="mb-4">
             Signups &amp; active users, last 30 days
           </PanelTitle>
           <UsageLineChart data={usageSeries} />
-        </Card>
+        </Panel>
 
-        <Card hoverable={false}>
+        <Panel>
           <PanelTitle className="mb-4">
             Feature usage, last 30 days
           </PanelTitle>
           <FeatureUsageChart data={featureUsage} />
-        </Card>
+        </Panel>
       </div>
 
-      <Card hoverable={false}>
+      <Panel>
         <PanelTitle className="mb-1">
           How did you hear about us?
         </PanelTitle>
@@ -189,9 +189,9 @@ export default async function AdminAnalyticsPage() {
             )}
           </>
         )}
-      </Card>
+      </Panel>
 
-      <Card hoverable={false}>
+      <Panel>
         <PanelTitle className="mb-4">
           Weekly retention
         </PanelTitle>
@@ -233,7 +233,7 @@ export default async function AdminAnalyticsPage() {
             </tbody>
           </table>
         )}
-      </Card>
+      </Panel>
     </div>
   );
 }

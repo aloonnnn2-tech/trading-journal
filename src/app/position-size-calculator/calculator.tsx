@@ -3,7 +3,8 @@
 import { useId, useState } from "react";
 import {
   CalculatorMessage,
-  CARD,
+  CALCULATOR,
+  COLUMN,
   DASH,
   DirectionToggle,
   NumberField,
@@ -85,8 +86,8 @@ export function PositionSizeCalculator() {
     : ["Stop (−1R)", "1R", "2R", "3R"].map((label) => ({ label, price: null, pnl: null }));
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
-      <form onSubmit={(e) => e.preventDefault()} className={CARD} aria-label="Trade details">
+    <div className={CALCULATOR}>
+      <form onSubmit={(e) => e.preventDefault()} className={COLUMN} aria-label="Trade details">
         <DirectionToggle name={`${id}-direction`} value={direction} onChange={setDirection} />
         <div className="grid grid-cols-2 gap-4">
           {FIELDS.map((f) => (
@@ -105,10 +106,10 @@ export function PositionSizeCalculator() {
         </div>
       </form>
 
-      <section aria-label="Results" className={CARD}>
+      <section aria-label="Results" className={COLUMN}>
         <div>
-          <p className="text-xs text-zinc-500">Shares to buy</p>
-          <p className="mt-1 text-5xl font-semibold tracking-tight tabular-nums text-zinc-900 transition-opacity dark:text-zinc-50">
+          <p className="text-sm text-zinc-500 dark:text-zinc-400">Shares to buy</p>
+          <p className="mt-1 font-mono text-5xl font-semibold tracking-[-0.06em] tabular-nums text-zinc-900 transition-opacity dark:text-zinc-50">
             {r ? r.shares.toLocaleString("en-US") : DASH}
           </p>
         </div>

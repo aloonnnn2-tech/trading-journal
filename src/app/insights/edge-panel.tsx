@@ -1,8 +1,9 @@
+import { LedgerSection } from "@/components/ui/Ledger";
 import { Num } from "@/components/ui/Num";
 import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { MIN_SEGMENT_TRADES, type Segment } from "@/lib/segments/engine";
 import type { EdgeRow } from "@/lib/edge/queries";
 
@@ -32,7 +33,7 @@ function SegmentRow({ segment }: { segment: Segment<EdgeRow> }) {
   const { stats } = segment;
 
   return (
-    <div className="rounded-lg border border-zinc-200 px-3 py-2.5 dark:border-subtle">
+    <div className="border-t border-zinc-200 py-3 dark:border-subtle">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
           <span className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
@@ -58,7 +59,7 @@ function SegmentRow({ segment }: { segment: Segment<EdgeRow> }) {
         <Num signed>{formatR(stats.totalR)}</Num> total · expectancy over {stats.withR}
       </p>
       {WINNERS_ONLY_DIMENSIONS.has(segment.dimensionId) && (
-        <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-600">
+        <p className="mt-0.5 text-xs text-zinc-500">
           Winners only, so there is no win rate to compare.
         </p>
       )}
@@ -70,7 +71,7 @@ function SegmentRow({ segment }: { segment: Segment<EdgeRow> }) {
       ) : (
         // Honest about why: this segment is computed from timestamps, so no
         // server-side filter reproduces it exactly.
-        <span className="mt-1 inline-block text-xs text-zinc-400 dark:text-zinc-600">
+        <span className="mt-1 inline-block text-xs text-zinc-500">
           No filter for this dimension yet
         </span>
       )}
@@ -101,16 +102,10 @@ export function EdgePanel({
     .slice(0, SHOWN_PER_SIDE);
 
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Find My Edge
-        </h2>
-        {/* At zero the original read "cutting your 0 closed trades ... your
-            overall average is — per trade": a count that reads as broken and a
-            dash where a number should be. Both are dropped rather than
-            rendered empty. */}
-        <p className="mt-0.5 text-sm text-zinc-500">
+    <LedgerSection
+      title="Find My Edge"
+      description={
+        <>
           {tradesAnalysed === 0 ? (
             <>
               Every way of cutting your closed trades, ranked by expectancy, not by win rate,
@@ -127,26 +122,27 @@ export function EdgePanel({
               )}
             </>
           )}
-        </p>
-      </div>
+        </>
+      }
+    >
 
       {topEdges.length === 0 ? (
-        <Card hoverable={false} className="text-sm text-zinc-500">
+        <Panel className="text-sm text-zinc-500">
           No segment has enough trades yet to rank. Each one needs at least {MIN_SEGMENT_TRADES}{" "}
           trades with an R multiple recorded. A handful of trades is a coincidence, not an edge.
-        </Card>
+        </Panel>
       ) : (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <Card hoverable={false} className="flex flex-col gap-2">
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+          <Panel className="flex flex-col gap-2">
             <PanelTitle as="h3">
               Your strongest edges
             </PanelTitle>
             {topEdges.map((segment) => (
               <SegmentRow key={`${segment.dimensionId}:${segment.value}`} segment={segment} />
             ))}
-          </Card>
+          </Panel>
 
-          <Card hoverable={false} className="flex flex-col gap-2">
+          <Panel className="flex flex-col gap-2">
             <PanelTitle as="h3">
               Your biggest leaks
             </PanelTitle>
@@ -159,7 +155,7 @@ export function EdgePanel({
                 <SegmentRow key={`${segment.dimensionId}:${segment.value}`} segment={segment} />
               ))
             )}
-          </Card>
+          </Panel>
         </div>
       )}
 
@@ -170,30 +166,29 @@ export function EdgePanel({
           way.
         </p>
       )}
-    </div>
+    </LedgerSection>
   );
 }
 
 /** What free users see in place of the panel. */
 export function EdgeUpsell() {
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Find My Edge
-        </h2>
-        <p className="mt-0.5 text-sm text-zinc-500">
+    <LedgerSection
+      title="Find My Edge"
+      description={
+        <>
           Every way of cutting your trades. Strategy, direction, instrument, day, holding period,
           risk band, emotion, exit behaviour. Ranked by expectancy, with the trades behind each
           one a click away.
-        </p>
-      </div>
-      <Card hoverable={false} className="flex flex-col gap-2">
+        </>
+      }
+    >
+      <Panel className="flex flex-col gap-2">
         <p className="text-sm text-zinc-500">
           Available on the paid plan. Needs no API key. It&apos;s computed from your own trades.
         </p>
         <SeePlansButton feature="edge" />
-      </Card>
-    </div>
+      </Panel>
+    </LedgerSection>
   );
 }

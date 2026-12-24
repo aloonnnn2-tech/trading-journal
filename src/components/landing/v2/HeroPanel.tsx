@@ -1,12 +1,13 @@
 import { formatMoney } from "@/lib/format/money";
 import { Num } from "@/components/ui/Num";
 
-// The hero's drawn dashboard. Static, and every figure is in the server HTML.
+// The hero's drawn dashboard, in the real one's layout: figures on top, the
+// running total under them, then trades. Static, and every figure is in the
+// server HTML.
 
 const pl = (v: number) => formatMoney(v, { sign: "always" });
 
-const STATS: { label: string; value: string; signed?: boolean }[] = [
-  { label: "Total P/L", value: pl(4928.61), signed: true },
+const STATS: { label: string; value: string }[] = [
   { label: "Win rate", value: "54%" },
   { label: "Profit factor", value: "1.42" },
 ];
@@ -22,7 +23,7 @@ const EQUITY_POINTS =
 
 function EquityChartSvg() {
   return (
-    <svg viewBox="0 0 504 156" className="w-full" aria-hidden="true">
+    <svg viewBox="0 0 504 156" className="w-full text-zinc-900 dark:text-zinc-50" aria-hidden="true">
       {[
         ["$6k", 28],
         ["$4k", 68],
@@ -39,7 +40,7 @@ function EquityChartSvg() {
       <polyline
         points={EQUITY_POINTS}
         fill="none"
-        stroke="var(--chart-pos)"
+        stroke="currentColor"
         strokeWidth="2"
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -50,21 +51,29 @@ function EquityChartSvg() {
 
 export function HeroPanel() {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white dark:border-subtle dark:bg-card">
-      <dl className="grid grid-cols-3 divide-x divide-zinc-200 border-b border-zinc-200 dark:divide-subtle dark:border-subtle">
-        {STATS.map((s) => (
-          <div key={s.label} className="px-3 py-3.5 sm:px-5">
-            <dt className="text-xs text-zinc-500 dark:text-zinc-400">{s.label}</dt>
-            <dd className="mt-1 text-sm font-semibold text-zinc-900 dark:text-zinc-50 sm:text-lg">
-              <Num signed={s.signed}>{s.value}</Num>
-            </dd>
-          </div>
-        ))}
+    <div className="border-t-2 border-zinc-900 dark:border-zinc-100 pt-5">
+      <dl className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <dt className="text-sm text-zinc-500 dark:text-zinc-400">Total P/L</dt>
+          <dd className="mt-1 text-4xl font-semibold leading-none tracking-[-0.06em] sm:text-5xl">
+            <Num signed>{pl(4928.61)}</Num>
+          </dd>
+        </div>
+        <div className="flex gap-8">
+          {STATS.map((s) => (
+            <div key={s.label}>
+              <dt className="text-sm text-zinc-500 dark:text-zinc-400">{s.label}</dt>
+              <dd className="mt-1 text-xl font-semibold leading-tight text-zinc-900 dark:text-zinc-50">
+                <Num>{s.value}</Num>
+              </dd>
+            </div>
+          ))}
+        </div>
       </dl>
-      <div className="px-4 pt-5 pb-3 sm:px-5">
+      <div className="pt-7 pb-3">
         <EquityChartSvg />
       </div>
-      <ul className="border-t border-zinc-200 px-4 dark:border-subtle sm:px-5">
+      <ul className="border-t border-zinc-200 dark:border-subtle">
         {TRADES.map((t) => (
           <li
             key={t.ticker}

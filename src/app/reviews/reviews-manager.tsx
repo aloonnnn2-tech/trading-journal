@@ -1,11 +1,13 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { countOf } from "@/lib/format/count";
 import { useCallback, useEffect, useState } from "react";
 import { FormError } from "@/components/form-error";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { ProviderConsentCard } from "@/components/ai/provider-consent-card";
 import { PeriodReviewCard } from "@/components/ai-review/period-review-card";
 import { periodReviewToText } from "@/components/ai-review/to-text";
@@ -267,18 +269,15 @@ export function ReviewsManager({
 
   if (usableKeys.length === 0) {
     return (
-      <Card hoverable={false} className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-          Connect an AI provider
-        </h2>
-        <p className="text-sm text-zinc-500">
+      <LedgerSection title="Connect an AI provider">
+        <p className="max-w-2xl text-sm text-zinc-500">
           Reviews run on your own API key. Free options available. Add one on the{" "}
           <Link href="/ask" className="text-primary hover:underline">
             Ask page
           </Link>{" "}
           to use AI Reviews. Nothing is charged by this app.
         </p>
-      </Card>
+      </LedgerSection>
     );
   }
 
@@ -286,7 +285,7 @@ export function ReviewsManager({
   const canGenerate = preview !== null && preview.trades > 0 && !running;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-10">
       {pendingDisclosure && selected && (
         <ProviderConsentCard
           provider={selected.provider}
@@ -299,17 +298,13 @@ export function ReviewsManager({
         />
       )}
 
-      <Card hoverable={false} className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <Panel className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {(Object.keys(KIND_LABELS) as PeriodKind[]).map((k) => (
             <button
               key={k}
               onClick={() => changeSelection(() => setKind(k))}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                kind === k
-                  ? "bg-primary text-white dark:text-zinc-950"
-                  : "border border-zinc-300 text-zinc-600 hover:border-primary dark:border-zinc-700 dark:text-zinc-400"
-              }`}
+              className={tabClass(kind === k)}
             >
               {KIND_LABELS[k]}
             </button>
@@ -350,8 +345,8 @@ export function ReviewsManager({
         </p>
 
         {confirming && preview ? (
-          <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5">
-            <p className="text-sm text-amber-700 dark:text-amber-400">
+          <div className="border-l-2 border-amber-500 pl-3">
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">
               This review will analyse {countOf(preview.trades, "trade")} from {preview.period.label}, using
               your own {selected && PROVIDER_LABELS[selected.provider]} key. Continue?
             </p>
@@ -409,23 +404,19 @@ export function ReviewsManager({
           </div>
         )}
 
-        <FormError className="rounded-lg border border-loss/40 px-3 py-2">{error}</FormError>
-      </Card>
+        <FormError className="empty:hidden">{error}</FormError>
+      </Panel>
 
       {reviews.length > 1 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-zinc-900">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
             Previous
           </span>
           {reviews.map((r) => (
             <button
               key={r.id}
               onClick={() => setSelectedReviewId(r.id)}
-              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                shown?.id === r.id
-                  ? "border-primary text-primary"
-                  : "border-zinc-300 text-zinc-500 hover:border-primary dark:border-zinc-700"
-              }`}
+              className={tabClass(shown?.id === r.id)}
             >
               {r.period_start} → {r.period_end}
               <span className="ml-1.5 text-zinc-400">({r.trades_analyzed})</span>
@@ -436,7 +427,7 @@ export function ReviewsManager({
       )}
 
       {shown ? (
-        <Card hoverable={false}>
+        <Panel>
           <PeriodReviewCard
             review={shown}
             stale={staleIds.has(shown.id)}
@@ -462,14 +453,14 @@ export function ReviewsManager({
               </>
             }
           />
-        </Card>
+        </Panel>
       ) : (
-        <Card hoverable={false}>
+        <Panel>
           <p className="text-sm text-zinc-500">
             No reviews yet. Pick a period above and generate one. It analyses your closed
             trades in that window and tells you what the data says you should work on.
           </p>
-        </Card>
+        </Panel>
       )}
     </div>
   );

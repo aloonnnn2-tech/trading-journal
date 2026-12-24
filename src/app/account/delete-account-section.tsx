@@ -68,7 +68,7 @@ export function DeleteAccountSection({ email }: { email: string }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="rounded-lg border border-loss px-4 py-2 text-sm font-medium text-loss hover:bg-loss/10"
+        className="self-start rounded-lg border border-loss px-4 py-2 text-sm font-medium text-loss hover:bg-loss/10"
       >
         Delete account
       </button>
@@ -76,7 +76,7 @@ export function DeleteAccountSection({ email }: { email: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg border border-loss/40 bg-loss/5 p-4">
+    <div className="flex flex-col gap-3 border-l-2 border-loss pl-4">
       {sentAt === null ? (
         <p className="text-sm text-zinc-700 dark:text-zinc-300">
           We&apos;ll email a confirmation link to <span className="font-semibold">{email}</span>. Your account is

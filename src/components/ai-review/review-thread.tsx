@@ -95,7 +95,7 @@ export function ReviewThread({
           {messages.map((m) =>
             m.role === "user" ? (
               <li key={m.id} className="flex justify-end">
-                <p className="max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary/10 px-3.5 py-2 text-sm text-zinc-900 dark:text-zinc-100">
+                <p className="max-w-[90%] whitespace-pre-wrap rounded-lg bg-zinc-100 dark:bg-zinc-800 px-3.5 py-2 text-sm text-zinc-900 dark:text-zinc-100">
                   {m.content}
                 </p>
               </li>

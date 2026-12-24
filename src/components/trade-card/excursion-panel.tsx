@@ -1,10 +1,9 @@
+import { LedgerSection } from "@/components/ui/Ledger";
 import { formatR as r, formatSigned } from "@/lib/format/figure";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
 import { captureRatio } from "@/lib/excursions/calculate";
 import type { ExcursionRow } from "@/lib/excursions/queries";
 import { formatMoney } from "@/lib/format/money";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 import { Num } from "@/components/ui/Num";
 
 // MAE / MFE and exit efficiency for one trade.
@@ -52,16 +51,9 @@ export function TradeExcursionPanel({
 }) {
   if (!isPaid) return null;
 
-  const heading = (
-    <PanelTitle>
-      Excursion
-    </PanelTitle>
-  );
-
   if (!excursion) {
     return (
-      <Card className="flex flex-col gap-2">
-        {heading}
+      <LedgerSection quiet title="Excursion">
         <p className="text-sm text-zinc-500">
           Not measured yet. Run <strong>Calculate</strong> in the MAE/MFE panel on{" "}
           <Link href="/analytics" className="text-primary hover:underline">
@@ -69,19 +61,18 @@ export function TradeExcursionPanel({
           </Link>{" "}
           to measure every closed trade at once.
         </p>
-      </Card>
+      </LedgerSection>
     );
   }
 
   if (excursion.status !== "ok") {
     return (
-      <Card className="flex flex-col gap-2">
-        {heading}
+      <LedgerSection quiet title="Excursion">
         {/* Always a reason, never a bare "no data". */}
         <p className="text-sm text-zinc-500">
           {STATUS_EXPLANATIONS[excursion.status] ?? "This trade couldn't be measured."}
         </p>
-      </Card>
+      </LedgerSection>
     );
   }
 
@@ -103,8 +94,7 @@ export function TradeExcursionPanel({
   const capture = realised === null ? null : captureRatio(realised, mfeMove);
 
   return (
-    <Card className="flex flex-col gap-3">
-      {heading}
+    <LedgerSection quiet title="Excursion">
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Figure
@@ -141,6 +131,6 @@ export function TradeExcursionPanel({
           </>
         )}
       </p>
-    </Card>
+    </LedgerSection>
   );
 }

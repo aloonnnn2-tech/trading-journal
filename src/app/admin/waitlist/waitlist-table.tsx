@@ -39,7 +39,7 @@ export function WaitlistTable({ initialEntries }: { initialEntries: WaitlistEntr
 
   if (entries.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-zinc-300 px-4 py-10 text-center text-sm text-zinc-500 dark:border-zinc-700">
+      <p className="py-6 text-sm text-zinc-500">
         No one has joined yet. Signups from the homepage&apos;s paid card appear here.
       </p>
     );
@@ -52,7 +52,7 @@ export function WaitlistTable({ initialEntries }: { initialEntries: WaitlistEntr
           {error}
         </p>
       )}
-      <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-subtle">
+      <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-zinc-200 bg-zinc-50 text-xs text-zinc-500 dark:border-subtle dark:bg-zinc-900/40">
             <tr>

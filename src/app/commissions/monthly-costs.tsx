@@ -1,5 +1,6 @@
 "use client";
 
+import { LedgerSection } from "@/components/ui/Ledger";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plus } from "lucide-react";
@@ -7,7 +8,6 @@ import { costInAccountCurrency, nextDue, type MonthlyCost } from "@/lib/monthly-
 import { CURRENCIES, CURRENCY_SYMBOL, formatFee } from "@/lib/commissions/fee-form";
 import { Switch } from "@/components/ui/Switch";
 import { FormError } from "@/components/form-error";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Monthly costs: platform, data or account fees charged per month, not per
 // trade. Each month one comes due it is taken from cash as a withdrawal
@@ -253,14 +253,8 @@ export function MonthlyCosts({ initial, takenCounts }: { initial: MonthlyCost[] 
 
 function Section({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <PanelTitle>Monthly costs</PanelTitle>
-        {action}
-      </div>
-      <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card sm:p-5">
-        {children}
-      </div>
-    </section>
+    <LedgerSection title="Monthly costs" action={action}>
+      <div className="flex max-w-3xl flex-col gap-3">{children}</div>
+    </LedgerSection>
   );
 }

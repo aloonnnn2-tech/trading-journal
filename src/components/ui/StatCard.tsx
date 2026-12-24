@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { Num } from "@/components/ui/Num";
 
@@ -26,7 +26,7 @@ export function StatCard({
   meter?: number;
 }) {
   return (
-    <Card className="p-4" hoverable={false}>
+    <Panel className="p-4">
       <p className="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
         {label}
         {tooltip && <InfoTip text={tooltip} />}
@@ -44,6 +44,6 @@ export function StatCard({
           />
         </div>
       )}
-    </Card>
+    </Panel>
   );
 }

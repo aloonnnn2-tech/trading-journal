@@ -1,7 +1,7 @@
 "use client";
 
 import { Database, PauseCircle } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { AnswerText } from "./answer-text";
 import { ProposalCard } from "./proposal-card";
 import { describeActivity } from "@/lib/chat/labels";
@@ -35,7 +35,7 @@ export function MessageList({
         return (
           <div key={turn.user.id} className="flex flex-col gap-3">
             <div className="flex justify-end">
-              <p className="max-w-[min(85%,48rem)] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary/10 px-4 py-2.5 text-[15px] text-zinc-900 dark:text-zinc-100">
+              <p className="max-w-[min(85%,48rem)] whitespace-pre-wrap rounded-lg bg-zinc-100 dark:bg-zinc-800 px-4 py-2.5 text-[15px] text-zinc-900 dark:text-zinc-100">
                 {turn.user.content}
               </p>
             </div>
@@ -62,7 +62,7 @@ export function MessageList({
                 <button
                   type="button"
                   onClick={onResume}
-                  className="rounded-full border border-zinc-300 px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                  className="rounded-lg border border-zinc-300 px-3.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
                   Resume
                 </button>
@@ -70,7 +70,7 @@ export function MessageList({
             )}
 
             {(turn.answer || turn.activity.length > 0) && (
-              <Card hoverable={false} className="flex flex-col gap-2">
+              <Panel className="flex flex-col gap-2">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <PanelTitle as="p">
                     {turn.answer?.status === "streaming" ? `${providerLabel} is answering` : `${providerLabel} answered`}
@@ -118,7 +118,7 @@ export function MessageList({
                     </button>
                   </div>
                 )}
-              </Card>
+              </Panel>
             )}
           </div>
         );

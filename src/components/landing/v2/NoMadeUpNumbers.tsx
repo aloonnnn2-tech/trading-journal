@@ -13,13 +13,13 @@ import { Num } from "@/components/ui/Num";
 export function NoMadeUpNumbers() {
   return (
     <section className="mx-auto w-full max-w-[77rem] px-6 sm:px-10">
-      <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
         <h2 className="text-3xl font-bold tracking-heading text-zinc-900 dark:text-zinc-50 sm:text-4xl lg:text-h2">
           Every number comes from your trades. If we can’t compute it, we say so.
         </h2>
 
         <figure className="m-0">
-          <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-subtle dark:bg-card sm:p-6">
+          <div className="border-t border-zinc-200 pt-4 dark:border-subtle">
             <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Mistakes</p>
             <div className="mt-3 flex flex-wrap items-baseline justify-between gap-2 border-t border-zinc-200 pt-3 text-sm dark:border-subtle">
               <span>

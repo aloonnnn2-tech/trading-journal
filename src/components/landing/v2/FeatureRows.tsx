@@ -45,10 +45,10 @@ export function FeatureRows() {
   return (
     <section>
       <SectionHeadline>What’s included</SectionHeadline>
-      <div className="mx-auto flex w-full max-w-[77rem] flex-col gap-16 px-6 sm:px-10 lg:gap-20">
-        {ROWS.map((row, i) => (
-          <div key={row.title} className="grid items-center gap-6 lg:grid-cols-12 lg:gap-12">
-            <div className={`lg:col-span-4 ${i % 2 ? "lg:order-2" : ""}`}>
+      <div className="mx-auto flex w-full max-w-[77rem] flex-col gap-12 px-6 sm:px-10 lg:gap-14">
+        {ROWS.map((row) => (
+          <div key={row.title} className="grid items-start gap-6 border-t border-zinc-200 pt-6 first:border-0 first:pt-0 dark:border-subtle lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-4">
               <h3 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-2xl">
                 {row.title}
               </h3>

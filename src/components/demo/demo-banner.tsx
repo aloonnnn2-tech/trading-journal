@@ -76,7 +76,7 @@ function ConfirmSwitch({ keepsOwnTrades, onCancel }: { keepsOwnTrades: boolean; 
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="dialog-panel w-full max-w-md rounded-2xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-subtle dark:bg-card"
+        className="dialog-panel w-full max-w-md rounded-xl border border-zinc-200 bg-white p-6 shadow-2xl dark:border-subtle dark:bg-card"
       >
         <h2 id={titleId} className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
           Switch to your own journal?

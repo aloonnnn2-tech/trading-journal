@@ -1,3 +1,4 @@
+import { Page } from "@/components/ui/Page";
 import { countOf } from "@/lib/format/count";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
@@ -7,7 +8,7 @@ import { getEdgeReport } from "@/lib/edge/queries";
 import { isPaidUser } from "@/lib/settings/plan";
 import { getUserSettings } from "@/lib/settings/queries";
 import { InsightChart } from "./insight-chart";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { MistakeTracker } from "./mistake-tracker";
 import { EdgePanel, EdgeUpsell } from "./edge-panel";
 
@@ -36,27 +37,24 @@ export default async function InsightsPage() {
   ]);
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <div data-tour-id="insights-header">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Insights</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          Patterns detected across your closed trades. Each insight needs at least 5 trades in a
-          segment and a win rate that differs meaningfully from your overall average.
-        </p>
-      </div>
+    <Page
+      title="Insights"
+      tourId="insights-header"
+      description="Patterns detected across your closed trades. Each insight needs at least 5 trades in a segment and a win rate that differs meaningfully from your overall average."
+    >
 
       {insights.length === 0 ? (
-        <Card className="text-sm text-zinc-500">Not enough closed trade data yet to detect any patterns.</Card>
+        <Panel className="text-sm text-zinc-500">Not enough closed trade data yet to detect any patterns.</Panel>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className={`grid gap-x-12 gap-y-10 ${insights.length > 1 ? "lg:grid-cols-2" : ""}`}>
           {insights.map((insight) => (
-            <Card key={insight.id} hoverable={false}>
+            <Panel key={insight.id} className="border-t-2 border-zinc-900 pt-5 dark:border-zinc-100">
               <div>
                 <div>
-                  <p className="text-sm font-semibold leading-snug text-zinc-900 dark:text-zinc-50">
+                  <p className="text-xl font-semibold leading-snug tracking-tight text-zinc-900 dark:text-zinc-50">
                     {insight.text}
                   </p>
-                  <p className="mt-1 text-xs text-zinc-500">
+                  <p className="mt-1 text-sm text-zinc-500">
                     {countOf(insight.trades, "trade")} vs. {(insight.overallWinRate * 100).toFixed(0)}% overall win rate
                   </p>
                 </div>
@@ -64,14 +62,14 @@ export default async function InsightsPage() {
               <div className="mt-3">
                 <InsightChart data={insight.chart} highlightLabel={insight.segmentLabel} />
               </div>
-            </Card>
+            </Panel>
           ))}
         </div>
       )}
 
       {/* The deviation list above is the reason to open this page; these two
           deeper reads follow it. */}
-      <section className="flex flex-col gap-2" data-tour-id="tour-mistakes" data-shot="mistakes">
+      <section data-tour-id="tour-mistakes" data-shot="mistakes">
         <MistakeTracker
           summaries={mistakes.summaries}
           tradesAnalysed={mistakes.tradesAnalysed}
@@ -79,7 +77,7 @@ export default async function InsightsPage() {
         />
       </section>
 
-      <section className="flex flex-col gap-2" data-tour-id="tour-edge" data-shot="edge">
+      <section data-tour-id="tour-edge" data-shot="edge">
         {edge ? (
           <EdgePanel
             edges={edge.edges}
@@ -92,6 +90,6 @@ export default async function InsightsPage() {
           <EdgeUpsell />
         )}
       </section>
-    </div>
+    </Page>
   );
 }

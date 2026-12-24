@@ -35,7 +35,7 @@ export function CollapseOnPhone({
       >
         <span>
           {label}
-          {activeCount > 0 && <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">{activeCount} on</span>}
+          {activeCount > 0 && <span className="ml-2 text-xs text-zinc-500">{activeCount} on</span>}
         </span>
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>

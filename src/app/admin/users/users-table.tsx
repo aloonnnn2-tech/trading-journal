@@ -197,7 +197,7 @@ export function UsersTable({
                           {u.plan}
                         </span>
                         {u.admin && (
-                          <span className="rounded-full bg-primary/10 px-1.5 py-px font-medium text-primary">
+                          <span className="rounded-full bg-zinc-100 px-1.5 py-px font-medium text-zinc-700 dark:bg-white/10 dark:text-zinc-200">
                             admin
                           </span>
                         )}

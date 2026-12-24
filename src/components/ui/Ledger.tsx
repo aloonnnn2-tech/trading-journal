@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { Num } from "@/components/ui/Num";
 
@@ -83,22 +83,35 @@ export function LedgerRow({ label, tooltip, children }: { label: string; tooltip
   );
 }
 
-/** A section under a heavy rule: its title in the margin, its content beside it. */
+/** A section under a heavy rule: its title in the margin, its content beside it.
+ *  `quiet` is for a page made of many small ones: a hairline and a small title. */
 export function LedgerSection({
   title,
   description,
   action,
+  quiet = false,
+  className = "",
   children,
+  ...rest
 }: {
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
-  children?: ReactNode;
-}) {
+  quiet?: boolean;
+} & Omit<HTMLAttributes<HTMLDivElement>, "title">) {
   return (
-    <div className="grid gap-x-12 gap-y-6 border-t-2 border-zinc-900 pt-5 dark:border-zinc-100 lg:grid-cols-[15rem_minmax(0,1fr)]">
+    <div
+      className={`grid gap-x-12 pt-5 lg:grid-cols-[15rem_minmax(0,1fr)] ${
+        quiet ? "gap-y-4 border-t border-zinc-200 dark:border-subtle" : "gap-y-6 border-t-2 border-zinc-900 dark:border-zinc-100"
+      } ${className}`}
+      {...rest}
+    >
       <div className="flex flex-col items-start gap-3 lg:sticky lg:top-20 lg:self-start">
-        <h2 className="flex items-center gap-1.5 text-2xl font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
+        <h2
+          className={`flex items-center gap-1.5 font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50 ${
+            quiet ? "text-base" : "text-2xl"
+          }`}
+        >
           {title}
         </h2>
         {description && <p className="text-sm text-zinc-500">{description}</p>}

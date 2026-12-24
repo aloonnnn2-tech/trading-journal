@@ -1,11 +1,11 @@
 "use client";
 
+import { LedgerSection } from "@/components/ui/Ledger";
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/Switch";
 import { useAccountThemeToggle, usePreferences } from "@/components/preferences/preferences-provider";
 import type { Preferences } from "@/lib/settings/preferences";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // The switches on Setup -> Settings. Each applies the moment it's flipped,
 // saves in the background and says so; a failed save puts it back and says
@@ -63,15 +63,6 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
               ))}
             </div>
           }
-        />
-        <SwitchRow
-          title="Hover motion"
-          hint="Cards lift slightly under the pointer."
-          checked={prefs.hoverMotion}
-          disabled={!saveable}
-          onChange={(v) => flip("hoverMotion", v)}
-          status={status.hoverMotion}
-          note={unavailable}
         />
       </Group>
 
@@ -156,12 +147,9 @@ function TradeSummaryRow({ initial }: { initial: boolean | null }) {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <PanelTitle>{title}</PanelTitle>
-      <div className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(28,27,24,0.05)] dark:divide-subtle dark:border-subtle dark:bg-card">
-        {children}
-      </div>
-    </section>
+    <LedgerSection title={title}>
+      <div className="flex max-w-3xl flex-col divide-y divide-zinc-200 dark:divide-subtle">{children}</div>
+    </LedgerSection>
   );
 }
 
@@ -215,15 +203,15 @@ function Row({
   hintId?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 p-4 sm:gap-6 sm:p-5">
+    <div className="flex items-start justify-between gap-4 py-4 first:pt-0 sm:gap-6">
       <div className="min-w-0">
         <p id={labelId} className="font-medium text-zinc-900 dark:text-zinc-50">
           {title}
         </p>
-        <p id={hintId} className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p id={hintId} className="mt-1 max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
           {hint}
         </p>
-        <p aria-live="polite" className="mt-1 min-h-4 text-xs">
+        <p aria-live="polite" className="mt-1 text-xs empty:hidden">
           {note ? (
             <span className="text-zinc-500">{note}</span>
           ) : status === "saved" ? (

@@ -6,7 +6,7 @@ import { requireUserId } from "@/lib/supabase/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { isAdmin } from "@/lib/tracking/admin-queries";
 import { listWaitlist, WAITLIST_PAGE_CAP, type WaitlistEntry } from "@/lib/waitlist/admin-queries";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { AdminTabs } from "../admin-tabs";
 import { WaitlistTable } from "./waitlist-table";
 
@@ -55,7 +55,7 @@ export default async function AdminWaitlistPage() {
           <a
             href="/api/admin/waitlist"
             download
-            className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:border-primary/50 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:text-zinc-100"
+            className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:border-zinc-500 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-300 dark:hover:text-zinc-100"
           >
             Download CSV
           </a>
@@ -63,15 +63,15 @@ export default async function AdminWaitlistPage() {
       </div>
 
       {problem === "table" ? (
-        <Card className="text-sm text-zinc-500" hoverable={false}>
+        <Panel className="text-sm text-zinc-500">
           The waitlist table doesn&apos;t exist yet. Apply <code>supabase/migrations/0050_waitlist.sql</code>{" "}
           in the Supabase SQL editor.
-        </Card>
+        </Panel>
       ) : problem === "config" ? (
-        <Card className="text-sm text-zinc-500" hoverable={false}>
+        <Panel className="text-sm text-zinc-500">
           The waitlist can&apos;t be read: <code>SUPABASE_SERVICE_ROLE_KEY</code> is not set. It&apos;s still
           visible in the Supabase table editor.
-        </Card>
+        </Panel>
       ) : (
         <>
           <p className="text-sm text-zinc-600 dark:text-zinc-400">

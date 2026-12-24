@@ -43,7 +43,7 @@ export default function PositionSizeCalculatorPage() {
       <JsonLd data={JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero kicker="Free tool" title="Position size calculator">
+      <FreeToolHero title="Position size calculator">
         Enter your account size, how much of it you will risk, and your entry and stop. You get the
         number of shares to buy, what one R is worth in dollars, and where your 1R, 2R and 3R
         targets sit. Long or short. No sign-up, and nothing you type leaves your browser.

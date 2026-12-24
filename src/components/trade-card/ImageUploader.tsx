@@ -254,7 +254,7 @@ export function ImageUploader({
         onDrop={handleDrop}
         onDragOver={(e) => e.preventDefault()}
         onClick={() => !uploading && fileInputRef.current?.click()}
-        className={`flex cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 px-4 py-6 text-sm text-zinc-500 outline-none transition-colors hover:border-primary hover:text-primary ${
+        className={`flex cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-zinc-300 dark:border-zinc-700 px-4 py-6 text-sm text-zinc-500 outline-none transition-colors hover:border-primary hover:text-primary ${
           uploading ? "cursor-not-allowed opacity-60" : ""
         }`}
       >
@@ -264,7 +264,7 @@ export function ImageUploader({
       {scanning && <p className="mt-2 text-xs text-zinc-400">Reading image for trade data...</p>}
 
       {result && (coreKeys.length > 0 || result.extra.length > 0) && (
-        <div className="mt-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+        <div className="mt-3 rounded-lg border border-zinc-300 p-3 dark:border-zinc-700">
           <p className="mb-2 text-xs font-semibold text-primary">
             Detected from image
             {result.broker ? ` · ${result.broker}` : ""}
@@ -290,7 +290,7 @@ export function ImageUploader({
           )}
 
           {result.extra.length > 0 && (
-            <div className="mb-3 border-t border-primary/20 pt-2">
+            <div className="mb-3 border-t border-zinc-200 dark:border-subtle pt-2">
               <p className="mb-1 text-xs text-zinc-500 dark:text-zinc-400">Also read (no field to save)</p>
               <div className="flex flex-wrap gap-x-3 gap-y-1">
                 {result.extra.map((e) => (

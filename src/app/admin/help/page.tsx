@@ -8,7 +8,7 @@ import { recordAudit } from "@/lib/admin/audit";
 import { isAdmin } from "@/lib/tracking/admin-queries";
 import { accountEmails, HELP_PAGE_CAP, listHelpRequests, type HelpRequestRow } from "@/lib/help/admin-queries";
 import { isMissingTableError } from "@/lib/supabase/errors";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { AdminTabs } from "../admin-tabs";
 import { HelpTable } from "./help-table";
 
@@ -46,7 +46,7 @@ export default async function AdminHelpPage({ searchParams }: { searchParams: Pr
     <Link
       href={key === "all" ? "/admin/help?show=all" : "/admin/help"}
       className={`rounded-md px-3 py-1.5 text-sm ${
-        filter === key ? "bg-primary/10 font-medium text-primary" : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+        filter === key ? "bg-zinc-100 font-medium text-zinc-900 dark:bg-white/10 dark:text-zinc-50" : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
       }`}
     >
       {label}
@@ -64,14 +64,14 @@ export default async function AdminHelpPage({ searchParams }: { searchParams: Pr
       </div>
 
       {problem === "table" ? (
-        <Card className="text-sm text-zinc-500" hoverable={false}>
+        <Panel className="text-sm text-zinc-500">
           The help requests table doesn&apos;t exist yet. Apply <code>supabase/migrations/0075_help_requests.sql</code>{" "}
           in the Supabase SQL editor.
-        </Card>
+        </Panel>
       ) : problem === "config" ? (
-        <Card className="text-sm text-zinc-500" hoverable={false}>
+        <Panel className="text-sm text-zinc-500">
           Help requests can&apos;t be read: <code>SUPABASE_SERVICE_ROLE_KEY</code> is not set.
-        </Card>
+        </Panel>
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">

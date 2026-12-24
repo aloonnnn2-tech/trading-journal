@@ -1,8 +1,7 @@
+import { LedgerSection } from "@/components/ui/Ledger";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
 import { OPERATOR_LABELS } from "@/lib/plan-rules/subjects";
 import type { RuleEvaluation, StrategyAdherence } from "@/lib/plan-rules/types";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Plan adherence for one trade, one block per tagged strategy.
 //
@@ -118,10 +117,7 @@ export function PlanAdherencePanel({
   hasStrategies: boolean;
 }) {
   return (
-    <Card data-shot="plan-adherence" data-tour-id="trade-plan-adherence" className="flex flex-col gap-4">
-      <PanelTitle>
-        Plan adherence
-      </PanelTitle>
+    <LedgerSection quiet title="Plan adherence" data-shot="plan-adherence" data-tour-id="trade-plan-adherence">
 
       {adherences.length === 0 ? (
         <p className="text-sm text-zinc-500">
@@ -144,6 +140,6 @@ export function PlanAdherencePanel({
           <AdherenceBlock key={adherence.strategyId} adherence={adherence} />
         ))
       )}
-    </Card>
+    </LedgerSection>
   );
 }

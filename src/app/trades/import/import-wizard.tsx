@@ -200,20 +200,20 @@ export function ImportWizard({
   const handleImportJson = () => runImport("/api/trades/import-json", { rows: jsonRows });
 
   return (
-    <div className="flex max-w-3xl flex-col gap-6">
-      <div className="rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4">
+    <div className="flex max-w-3xl flex-col gap-10">
+      <div>
         <input
           type="file"
           accept=".csv,.xlsx,.json"
           onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
-          className="text-sm text-zinc-700 dark:text-zinc-300"
+          className="text-sm text-zinc-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-primary file:px-4 file:py-2 file:text-sm file:font-medium file:text-white hover:file:bg-primary-hover dark:text-zinc-300 dark:file:text-zinc-950"
         />
         {parsing && <p className="mt-2 text-sm text-zinc-500">Parsing {fileName}...</p>}
         <FormError className="mt-2">{parseError}</FormError>
       </div>
 
       {jsonRows && (
-        <div className="flex flex-col gap-3 rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4">
+        <div className="flex flex-col gap-3">
           <p className="text-sm text-zinc-700 dark:text-zinc-300">
             Found {jsonRows.length} trade{jsonRows.length === 1 ? "" : "s"} in {fileName}.
           </p>
@@ -229,7 +229,7 @@ export function ImportWizard({
 
       {headers.length > 0 && (
         <>
-          <div className="rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4">
+          <div>
             <h3 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
               Map columns ({rows.length} rows detected)
             </h3>
@@ -278,7 +278,7 @@ export function ImportWizard({
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4">
+          <div className="overflow-x-auto">
             <h3 className="mb-3 text-sm font-semibold text-zinc-700 dark:text-zinc-300">
               Preview (first 5 rows)
             </h3>
@@ -317,7 +317,7 @@ export function ImportWizard({
       )}
 
       {result && (
-        <div className="rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4">
+        <div>
           <p className="text-sm text-profit">Imported {countOf(result.imported, "trade")}.</p>
           {result.errors.length > 0 && (
             <div className="mt-2">

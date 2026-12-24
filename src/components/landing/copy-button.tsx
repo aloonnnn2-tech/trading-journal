@@ -40,7 +40,7 @@ export function CopyButton({
     <button
       type="button"
       onClick={() => void copy()}
-      className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:border-primary hover:text-primary dark:border-subtle dark:text-zinc-400 print:hidden ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-zinc-200 px-2.5 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:border-zinc-500 dark:border-subtle dark:text-zinc-400 print:hidden ${className}`}
     >
       {state === "copied" ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />}
       {/* Announced: the label itself changes, inside a live region. */}

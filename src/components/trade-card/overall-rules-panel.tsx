@@ -1,8 +1,7 @@
+import { LedgerSection } from "@/components/ui/Ledger";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
 import { tally } from "@/lib/overall-rules/evaluate";
 import type { CheckOutcome, RuleCheck } from "@/lib/overall-rules/types";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // The trade against the user's overall rules (0081). A server component: the
 // page has already worked everything out (src/lib/overall-rules/load.ts).
@@ -31,16 +30,19 @@ export function OverallRulesPanel({
   const t = tally(checks);
 
   return (
-    <Card data-shot="overall-rules" className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <PanelTitle>Your rules</PanelTitle>
-        {t.score !== null && (
+    <LedgerSection
+      quiet
+      data-shot="overall-rules"
+      title="Your rules"
+      description={
+        t.score !== null && (
           <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
             Kept {t.followed}/{t.followed + t.broken}
             <span className="ml-1.5 text-zinc-400">({Math.round(t.score * 100)}%)</span>
           </span>
-        )}
-      </div>
+        )
+      }
+    >
 
       {!hasRules ? (
         <p className="text-sm text-zinc-500">
@@ -79,6 +81,6 @@ export function OverallRulesPanel({
           Rules that couldn&apos;t be checked, or didn&apos;t come up on this trade, don&apos;t count against you.
         </p>
       )}
-    </Card>
+    </LedgerSection>
   );
 }

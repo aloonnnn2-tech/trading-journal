@@ -5,10 +5,10 @@ import { HeroPanel } from "@/components/landing/v2/HeroPanel";
 // yet (Alon chose option B, 2026-11-21).
 export function Hero() {
   return (
-    <section className="px-6 pt-16 pb-12 sm:px-10 lg:pt-24 lg:pb-16">
+    <section className="px-6 pt-16 pb-12 sm:px-10 lg:pt-20 lg:pb-14">
       <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-14 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
         <div className="flex flex-col items-start gap-6 text-left">
-          <h1 className="max-w-2xl text-5xl font-bold leading-[1.02] tracking-heading text-zinc-900 dark:text-zinc-50 sm:text-6xl lg:text-7xl">
+          <h1 className="max-w-2xl text-5xl font-bold leading-[1.02] tracking-heading text-zinc-900 dark:text-zinc-50 sm:text-6xl">
             Find out if your trades are actually working.
           </h1>
           <p className="max-w-lg text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">

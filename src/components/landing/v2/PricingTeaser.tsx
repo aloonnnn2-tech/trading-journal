@@ -13,7 +13,7 @@ export function PricingTeaser() {
     <section id="pricing" className="scroll-mt-20">
       <SectionHeadline>Free means free. No broker account required.</SectionHeadline>
       <div className="mx-auto grid w-full max-w-[77rem] items-start gap-10 px-6 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:gap-14">
-        <div className="rounded-xl border border-zinc-300 bg-white p-6 dark:border-zinc-700 dark:bg-card sm:p-9">
+        <div>
           <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Free</h3>
           <p className="mt-2 text-5xl font-semibold text-zinc-900 dark:text-zinc-50">
             <span className="tnum font-mono">$0</span>
@@ -37,7 +37,7 @@ export function PricingTeaser() {
           </Link>
         </div>
 
-        <div className="lg:pt-9">
+        <div className="border-t border-zinc-200 pt-6 dark:border-subtle lg:border-t-0 lg:pt-0">
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Paid plan, coming soon</h3>
           <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             The free plan keeps the record. The paid plan reviews it: each trade scored on

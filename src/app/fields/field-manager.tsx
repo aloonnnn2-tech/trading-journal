@@ -167,12 +167,12 @@ export function FieldManager({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-2">
+    <div className="flex max-w-3xl flex-col gap-4">
+      <ul className="flex flex-col">
         {fields.map((field, index) => (
           <li
             key={field.id}
-            className="flex flex-col gap-2 rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card px-4 py-2"
+            className="flex flex-col gap-2 border-b border-zinc-100 py-2.5 dark:border-subtle"
           >
             {editingId === field.id ? (
               <div className="flex flex-col gap-2">
@@ -205,7 +205,7 @@ export function FieldManager({
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleSaveEdit(field.id)}
-                    className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-white dark:text-zinc-950 hover:brightness-110"
+                    className="rounded-lg bg-primary px-3 py-1 text-xs font-medium text-white dark:text-zinc-950 hover:brightness-110"
                   >
                     Save
                   </button>
@@ -261,7 +261,7 @@ export function FieldManager({
 
       <form
         onSubmit={handleAdd}
-        className="flex flex-col gap-3 rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4"
+        className="flex flex-col gap-3 max-w-lg pt-2"
       >
         <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">
           Add a field

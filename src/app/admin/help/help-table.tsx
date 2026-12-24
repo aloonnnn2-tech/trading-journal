@@ -7,7 +7,7 @@ import { topicLabel, type HelpStatus } from "@/lib/help/config";
 import type { HelpRequestRow } from "@/lib/help/admin-queries";
 
 const STATUS_STYLE: Record<HelpStatus, string> = {
-  open: "bg-primary/10 text-primary",
+  open: "bg-zinc-100 text-zinc-900 dark:bg-white/10 dark:text-zinc-50",
   answered: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
   closed: "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400",
 };
@@ -74,14 +74,14 @@ export function HelpTable({
 
   if (requests.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-zinc-300 px-4 py-10 text-center text-sm text-zinc-500 dark:border-zinc-700">
+      <p className="py-6 text-sm text-zinc-500">
         Nothing here. Requests sent from the Get help page appear here.
       </p>
     );
   }
 
   const button =
-    "rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:border-primary/50 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:text-zinc-100";
+    "rounded-md border border-zinc-300 px-2.5 py-1 text-xs font-medium text-zinc-700 hover:border-zinc-500 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:text-zinc-100";
 
   return (
     <div className="flex flex-col gap-3">
@@ -94,7 +94,7 @@ export function HelpTable({
         <article
           key={r.id}
           data-testid="help-request"
-          className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card"
+          className="flex flex-col gap-3 border-b border-zinc-200 py-4 dark:border-subtle"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[r.status]}`}>

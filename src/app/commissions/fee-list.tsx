@@ -27,7 +27,7 @@ export function FeeList({
 }) {
   if (rules.length === 0) {
     return (
-      <div className="rounded-xl border border-dashed border-zinc-300 p-6 text-center dark:border-zinc-700">
+      <div>
         <p className="font-medium text-zinc-900 dark:text-zinc-100">No fees yet</p>
         <p className="mt-1 text-sm text-zinc-500">
           Until you add one, every trade&apos;s P/L is recorded without fees. Press <strong>Add fees</strong> to pick your
@@ -38,7 +38,7 @@ export function FeeList({
   }
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col">
       {rules.map((rule, i) => (
         <FeeCard
           key={rule.id}
@@ -54,7 +54,7 @@ export function FeeList({
         />
       ))}
       {rules.length > 1 && (
-        <p className="text-xs text-zinc-500">
+        <p className="mt-3 text-xs text-zinc-500">
           Each trade uses the first fee in this list that fits it. Use the arrows to keep specific fees (like crypto only)
           above general ones.
         </p>
@@ -87,13 +87,12 @@ function FeeCard({
   const titleId = useId();
   const preset = findPreset(rule.preset_id);
   const example = exampleCost(rule);
-  const scoped = !!(rule.asset_type || rule.market);
   const arrow =
     "flex h-7 w-7 items-center justify-center rounded-md border border-zinc-200 text-zinc-500 hover:text-zinc-900 disabled:opacity-30 dark:border-subtle dark:hover:text-zinc-100";
 
   return (
     <div
-      className={`flex gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card sm:gap-4 sm:p-5 ${
+      className={`flex gap-3 border-b border-zinc-200 py-4 first:pt-0 dark:border-subtle sm:gap-4 ${
         rule.enabled ? "" : "opacity-60"
       }`}
     >
@@ -112,9 +111,7 @@ function FeeCard({
             {rule.name}
           </span>
           <span
-            className={`rounded-full px-2 py-0.5 text-[11px] ${
-              scoped ? "bg-primary/10 text-primary" : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-            }`}
+            className="text-xs text-zinc-500 dark:text-zinc-400"
           >
             {describeScope(rule)}
           </span>

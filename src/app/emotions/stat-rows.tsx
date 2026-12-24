@@ -1,5 +1,6 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
 import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import Link from "next/link";
@@ -67,7 +68,7 @@ export function PhaseTabs({ byPhase }: { byPhase: Record<Phase, EmotionRow[]> })
   const rows = byPhase[phase];
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" aria-label="When the emotion was logged" className="flex flex-wrap gap-1.5">
+      <div role="tablist" aria-label="When the emotion was logged" className="flex gap-5 overflow-x-auto">
         {(Object.keys(PHASE_LABELS) as Phase[]).map((p) => (
           <button
             key={p}
@@ -75,11 +76,7 @@ export function PhaseTabs({ byPhase }: { byPhase: Record<Phase, EmotionRow[]> })
             role="tab"
             aria-selected={p === phase}
             onClick={() => setPhase(p)}
-            className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              p === phase
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300"
-            }`}
+            className={tabClass(p === phase)}
           >
             {PHASE_LABELS[p]} ({byPhase[p].length})
           </button>

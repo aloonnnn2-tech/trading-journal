@@ -1,3 +1,5 @@
+import { Page } from "@/components/ui/Page";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { getUserSettings } from "@/lib/settings/queries";
@@ -5,7 +7,6 @@ import { isPaidUser } from "@/lib/settings/plan";
 import { listApiKeys } from "@/lib/ai-keys/queries";
 import { listConsentedProviders } from "@/lib/ai-keys/consent";
 import { listPeriodReviews, stalePeriodReviewIds } from "@/lib/ai-reviews/queries";
-import { Card } from "@/components/ui/Card";
 import { ReviewsManager } from "./reviews-manager";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
@@ -16,30 +17,16 @@ export default async function ReviewsPage() {
 
   if (!isPaidUser(settings)) {
     return (
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-        <div>
-          <h1
-            data-tour-id="tour-reviews"
-            className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
-          >
-            AI Reviews
-          </h1>
-          <p className="mt-0.5 text-sm text-zinc-500">
-            Your week or month, analysed for edges, leaks and habits.
-          </p>
-        </div>
-        <Card hoverable={false} className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-            This is a paid-plan feature
-          </h2>
-          <p className="text-sm text-zinc-500">
+      <Page title="AI Reviews" tourId="tour-reviews" description="Your week or month, analysed for edges, leaks and habits.">
+        <LedgerSection title="This is a paid-plan feature">
+          <p className="max-w-2xl text-sm text-zinc-500">
             Pick a week, a month or a custom range and get it analysed: your biggest edge,
             your biggest leak, the behaviours behind them, and up to three priorities for
             next time. Runs on your own API key. Free options available.
           </p>
           <SeePlansButton feature="period-review" />
-        </Card>
-      </div>
+        </LedgerSection>
+      </Page>
     );
   }
 
@@ -58,19 +45,11 @@ export default async function ReviewsPage() {
   );
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <div>
-        <h1
-            data-tour-id="tour-reviews"
-            className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
-          >
-          AI Reviews
-        </h1>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          Your week or month, analysed for edges, leaks and habits. Judged on process, not
-          just on profit.
-        </p>
-      </div>
+    <Page
+      title="AI Reviews"
+      tourId="tour-reviews"
+      description="Your week or month, analysed for edges, leaks and habits. Judged on process, not just on profit."
+    >
 
       <ReviewsManager
         keys={apiKeys}
@@ -78,6 +57,6 @@ export default async function ReviewsPage() {
         initialReviews={reviews}
         initialStaleIds={staleIds}
       />
-    </div>
+    </Page>
   );
 }

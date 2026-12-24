@@ -1,11 +1,10 @@
 "use client";
 
+import { LedgerSection } from "@/components/ui/Ledger";
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/Card";
 import type { Suggestion } from "@/lib/mistakes/suggestions";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Tags the app noticed, offered rather than applied.
 //
@@ -75,22 +74,22 @@ export function TagSuggestionsPanel({
   }
 
   return (
-    <Card className="flex flex-col gap-3">
-      <div>
-        <PanelTitle>
-          Suggested tags
-        </PanelTitle>
-        <p className="mt-1 text-sm text-zinc-500">
+    <LedgerSection
+      quiet
+      title="Suggested tags"
+      description={
+        <>
           Things this trade&rsquo;s own numbers point at. Nothing is added to your journal until
           you say so.
-        </p>
-      </div>
+        </>
+      }
+    >
 
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col">
         {visible.map((suggestion) => (
           <li
             key={suggestion.label}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-200 px-3 py-2 dark:border-subtle"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 py-2.5 dark:border-subtle"
           >
             <div className="min-w-0">
               <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
@@ -105,7 +104,7 @@ export function TagSuggestionsPanel({
                 type="button"
                 disabled={busy !== null}
                 onClick={() => act(suggestion.label, "accept")}
-                className="rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
+                className="rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
               >
                 {busy === suggestion.label ? "Adding…" : "Add tag"}
               </button>
@@ -113,7 +112,7 @@ export function TagSuggestionsPanel({
                 type="button"
                 disabled={busy !== null}
                 onClick={() => act(suggestion.label, "dismiss")}
-                className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs text-zinc-600 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100"
+                className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs text-zinc-600 hover:text-zinc-900 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-100"
               >
                 Dismiss
               </button>
@@ -122,12 +121,12 @@ export function TagSuggestionsPanel({
         ))}
       </ul>
 
-      <FormError className="rounded-lg border border-loss/40 px-3 py-2">{error}</FormError>
+      <FormError className="empty:hidden">{error}</FormError>
 
-      <p className="border-t border-zinc-200 pt-3 text-xs text-zinc-500 dark:border-subtle">
+      <p className="text-xs text-zinc-500">
         Adding one puts the label in your Mistakes field, where it counts toward the mistake
         tracker and your goals like any tag you write yourself.
       </p>
-    </Card>
+    </LedgerSection>
   );
 }

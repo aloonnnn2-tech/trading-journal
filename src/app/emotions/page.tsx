@@ -1,3 +1,5 @@
+import { Page } from "@/components/ui/Page";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { Ticker } from "@/components/ui/Ticker";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
@@ -7,7 +9,7 @@ import { getUserSettings } from "@/lib/settings/queries";
 import { getEmotionHistory } from "@/lib/emotions/queries";
 import { getEmotionReport, type EmotionReport, type TiltGroup } from "@/lib/emotions/report";
 import { MIN_SEGMENT_TRADES } from "@/lib/segments/engine";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { formatMoney } from "@/lib/format/money";
 import { ShowMoreOnPhone } from "@/components/mobile/show-more-on-phone";
 import { formatR, pct } from "@/lib/emotions/format";
@@ -18,7 +20,6 @@ import { Num } from "@/components/ui/Num";
 // engine (src/lib/emotions/report.ts) and carries its trade count; anything
 // under MIN_SEGMENT_TRADES is shown faded and never called good or bad.
 
-const HEADING = "text-sm font-semibold text-zinc-900 dark:text-zinc-50";
 
 export default async function EmotionsPage() {
   const userId = await requireUserId();
@@ -29,34 +30,37 @@ export default async function EmotionsPage() {
   const [history, report] = await Promise.all([historyP, getEmotionReport(supabase, settings.timezone)]);
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <div data-tour-id="emotions-header">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Emotion Tracking</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          Which feelings cost you money, whether you trade differently after losses, and what comes before your
-          mistakes.
-        </p>
-        {report.closedTrades > 0 && (
-          <p className="mt-2 text-xs text-zinc-500">
-            Emotions logged on <span className=""><Num>{report.loggedTrades}</Num></span> of{" "}
-            <span className=""><Num>{report.closedTrades}</Num></span> closed trades
-            {report.loggedTrades < report.closedTrades && ". The more you log, the more this page can tell you"}.
-            Faded rows rest on fewer than {MIN_SEGMENT_TRADES} trades.
+    <Page
+      title="Emotion tracking"
+      tourId="emotions-header"
+      description={
+        <>
+          <p>
+            Which feelings cost you money, whether you trade differently after losses, and what comes before your
+            mistakes.
           </p>
-        )}
-      </div>
+          {report.closedTrades > 0 && (
+              <p className="mt-2 text-xs text-zinc-500">
+                Emotions logged on <Num>{report.loggedTrades}</Num> of{" "}
+                <Num>{report.closedTrades}</Num> closed trades
+                {report.loggedTrades < report.closedTrades && ". The more you log, the more this page can tell you"}.
+                Faded rows rest on fewer than {MIN_SEGMENT_TRADES} trades.
+              </p>
+            )}
+        </>
+      }
+    >
 
       {report.closedTrades === 0 ? (
-        <Card hoverable={false}>
+        <Panel>
           <p className="text-sm text-zinc-500">
             No closed trades yet. Log how you felt before, during and after a trade on its page, and this fills in
             once it&apos;s closed.
           </p>
-        </Card>
+        </Panel>
       ) : (
         <>
-          <Card hoverable={false} className="flex flex-col gap-4">
-            <h2 className={HEADING}>Results by emotion</h2>
+          <LedgerSection title="Results by emotion">
             <PhaseTabs byPhase={report.byPhase} />
             {report.byIntensity.length > 0 && (
               <div>
@@ -67,7 +71,7 @@ export default async function EmotionsPage() {
                 ))}
               </div>
             )}
-          </Card>
+          </LedgerSection>
 
           <TiltCard tilt={report.tilt} />
           <MistakesCard mistakes={report.mistakes} />
@@ -75,20 +79,19 @@ export default async function EmotionsPage() {
         </>
       )}
 
-      <Card hoverable={false}>
-        <h2 className={`mb-4 ${HEADING}`}>Recent emotion history</h2>
+      <LedgerSection title="Recent emotion history">
         {history.length === 0 ? (
           <p className="text-sm text-zinc-500">No emotion entries yet.</p>
         ) : (
           // Phones: the first three, then "Show all" -- every entry stacked
           // made this page ~5,900px tall on a 360px screen with 36 trades.
-          <div className="flex flex-col gap-2">
-            <ShowMoreOnPhone count={history.length} noun="entries" className="flex flex-col gap-2">
+          <div className="flex flex-col">
+            <ShowMoreOnPhone count={history.length} noun="entries" className="flex flex-col">
               {history.map((entry) => (
                 <div key={entry.tradeId}>
                   <Link
                     href={`/trades/${entry.tradeId}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 py-2.5 text-sm hover:bg-zinc-50 dark:border-subtle dark:hover:bg-white/5"
                   >
                     <span className="text-zinc-900 dark:text-zinc-100">
                       <Ticker>{entry.ticker}</Ticker>{" "}
@@ -96,24 +99,24 @@ export default async function EmotionsPage() {
                         {entry.date ? new Date(entry.date).toLocaleDateString() : ""}
                       </span>
                     </span>
-                    <span className="flex flex-wrap gap-1 text-xs">
+                    <span className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
                       {entry.before.map((e) => (
-                        <span key={`before-${e}`} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span key={`before-${e}`} className="text-zinc-600 dark:text-zinc-400">
                           Before: {e}
                         </span>
                       ))}
                       {entry.during.map((e) => (
-                        <span key={`during-${e}`} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span key={`during-${e}`} className="text-zinc-600 dark:text-zinc-400">
                           During: {e}
                         </span>
                       ))}
                       {entry.after.map((e) => (
-                        <span key={`after-${e}`} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span key={`after-${e}`} className="text-zinc-600 dark:text-zinc-400">
                           After: {e}
                         </span>
                       ))}
                       {entry.intensity !== null && (
-                        <span className="tnum rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                        <span className="tnum font-mono text-zinc-600 dark:text-zinc-400">
                           {entry.intensity}/10
                         </span>
                       )}
@@ -124,8 +127,8 @@ export default async function EmotionsPage() {
             </ShowMoreOnPhone>
           </div>
         )}
-      </Card>
-    </div>
+      </LedgerSection>
+    </Page>
   );
 }
 
@@ -159,8 +162,7 @@ function tiltVerdict(tilt: TiltGroup[]): string | null {
 
 function TiltCard({ tilt }: { tilt: EmotionReport["tilt"] }) {
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
-      <h2 className={HEADING}>Trading after losses (tilt)</h2>
+    <LedgerSection title="Trading after losses">
       {!tilt ? (
         <p className="text-sm text-zinc-500">No trades were opened straight after a loss yet, so there&apos;s nothing to compare.</p>
       ) : (
@@ -185,7 +187,7 @@ function TiltCard({ tilt }: { tilt: EmotionReport["tilt"] }) {
           </p>
         </>
       )}
-    </Card>
+    </LedgerSection>
   );
 }
 
@@ -193,8 +195,7 @@ function MistakesCard({ mistakes }: { mistakes: EmotionReport["mistakes"] }) {
   if (!mistakes) return null;
   const rows = mistakes.rows;
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
-      <h2 className={HEADING}>Emotions before mistakes</h2>
+    <LedgerSection title="Emotions before mistakes">
       <p className="text-sm text-zinc-600 dark:text-zinc-300">
         Overall, <Num>{pct(mistakes.overallRate)}</Num> of your closed trades broke a plan
         rule or carry a mistake. By how you felt going in:
@@ -227,15 +228,14 @@ function MistakesCard({ mistakes }: { mistakes: EmotionReport["mistakes"] }) {
           })}
         </ShowMoreOnPhone>
       )}
-    </Card>
+    </LedgerSection>
   );
 }
 
 function OverTimeCard({ periods }: { periods: EmotionReport["periods"] }) {
   if (periods.rows.length === 0) return null;
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
-      <h2 className={HEADING}>Emotions over time ({periods.unit === "week" ? "by week" : "by month"})</h2>
+    <LedgerSection title="Emotions over time" description={<>By {periods.unit === "week" ? "week" : "month"}.</>}>
       <ShowMoreOnPhone count={periods.rows.length} noun={periods.unit === "week" ? "weeks" : "months"} className="flex flex-col">
         {[...periods.rows].reverse().map((p) => (
           <div
@@ -246,12 +246,12 @@ function OverTimeCard({ periods }: { periods: EmotionReport["periods"] }) {
             <span className="text-xs text-zinc-500 sm:w-36">
               {countOf(p.trades, "trade")} · {p.logged} logged
             </span>
-            <span className="flex flex-1 flex-wrap gap-1 text-xs">
+            <span className="flex flex-1 flex-wrap gap-x-4 gap-y-1 text-xs">
               {p.topEmotions.length === 0 ? (
                 <span className="text-zinc-400">nothing logged</span>
               ) : (
                 p.topEmotions.map((e) => (
-                  <span key={e.emotion} className="rounded-full bg-zinc-100 px-2 py-0.5 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+                  <span key={e.emotion} className="text-zinc-600 dark:text-zinc-400">
                     {e.emotion} ×{e.count}
                   </span>
                 ))
@@ -266,6 +266,6 @@ function OverTimeCard({ periods }: { periods: EmotionReport["periods"] }) {
           </div>
         ))}
       </ShowMoreOnPhone>
-    </Card>
+    </LedgerSection>
   );
 }

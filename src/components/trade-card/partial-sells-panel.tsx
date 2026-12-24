@@ -1,9 +1,10 @@
 "use client";
 
+import { choiceClass } from "@/components/ui/choice";
 import { Num } from "@/components/ui/Num";
 import { useId, useState } from "react";
 import { Scissors } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { FormError } from "@/components/form-error";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { sideFee } from "@/lib/commissions/calculate";
@@ -175,12 +176,12 @@ export function PartialSellsPanel({
   }
 
   return (
-    <Card hoverable={false}>
+    <Panel className="border-t border-zinc-200 pt-5 dark:border-subtle">
       <section aria-labelledby={`${formId}-title`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2
           id={`${formId}-title`}
-          className="flex items-center gap-1.5 text-xs font-semibold text-zinc-900 dark:text-zinc-50"
+          className="flex items-center gap-1.5 text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
         >
           Partial sells
           <InfoTip
@@ -382,11 +383,7 @@ export function PartialSellsPanel({
                       type="button"
                       aria-pressed={draft.reason === r.value}
                       onClick={() => setDraft({ ...draft, reason: r.value })}
-                      className={`rounded-full border px-3 py-1 text-xs ${
-                        draft.reason === r.value
-                          ? "border-primary bg-primary/10 text-primary"
-                          : "border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:border-zinc-500"
-                      }`}
+                      className={choiceClass(draft.reason === r.value)}
                     >
                       {r.label}
                     </button>
@@ -469,7 +466,7 @@ export function PartialSellsPanel({
       )}
       {!draft && <FormError>{error}</FormError>}
       </section>
-    </Card>
+    </Panel>
   );
 }
 

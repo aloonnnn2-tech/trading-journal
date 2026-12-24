@@ -21,7 +21,7 @@ const DETECTED: { key: keyof typeof FIELD_LABELS; value: string; confidence: num
 
 function UploadVisual() {
   return (
-    <div className="flex h-full items-center justify-center p-4">
+    <div className="flex h-full items-center pb-5">
       <Image
         src={exampleScreenshot}
         alt="An example broker order ticket for AAPL"
@@ -33,7 +33,7 @@ function UploadVisual() {
 
 function DetectedVisual() {
   return (
-    <dl className="flex h-full flex-col justify-center gap-1.5 px-5 text-sm">
+    <dl className="flex h-full flex-col justify-center gap-1.5 pb-5 text-sm">
       {DETECTED.map((f) => (
         <div key={f.key} className="flex items-baseline gap-2">
           <dt className="flex-1 text-zinc-500 dark:text-zinc-400">{FIELD_LABELS[f.key]}</dt>
@@ -51,7 +51,7 @@ function DetectedVisual() {
 
 function ReviewVisual() {
   return (
-    <div className="flex h-full items-center gap-5 px-5">
+    <div className="flex h-full items-center gap-6 pb-5">
       <p className="shrink-0 text-zinc-900 dark:text-zinc-50">
         <Num className="text-4xl font-semibold">{REVIEW_SCORE}</Num>
         <span className="mt-1 block text-xs text-zinc-500 dark:text-zinc-400">out of 100</span>
@@ -94,10 +94,10 @@ export function HowItWorks() {
     <section id="how-it-works" className="scroll-mt-20">
       <SectionHeadline>From screenshot to review</SectionHeadline>
       <div className="mx-auto w-full max-w-[77rem] px-6 sm:px-10">
-        <ol className="grid gap-10 md:grid-cols-3 md:gap-6">
+        <ol className="grid gap-10 md:grid-cols-3 md:gap-12">
           {STEPS.map((step, i) => (
             <li key={step.headline}>
-              <div className="h-52 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-subtle dark:bg-card">
+              <div className="h-52 overflow-hidden border-b border-zinc-200 dark:border-subtle">
                 {step.visual}
               </div>
               <h3 className="mt-5 text-lg font-semibold text-zinc-900 dark:text-zinc-50">

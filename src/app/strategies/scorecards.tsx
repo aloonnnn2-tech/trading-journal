@@ -1,7 +1,8 @@
+import { LedgerSection } from "@/components/ui/Ledger";
 import { formatR as r } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { ShowMoreOnPhone } from "@/components/mobile/show-more-on-phone";
 import { MIN_SEGMENT_TRADES, type SegmentStats } from "@/lib/segments/engine";
 import type { ScorecardReport, StrategyScorecard } from "@/lib/scorecards/queries";
@@ -45,7 +46,7 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
   const s = card.overall;
 
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
+    <Panel className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
           <span
@@ -140,30 +141,29 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
           </p>
         )}
       </div>
-    </Card>
+    </Panel>
   );
 }
 
 export function StrategyScorecards({ report }: { report: ScorecardReport }) {
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Strategy scorecards
-        </h2>
-        <p className="mt-0.5 text-sm text-zinc-500">
+    <LedgerSection
+      title="Strategy scorecards"
+      description={
+        <>
           The full picture for each strategy with enough trades to say anything. Every figure
           computed the same way as the Analytics page.
-        </p>
-      </div>
+        </>
+      }
+    >
 
       {report.scorecards.length === 0 ? (
-        <Card hoverable={false} className="text-sm text-zinc-500">
+        <Panel className="text-sm text-zinc-500">
           No strategy has {MIN_SEGMENT_TRADES} closed trades yet. Tag more trades with a strategy
           and their scorecards appear here.
-        </Card>
+        </Panel>
       ) : (
-        <ShowMoreOnPhone count={report.scorecards.length} noun="scorecards" className="grid gap-4 lg:grid-cols-2">
+        <ShowMoreOnPhone count={report.scorecards.length} noun="scorecards" className="grid gap-x-12 gap-y-12 lg:grid-cols-2">
           {report.scorecards.map((card) => (
             <Scorecard key={card.strategy.id} card={card} />
           ))}
@@ -179,29 +179,28 @@ export function StrategyScorecards({ report }: { report: ScorecardReport }) {
           . A scorecard needs at least {MIN_SEGMENT_TRADES} closed trades to be worth reading.
         </p>
       )}
-    </div>
+    </LedgerSection>
   );
 }
 
 /** What free users see in place of the scorecards. */
 export function ScorecardUpsell() {
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Strategy scorecards
-        </h2>
-        <p className="mt-0.5 text-sm text-zinc-500">
+    <LedgerSection
+      title="Strategy scorecards"
+      description={
+        <>
           Expectancy, profit factor, average winner and loser, total R, drawdown, and how each
           strategy&apos;s recent trades compare with its earlier ones.
-        </p>
-      </div>
-      <Card hoverable={false} className="flex flex-col gap-2">
+        </>
+      }
+    >
+      <Panel className="flex flex-col gap-2">
         <p className="text-sm text-zinc-500">
           Available on the paid plan. The win-rate table above stays free.
         </p>
         <SeePlansButton feature="scorecards" />
-      </Card>
-    </div>
+      </Panel>
+    </LedgerSection>
   );
 }

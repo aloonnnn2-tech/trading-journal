@@ -1,10 +1,11 @@
 "use client";
 
+import { choiceClass } from "@/components/ui/choice";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { useRef, useState } from "react";
 import { FormError } from "@/components/form-error";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/Card";
 import { ProviderConsentCard } from "@/components/ai/provider-consent-card";
 import { TradeReviewCard } from "@/components/ai-review/trade-review-card";
 import { tradeReviewToText } from "@/components/ai-review/to-text";
@@ -17,7 +18,6 @@ import { ReviewThread } from "@/components/ai-review/review-thread";
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
 import { signalReviewWow } from "@/lib/reviews/signals";
 import { NETWORK_FAILURE } from "@/lib/api/failure-message";
-import { PanelTitle } from "@/components/ui/PanelTitle";
 // The AI Trade Review entry point, rendered as a sibling of the trade card
 // rather than inside it. TradeCard is a 900-line form with its own autosave
 // lifecycle; a panel that only reads the trade id has no business being
@@ -30,12 +30,9 @@ import { PanelTitle } from "@/components/ui/PanelTitle";
 
 function PanelShell({ children }: { children: React.ReactNode }) {
   return (
-    <Card className="flex flex-col gap-3">
-      <PanelTitle>
-        AI Trade Review
-      </PanelTitle>
+    <LedgerSection quiet title="AI Trade Review">
       {children}
-    </Card>
+    </LedgerSection>
   );
 }
 
@@ -376,7 +373,7 @@ function VersionBar({
   const latest = versions[versions.length - 1];
   const shown = versions.find((v) => v.version === (viewing ?? latest.version)) ?? latest;
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs">
+    <div className="flex flex-col gap-1 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium text-zinc-700 dark:text-zinc-200">
           Version {shown.version} of {latest.version}
@@ -389,11 +386,7 @@ function VersionBar({
               type="button"
               onClick={() => onView(v.version)}
               aria-pressed={v.version === shown.version}
-              className={`rounded-full border px-2 py-0.5 ${
-                v.version === shown.version
-                  ? "border-primary text-primary"
-                  : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300"
-              }`}
+              className={choiceClass(v.version === shown.version)}
             >
               v{v.version}
             </button>

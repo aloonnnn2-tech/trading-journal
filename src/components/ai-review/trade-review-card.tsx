@@ -37,15 +37,15 @@ const BREAKDOWN_LABELS: [keyof TradeReviewContent["score_breakdown"], string][] 
 ];
 
 const RULE_STATUS_STYLES: Record<RuleStatus, { label: string; className: string }> = {
-  followed: { label: "Followed", className: "border-profit/40 bg-profit/10 text-profit" },
+  followed: { label: "Followed", className: "text-profit" },
   partially_followed: {
     label: "Partial",
-    className: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    className: "text-amber-700 dark:text-amber-400",
   },
-  not_followed: { label: "Not followed", className: "border-loss/40 bg-loss/10 text-loss" },
+  not_followed: { label: "Not followed", className: "text-loss" },
   unknown: {
     label: "Unknown",
-    className: "border-zinc-300 bg-zinc-500/10 text-zinc-500 dark:border-zinc-700",
+    className: "text-zinc-500",
   },
 };
 
@@ -221,7 +221,7 @@ export function TradeReviewCard({
               return (
                 <li key={i} className="flex flex-wrap items-baseline gap-2">
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-xs font-medium ${style.className}`}
+                    className={`text-xs font-medium ${style.className}`}
                   >
                     {style.label}
                   </span>
@@ -253,7 +253,7 @@ export function TradeReviewCard({
       )}
 
       {actionItems.length > 0 && (
-        <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
+        <div className="border-t border-zinc-200 pt-3 dark:border-subtle">
           <PanelTitle as="p">
             Next trade
           </PanelTitle>

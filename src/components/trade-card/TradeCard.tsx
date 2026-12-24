@@ -1,5 +1,7 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
+import { LedgerSection } from "@/components/ui/Ledger";
 import { hasTicker } from "@/lib/trades/ticker-label";
 import { formatR, formatSigned } from "@/lib/format/figure";
 import { Num } from "@/components/ui/Num";
@@ -19,7 +21,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { FieldInput } from "@/components/field-input";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { FormError } from "@/components/form-error";
 import { failureMessage } from "@/lib/api/failure-message";
 import { InfoTip } from "@/components/ui/InfoTip";
@@ -403,10 +405,10 @@ export function TradeCard({
   }
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-8">
       {fill && <FillPricePrompt key={`${trade.id}-${fill.assumed}`} question={fill} onAnswer={answerFill} />}
       {autoExecutionMessage && (
-        <div className="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3.5 py-2 text-sm text-primary">
+        <div className="flex items-center gap-2 text-sm text-zinc-900 dark:text-zinc-100">
           <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={2} />
           {autoExecutionMessage}
         </div>
@@ -416,7 +418,7 @@ export function TradeCard({
         // tab, the background order check). Never a silent overwrite.
         <div
           role="alert"
-          className="flex flex-col gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3.5 py-3 text-sm text-amber-900 dark:text-amber-200 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-2 border-l-2 border-amber-500 pl-3 text-sm text-zinc-900 dark:text-zinc-100 sm:flex-row sm:items-center sm:justify-between"
         >
           <p>
             This trade was changed somewhere else while you were editing
@@ -447,7 +449,7 @@ export function TradeCard({
         // on screen and blocked every later edit (save-refusal.ts).
         <div
           role="alert"
-          className="flex flex-col gap-2 rounded-lg border border-loss/40 bg-loss/10 px-3.5 py-3 text-sm text-zinc-900 dark:text-zinc-100 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-2 border-l-2 border-loss pl-3 text-sm text-zinc-900 dark:text-zinc-100 sm:flex-row sm:items-center sm:justify-between"
         >
           <p>
             <span className="font-medium">
@@ -499,7 +501,7 @@ export function TradeCard({
       <FormError>{actionError}</FormError>
 
       {/* Hero: the fields you touch on every trade, plus live P/L. */}
-      <Card hoverable={false}>
+      <Panel>
         <div
           data-tour-id="trade-detail-hero"
           className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4"
@@ -656,7 +658,7 @@ export function TradeCard({
         </div>
 
         {/* Everything secondary lives behind these chips. */}
-        <div className="mt-5 flex flex-wrap gap-2 border-t border-zinc-100 pt-4 dark:border-subtle">
+        <div className="mt-6 flex gap-x-5 overflow-x-auto border-b border-zinc-200 dark:border-subtle">
           {extras
             .filter((e) => e.show)
             .map((extra) => {
@@ -665,19 +667,13 @@ export function TradeCard({
                 <button
                   key={extra.id}
                   onClick={() => setActiveExtra(active ? null : extra.id)}
-                  className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                    active
-                      ? "border-primary/50 bg-primary/10 text-primary"
-                      : "border-zinc-200 text-zinc-500 hover:border-zinc-400 hover:text-zinc-800 dark:border-subtle dark:hover:border-zinc-500 dark:hover:text-zinc-200"
-                  }`}
+                  className={`-mb-px flex shrink-0 items-center gap-1.5 ${tabClass(active)}`}
+                  aria-expanded={active}
                 >
-                  <extra.icon className="h-3.5 w-3.5" strokeWidth={2} />
                   {extra.label}
                   {extra.count !== undefined && extra.count > 0 && (
                     <span
-                      className={`tnum rounded-full px-1.5 font-mono text-[10px] ${
-                        active ? "bg-primary/15" : "bg-zinc-100 dark:bg-zinc-800"
-                      }`}
+                      className="tnum font-mono text-xs text-zinc-500"
                     >
                       {extra.count}
                     </span>
@@ -686,14 +682,14 @@ export function TradeCard({
               );
             })}
         </div>
-      </Card>
+      </Panel>
 
       {/* Expandable extra panels — kept mounted so uploader/input state
           survives collapsing; only visibility toggles. */}
-      <Card
+      <Panel
        
-        hoverable={false}
-        className={activeExtra === null ? "hidden" : "border-primary/30"}
+       
+        className={activeExtra === null ? "hidden" : ""}
       >
         <div className={activeExtra === "details" ? "grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" : "hidden"}>
           <Field label="Mode">
@@ -946,7 +942,7 @@ export function TradeCard({
             ))}
           </div>
         )}
-      </Card>
+      </Panel>
 
       <PriceChart
         ticker={trade.ticker}
@@ -994,10 +990,7 @@ export function TradeCard({
       )}
 
       {!isInvestment && (
-        <Card hoverable={false}>
-          <PanelTitle className="mb-4">
-            Entry information
-          </PanelTitle>
+        <LedgerSection quiet title="Entry information">
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {!isHidden("entry_price") && (
               <NumberField
@@ -1143,7 +1136,7 @@ export function TradeCard({
               )}
             </p>
           )}
-        </Card>
+        </LedgerSection>
       )}
     </div>
   );

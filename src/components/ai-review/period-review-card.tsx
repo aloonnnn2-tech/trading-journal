@@ -21,20 +21,20 @@ import { PanelTitle } from "@/components/ui/PanelTitle";
 const MAX_PRIORITIES = 3;
 
 const CONFIDENCE_STYLES: Record<ConfidenceLevel, { label: string; className: string }> = {
-  high: { label: "High confidence", className: "border-profit/40 bg-profit/10 text-profit" },
+  high: { label: "High confidence", className: "text-profit" },
   medium: {
     label: "Medium confidence",
-    className: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    className: "text-amber-700 dark:text-amber-400",
   },
   low: {
     label: "Low confidence",
-    className: "border-zinc-300 bg-zinc-500/10 text-zinc-500 dark:border-zinc-700",
+    className: "text-zinc-500",
   },
   // Deliberately the loudest of the four. This is the badge that stops a
   // finding from a four-trade week being read as a result.
   insufficient_data: {
     label: "Not enough data",
-    className: "border-loss/40 bg-loss/10 text-loss",
+    className: "text-loss",
   },
 };
 
@@ -42,7 +42,7 @@ function ConfidenceBadge({ level }: { level: ConfidenceLevel }) {
   const style = CONFIDENCE_STYLES[level];
   return (
     <span
-      className={`rounded-full border px-2 py-0.5 text-xs font-medium ${style.className}`}
+      className={`text-xs font-medium ${style.className}`}
     >
       {style.label}
     </span>
@@ -224,13 +224,13 @@ export function PeriodReviewCard({
                         measurement: said on the rule itself. */}
                     {r.judged_by === "ai" ? (
                       <>
-                        <span className="rounded-full border border-zinc-400/40 px-2 py-0.5 text-xs font-medium text-zinc-500">
+                        <span className="text-xs text-zinc-500">
                           Judged by AI
                         </span>
                         <ConfidenceBadge level={r.confidence} />
                       </>
                     ) : (
-                      <span className="rounded-full border border-zinc-400/40 px-2 py-0.5 text-xs font-medium text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         Checked by the app
                       </span>
                     )}
@@ -271,7 +271,7 @@ export function PeriodReviewCard({
       )}
 
       {priorities.length > 0 && (
-        <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
+        <div className="border-t border-zinc-200 pt-3 dark:border-subtle">
           <PanelTitle as="p">
             Next period
           </PanelTitle>

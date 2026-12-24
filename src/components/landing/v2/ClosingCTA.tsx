@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export function ClosingCTA() {
   return (
-    <section className="px-6 py-20 sm:px-10 sm:py-24">
+    <section className="px-6 sm:px-10">
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 className="text-3xl font-bold tracking-heading text-zinc-900 dark:text-zinc-50 sm:text-4xl lg:text-h2">

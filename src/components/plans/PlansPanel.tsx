@@ -103,7 +103,7 @@ export function PlansPanel({
             aria-labelledby={titleId}
             tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-zinc-200 bg-white p-4 outline-none dark:border-subtle dark:bg-card sm:max-w-3xl sm:rounded-2xl sm:p-6"
+            className="relative max-h-[92dvh] w-full overflow-y-auto rounded-t-xl border border-zinc-200 bg-white p-4 outline-none dark:border-subtle dark:bg-card sm:max-w-3xl sm:rounded-xl sm:p-6"
           >
             <button
               type="button"
@@ -115,7 +115,7 @@ export function PlansPanel({
             </button>
 
             {/* ---- The paid plan: the hero ---------------------------------- */}
-            <section className="rounded-xl border border-zinc-200 p-5 dark:border-subtle sm:p-7">
+            <section className="p-1 sm:p-3">
               <p className="text-center text-sm font-medium text-zinc-600 dark:text-zinc-400">
                 Paid plan, coming soon
               </p>
@@ -138,7 +138,7 @@ export function PlansPanel({
                 </p>
               )}
 
-              <ul className="relative mt-6 grid gap-2.5 sm:grid-cols-2">
+              <ul className="relative mt-6 grid gap-x-8 sm:grid-cols-2">
                 {PAID_FEATURES.map((f) => {
                   const Icon = ICONS[f.id];
                   const lit = f.id === feature;
@@ -146,7 +146,7 @@ export function PlansPanel({
                     <li
                       key={f.id}
                       aria-current={lit ? "true" : undefined}
-                      className={`flex items-start gap-3 rounded-xl border px-3 py-2.5 transition sm:py-3 ${
+                      className={`flex items-start gap-3 border-t px-1 py-2.5 transition sm:py-3 ${
                         lit
                           ? "border-zinc-900 dark:border-zinc-100"
                           : "border-zinc-200 dark:border-subtle"
@@ -191,7 +191,7 @@ export function PlansPanel({
             </section>
 
             {/* ---- What they have now ------------------------------------- */}
-            <section className="mt-3 rounded-xl border border-zinc-200 px-4 py-3 dark:border-subtle">
+            <section className="mt-3 border-t border-zinc-200 px-1 py-4 dark:border-subtle sm:px-3">
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Free</h3>
                 <span className="text-xs text-zinc-500">Your plan</span>

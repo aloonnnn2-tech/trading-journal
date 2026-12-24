@@ -44,29 +44,31 @@ export async function HomeV2() {
       <LandingHeader />
       <Hero />
       <ImportStrip />
-      <Band tone="raised">
+      <Band>
         <HowItWorks />
       </Band>
-      <Band tone="base">
+      <Band>
         <FeatureTour />
       </Band>
-      <Band tone="raised">
+      <Band>
         <NoMadeUpNumbers />
       </Band>
-      <Band tone="base">
+      <Band>
         <FeatureRows />
       </Band>
-      <Band tone="raised">
+      <Band>
         <TrustTrio />
         <Reviews reviews={reviews} />
       </Band>
-      <Band tone="base">
+      <Band>
         <PricingTeaser />
       </Band>
-      <Band tone="raised">
+      <Band>
         <Faq />
       </Band>
-      <ClosingCTA />
+      <Band>
+        <ClosingCTA />
+      </Band>
       <LandingFooter />
     </div>
   );

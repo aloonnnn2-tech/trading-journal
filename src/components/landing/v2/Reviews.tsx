@@ -24,11 +24,11 @@ export function Reviews({ reviews }: { reviews: FeaturedReview[] }) {
       <SectionHeadline id="reviews-heading">From people using Trading Lenz</SectionHeadline>
       <div className="mx-auto -mt-6 max-w-[77rem] px-6 sm:px-10">
         <p className="mb-6 text-sm text-zinc-500 dark:text-zinc-400">Selected reviews, shared with permission.</p>
-        <ul className="flex flex-wrap gap-4">
+        <ul className="flex flex-wrap gap-x-4 gap-y-8">
           {reviews.slice(0, 6).map((r, i) => (
             <li
               key={`${r.reviewedAt}-${i}`}
-              className="flex w-full flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-5 dark:border-subtle dark:bg-card sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)]"
+              className="flex w-full flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-subtle sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)]"
             >
               <Stars rating={r.rating} />
               <blockquote className="line-clamp-6 text-[15px] leading-relaxed text-zinc-700 dark:text-zinc-300">

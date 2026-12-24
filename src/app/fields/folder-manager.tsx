@@ -42,12 +42,12 @@ export function FolderManager({ initialFolders }: { initialFolders: Folder[] }) 
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-2">
+    <div className="flex max-w-3xl flex-col gap-4">
+      <ul className="flex flex-col">
         {folders.map((folder) => (
           <li
             key={folder.id}
-            className="flex items-center justify-between rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card px-4 py-2"
+            className="flex items-center justify-between border-b border-zinc-100 py-2.5 dark:border-subtle"
           >
             <span className="text-zinc-900 dark:text-zinc-100">{folder.name}</span>
             <button
@@ -63,7 +63,7 @@ export function FolderManager({ initialFolders }: { initialFolders: Folder[] }) 
 
       <form
         onSubmit={handleAdd}
-        className="flex gap-2 rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4"
+        className="flex gap-2 max-w-lg pt-2"
       >
         <input
           type="text"

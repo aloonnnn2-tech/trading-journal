@@ -163,7 +163,7 @@ export default async function TradeDetailPage({
   }));
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
+    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-6 sm:px-8 sm:py-8">
       <Link href="/trades" className="text-sm text-zinc-500 hover:text-zinc-300">
         ← Back to Trades
       </Link>
@@ -186,11 +186,11 @@ export default async function TradeDetailPage({
           The four panels below are reference material. */}
       <TagSuggestionsPanel key={`suggestions-${id}`} tradeId={id} suggestions={suggestions} />
 
-      <section className="flex flex-col gap-2">
+      <section>
         <TradeTimeline key={`timeline-${id}`} replay={replay} />
       </section>
 
-      <section className="flex flex-col gap-2">
+      <section>
         <TradeExcursionPanel
           key={`excursion-${id}`}
           excursion={excursion}
@@ -204,7 +204,7 @@ export default async function TradeDetailPage({
       </section>
 
       {overallRules.ready && (
-        <section className="flex flex-col gap-2">
+        <section>
           <OverallRulesPanel
             key={`overall-rules-${id}`}
             checks={overallRules.checks}
@@ -214,7 +214,7 @@ export default async function TradeDetailPage({
         </section>
       )}
 
-      <section className="flex flex-col gap-2">
+      <section>
         <PlanAdherencePanel
           key={`plan-adherence-${id}`}
           adherences={adherences}
@@ -234,7 +234,7 @@ export default async function TradeDetailPage({
         initialStale={aiReview ? isTradeReviewStale(aiReview, trade) : false}
         initialThread={reviewThread}
       />
-      <section className="flex flex-col gap-2">
+      <section>
         <TradeHistoryPanel key={`trade-history-${id}`} tradeId={id} />
       </section>
     </div>

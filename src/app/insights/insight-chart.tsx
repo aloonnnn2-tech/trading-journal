@@ -7,7 +7,7 @@ import { CHART, TICK, TOOLTIP_STYLE } from "@/lib/theme/colors";
 // Bars run sideways so every one keeps its label at any width: upright, the
 // axis dropped names that didn't fit (a seven-emotion chart on a phone).
 //
-// The highlighted segment wears the accent; the comparison bars sit in the
+// The highlighted segment wears the ink colour; the comparison bars sit in the
 // de-emphasis neutral so the story bar is the only loud thing on the card.
 export function InsightChart({
   data,
@@ -49,7 +49,7 @@ export function InsightChart({
         />
         <Bar dataKey="winRatePercent" radius={[0, 3, 3, 0]} maxBarSize={16} isAnimationActive={false}>
           {chartData.map((d) => (
-            <Cell key={d.label} fill={d.label === highlightLabel ? CHART.accent : CHART.ref} />
+            <Cell key={d.label} fill={d.label === highlightLabel ? "var(--color-foreground)" : CHART.ref} />
           ))}
         </Bar>
       </BarChart>

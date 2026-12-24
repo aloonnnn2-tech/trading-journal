@@ -1,3 +1,4 @@
+import { Page } from "@/components/ui/Page";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { getUserSettings } from "@/lib/settings/queries";
@@ -25,24 +26,15 @@ export default async function GoalsPage() {
   ]);
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <div>
-        <h1
-            data-tour-id="tour-goals"
-            className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
-          >
-          Goals
-        </h1>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          Commitments measured from your own trades. Every goal here is something the app can
-          count. Nothing is ticked off by hand, and nothing is scored by guesswork.
-        </p>
-      </div>
-
+    <Page
+      title="Goals"
+      tourId="tour-goals"
+      description="Commitments measured from your own trades. Every goal here is something the app can count. Nothing is ticked off by hand, and nothing is scored by guesswork."
+    >
       <GoalManager
         initialProgress={progress}
         mistakeLabels={mistakes.summaries.map((s) => s.label)}
       />
-    </div>
+    </Page>
   );
 }

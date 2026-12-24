@@ -1,3 +1,4 @@
+import { Page } from "@/components/ui/Page";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
@@ -117,10 +118,11 @@ export default async function TradesPage({
   const buildHref = (overrides: Partial<TradesSearchParams>) => tradesHref(params, overrides);
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Trades</h1>
-        {/* Phones add trades, import and export from the tab bar instead. */}
+    <Page
+      title="Trades"
+      className="!gap-6"
+      action={
+        // Phones add trades, import and export from the tab bar instead.
         <div className="hidden items-center gap-2 sm:flex">
           <Menu label="Import/Export" tourIds={["trades-import", "trades-export"]}>
             <Link href="/trades/import" className={MENU_ITEM}>
@@ -134,8 +136,8 @@ export default async function TradesPage({
             <ScreenshotTradeButton accountBalance={accountBalance} asMenuItem />
           </Menu>
         </div>
-      </div>
-
+      }
+    >
       {/* Phase 4D: an empty journal says how to start it. */}
       {counts.all === 0 && <ImportFirstTrade accountBalance={accountBalance} />}
 
@@ -184,7 +186,7 @@ export default async function TradesPage({
           </PageLink>
         </div>
       </div>
-    </div>
+    </Page>
   );
 }
 
