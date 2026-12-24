@@ -52,7 +52,7 @@ const SHOTS = [
   { route: "/insights",  shot: "edge",           file: "edge",      pad: 14, vw: WIDE },
   { route: "/insights",  shot: "mistakes",       file: "mistakes",  pad: 14, rows: 3 },
   { route: "/analytics", shot: "excursion",      file: "excursion", pad: 14, hide: "button", rows: 2 },
-  { route: "TRADE",      shot: "plan-adherence", file: "plan",      pad: 0  },
+  { route: "TRADE",      shot: "plan-adherence", file: "plan",      pad: 14 },
 ];
 
 // Whole pages for the homepage's "What's included" rows: 1200x750 at 2x, the

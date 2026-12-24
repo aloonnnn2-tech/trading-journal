@@ -54,7 +54,7 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
                   }}
                   className={`rounded-md px-3 py-1.5 text-sm capitalize disabled:opacity-50 ${
                     theme === t
-                      ? "bg-primary text-white dark:text-zinc-950"
+                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950"
                       : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                   }`}
                 >
