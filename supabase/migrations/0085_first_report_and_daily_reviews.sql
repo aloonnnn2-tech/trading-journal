@@ -1,6 +1,6 @@
 -- MANUAL APPLY REQUIRED: paste this file into the Supabase SQL editor and
 -- run it. No Supabase CLI in this project -- migrations are applied by hand.
--- Apply after 0083, and before the code goes live: the app keeps working
+-- Apply after 0084 (trade_lots), and before the code goes live: the app keeps working
 -- without it, but the "Followed your rules?" answers given in the meantime
 -- are not kept, and the daily review stays hidden.
 -- Down:
@@ -75,5 +75,5 @@ notify pgrst, 'reload schema';
 
 -- Self-recording, as every migration since 0040.
 insert into schema_migrations (filename)
-values ('0084_first_report_and_daily_reviews.sql')
+values ('0085_first_report_and_daily_reviews.sql')
 on conflict do nothing;
