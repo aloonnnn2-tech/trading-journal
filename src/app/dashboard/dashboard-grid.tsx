@@ -20,8 +20,6 @@ const SIZE_ICON: Record<WidgetSize, typeof Square> = {
   md: Columns2,
   lg: RectangleHorizontal,
 };
-/** Widgets shown on a phone before "Show all widgets". */
-const PHONE_VISIBLE = 3;
 const SIZE_NAME: Record<WidgetSize, string> = { sm: "Small", md: "Medium", lg: "Large" };
 const NEXT_SIZE: Record<WidgetSize, WidgetSize> = { sm: "md", md: "lg", lg: "sm" };
 const SIZE_SPAN: Record<WidgetSize, string> = {
@@ -32,11 +30,8 @@ const SIZE_SPAN: Record<WidgetSize, string> = {
 
 const WIDGET_TITLES: Record<DashboardWidgetId, string> = {
   performance: "Performance",
-  calendar: "This Month",
-  recent_trades: "Recent Trades",
-  best_worst_setup: "Best / Worst Setup",
-  recent_notes: "Recent Notes",
-  recent_emotions: "Recent Emotions",
+  calendar: "This month",
+  recent_trades: "Recent trades",
 };
 
 // Native HTML5 drag-and-drop for reordering + a 3-state size cycle button
@@ -65,8 +60,6 @@ export function DashboardGrid({
     },
     [],
   );
-
-  const [showAllOnPhone, setShowAllOnPhone] = useState(false);
 
   function persist(next: DashboardLayout) {
     if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
@@ -104,17 +97,14 @@ export function DashboardGrid({
   }
 
   return (
-    <div className="grid gap-4 lg:grid-flow-dense lg:grid-cols-6">
+    <div className="pane-row grid flex-1 content-start lg:grid-flow-dense lg:grid-cols-6">
       {saveFailed && (
-        <p role="status" className="col-span-full text-xs text-loss">
+        <p role="status" className="col-span-full px-4 py-2 text-xs text-loss sm:px-5">
           Layout changes couldn&apos;t be saved. They&apos;ll revert on reload. Check your connection and move a widget again to retry.
         </p>
       )}
-      {layout.order.map((id, index) => {
+      {layout.order.map((id) => {
         const size = layout.sizes[id] ?? "md";
-        // Phones show the first few widgets in the user's own order; the rest
-        // wait behind "Show all widgets" below, instead of a long scroll.
-        const foldedOnPhone = !showAllOnPhone && index >= PHONE_VISIBLE;
         return (
           <motion.div
             key={id}
@@ -125,13 +115,13 @@ export function DashboardGrid({
             onDragEnd={() => setDraggingId(null)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => reorder(id)}
-            whileDrag={{ scale: 1.01, boxShadow: "0 16px 40px -16px rgba(0,0,0,0.4)" }}
-            className={`${SIZE_SPAN[size]} ${foldedOnPhone ? "hidden sm:block" : ""} rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4 sm:p-5 shadow-[0_1px_2px_rgba(28,27,24,0.05)] ${
+            whileDrag={{ scale: 1.01, zIndex: 10 }}
+            className={`${SIZE_SPAN[size]} min-w-0 ${
               draggingId === id ? "opacity-50" : ""
             }`}
           >
-            <div className="mb-4 flex cursor-move items-center justify-between">
-              <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+            <div className="flex min-h-10 cursor-move items-center justify-between border-b border-subtle bg-band-raised px-4 sm:px-5">
+              <h2 className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-50">
                 {WIDGET_TITLES[id]}
               </h2>
               <button
@@ -147,19 +137,10 @@ export function DashboardGrid({
                 })()}
               </button>
             </div>
-            {widgets[id]}
+            <div className="px-4 py-4 sm:px-5">{widgets[id]}</div>
           </motion.div>
         );
       })}
-      {!showAllOnPhone && layout.order.length > PHONE_VISIBLE && (
-        <button
-          type="button"
-          onClick={() => setShowAllOnPhone(true)}
-          className="rounded-lg border border-zinc-300 py-2.5 text-sm text-zinc-700 dark:border-zinc-700 dark:text-zinc-200 sm:hidden"
-        >
-          Show all widgets ({layout.order.length - PHONE_VISIBLE} more)
-        </button>
-      )}
     </div>
   );
 }

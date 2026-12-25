@@ -70,16 +70,17 @@ test("a closed trade logged from Quick trade counts everywhere, with no moved st
 
   await page.waitForURL(new RegExp(`/trades/${trade.id}`), { timeout: 60_000 });
 
-  // Dashboard: counted, with a win rate, and nothing left to explain.
+  // Dashboard: counted, and nothing left to explain.
   await page.goto("/dashboard");
-  await expect(page.getByText("100%").first()).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText(/^1 closed trade,/)).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/no exit date/)).toHaveCount(0);
 
-  // Analytics has the trade.
+  // Analytics has the trade, with a win rate.
   await page.goto("/analytics");
   await expect(page.getByRole("heading", { name: "Analytics" })).toBeVisible({ timeout: 30_000 });
   await expect(page.getByText(/no exit date/)).toHaveCount(0);
   await expect(page.getByText("No closed trades yet.")).toHaveCount(0);
+  await expect(page.getByText("100%").first()).toBeVisible();
 
   // Setting the stop while creating the trade is not a moved stop.
   await page.goto("/insights");
@@ -87,6 +88,8 @@ test("a closed trade logged from Quick trade counts everywhere, with no moved st
   // The empty state's own sentence mentions "moved stops", so the check is
   // that the page counted the trade and found nothing, not that the words
   // are absent.
+  // The count is in the pane's explanation, behind its (i).
+  await page.locator('[data-shot="mistakes"]').getByRole("button", { name: "What is this?" }).click();
   await expect(page.getByText("Recurring errors across your 1 closed trade.", { exact: false })).toBeVisible();
   await expect(page.getByText(/No mistakes found yet/)).toBeVisible();
 });

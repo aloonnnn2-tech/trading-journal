@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Folder } from "@/lib/folders/types";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 
 export function FolderManager({ initialFolders }: { initialFolders: Folder[] }) {
   const router = useRouter();
@@ -42,12 +42,12 @@ export function FolderManager({ initialFolders }: { initialFolders: Folder[] }) 
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <ul className="flex flex-col gap-2">
+    <div className="flex max-w-3xl flex-col gap-4">
+      <ul className="flex flex-col">
         {folders.map((folder) => (
           <li
             key={folder.id}
-            className="flex items-center justify-between rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card px-4 py-2"
+            className="flex items-center justify-between border-b border-zinc-100 py-2.5 dark:border-subtle"
           >
             <span className="text-zinc-900 dark:text-zinc-100">{folder.name}</span>
             <button
@@ -63,7 +63,7 @@ export function FolderManager({ initialFolders }: { initialFolders: Folder[] }) 
 
       <form
         onSubmit={handleAdd}
-        className="flex gap-2 rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-4"
+        className="flex gap-2 max-w-lg pt-2"
       >
         <input
           type="text"
@@ -75,7 +75,7 @@ export function FolderManager({ initialFolders }: { initialFolders: Folder[] }) 
         <button
           type="submit"
           disabled={loading || !name.trim()}
-          className="shrink-0 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+          className="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
         >
           {loading ? "Adding..." : "+ Add"}
         </button>

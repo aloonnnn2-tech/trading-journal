@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Users, UserPlus, Activity, CalendarDays, TrendingUp, Clock, Eye } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { recordAudit } from "@/lib/admin/audit";
@@ -20,12 +19,13 @@ import { getHeardFromByUser } from "@/lib/onboarding/heard-from-admin";
 import { summarizeHeardFrom, type HeardFromSummary } from "@/lib/onboarding/heard-from";
 import { HeardFromChart } from "./heard-from-chart";
 import { StatCard } from "@/components/ui/StatCard";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
 import { AdminTabs } from "../admin-tabs";
 import { UsageLineChart } from "./usage-line-chart";
 import { FeatureUsageChart } from "./feature-usage-chart";
 import { VisitsLineChart } from "./visits-line-chart";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Views and signups over the trailing N days of the series, and the share of
 // visits that became an account. A refresh counts as a view, so this is a
@@ -115,17 +115,15 @@ export default async function AdminAnalyticsPage() {
               ? `${overview.excludedCount} test/demo account${overview.excludedCount === 1 ? "" : "s"} hidden`
               : undefined
           }
-          icon={Users}
         />
-        <StatCard label="Signups today" value={String(overview.signupsToday)} icon={UserPlus} />
-        <StatCard label="DAU" value={String(overview.dau)} icon={Activity} />
-        <StatCard label="WAU" value={String(overview.wau)} icon={CalendarDays} />
-        <StatCard label="MAU" value={String(overview.mau)} icon={TrendingUp} />
+        <StatCard label="Signups today" value={String(overview.signupsToday)} />
+        <StatCard label="DAU" value={String(overview.dau)} />
+        <StatCard label="WAU" value={String(overview.wau)} />
+        <StatCard label="MAU" value={String(overview.mau)} />
         <StatCard
           label="Avg time today"
           value={formatDuration(overview.avgSessionSecondsToday)}
           hint={`Median ${formatDuration(overview.medianSessionSecondsToday)}`}
-          icon={Clock}
         />
       </StaggerGrid>
 
@@ -138,38 +136,38 @@ export default async function AdminAnalyticsPage() {
         </p>
       </div>
       <StaggerGrid className="grid gap-3 sm:grid-cols-3">
-        <StatCard label="Views today" value={String(today.views)} hint={funnelHint(today)} icon={Eye} />
-        <StatCard label="Views, 7 days" value={String(week.views)} hint={funnelHint(week)} icon={Eye} />
-        <StatCard label="Views, 30 days" value={String(month.views)} hint={funnelHint(month)} icon={Eye} />
+        <StatCard label="Views today" value={String(today.views)} hint={funnelHint(today)} />
+        <StatCard label="Views, 7 days" value={String(week.views)} hint={funnelHint(week)} />
+        <StatCard label="Views, 30 days" value={String(month.views)} hint={funnelHint(month)} />
       </StaggerGrid>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card hoverable={false}>
-          <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+        <Panel>
+          <PanelTitle className="mb-4">
             Homepage views &amp; signups, last 30 days
-          </h2>
+          </PanelTitle>
           <VisitsLineChart data={publicViews} />
-        </Card>
+        </Panel>
 
-        <Card hoverable={false}>
-          <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+        <Panel>
+          <PanelTitle className="mb-4">
             Signups &amp; active users, last 30 days
-          </h2>
+          </PanelTitle>
           <UsageLineChart data={usageSeries} />
-        </Card>
+        </Panel>
 
-        <Card hoverable={false}>
-          <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+        <Panel>
+          <PanelTitle className="mb-4">
             Feature usage, last 30 days
-          </h2>
+          </PanelTitle>
           <FeatureUsageChart data={featureUsage} />
-        </Card>
+        </Panel>
       </div>
 
-      <Card hoverable={false}>
-        <h2 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+      <Panel>
+        <PanelTitle className="mb-1">
           How did you hear about us?
-        </h2>
+        </PanelTitle>
         {heardFrom === null ? (
           <p className="text-sm text-zinc-500">Couldn&apos;t load the answers right now.</p>
         ) : (
@@ -191,18 +189,18 @@ export default async function AdminAnalyticsPage() {
             )}
           </>
         )}
-      </Card>
+      </Panel>
 
-      <Card hoverable={false}>
-        <h2 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+      <Panel>
+        <PanelTitle className="mb-4">
           Weekly retention
-        </h2>
+        </PanelTitle>
         {retention.length === 0 ? (
           <p className="text-sm text-zinc-500">No cohorts yet.</p>
         ) : (
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+              <tr className="text-xs text-zinc-400 dark:text-zinc-500">
                 <th className="py-1.5 text-left font-medium">Cohort week</th>
                 <th className="py-1.5 text-right font-medium">Signed up</th>
                 <th className="py-1.5 text-right font-medium">Back next week</th>
@@ -235,7 +233,7 @@ export default async function AdminAnalyticsPage() {
             </tbody>
           </table>
         )}
-      </Card>
+      </Panel>
     </div>
   );
 }

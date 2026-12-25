@@ -82,13 +82,13 @@ export default function CookiesPage() {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-zinc-200 dark:border-subtle">
-                <th className="py-2 pr-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                <th className="py-2 pr-4 text-xs font-semibold text-zinc-900">
                   Name
                 </th>
-                <th className="py-2 pr-4 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                <th className="py-2 pr-4 text-xs font-semibold text-zinc-900">
                   Kind
                 </th>
-                <th className="py-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+                <th className="py-2 text-xs font-semibold text-zinc-900">
                   What it does
                 </th>
               </tr>
@@ -108,11 +108,6 @@ export default function CookiesPage() {
                   item by name, and these were missing -- two of them since
                   Phase 1C. Keep this in step with every localStorage /
                   sessionStorage key the app writes. */}
-              <Row
-                name="tl-announcement-dismissed"
-                type="Local storage (preference)"
-                purpose="Remembers that you closed the announcement bar on the homepage, so it stays closed. A new announcement shows again."
-              />
               <Row
                 name="tl-waitlist-joined"
                 type="Local storage (preference)"

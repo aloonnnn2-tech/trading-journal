@@ -1,39 +1,29 @@
-function SkeletonCard({ className = "" }: { className?: string }) {
-  return (
-    <div
-      className={`animate-pulse rounded-xl border border-zinc-200 bg-white p-5 shadow-[0_1px_2px_rgba(28,27,24,0.05)] dark:border-subtle dark:bg-card ${className}`}
-    >
-      <div className="h-full w-full rounded-lg bg-zinc-100 dark:bg-zinc-800/60" />
-    </div>
-  );
-}
+const PANELS = ["lg:col-span-6 h-[400px]", "lg:col-span-3 h-80", "lg:col-span-3 h-80"];
 
+// The same frame as the real page: key figures across the top, panels under
+// them, so nothing jumps when the figures land.
 export default function DashboardLoading() {
   return (
     // data-route-loading: tells the guided tour this page is still on its
     // way, so it does not report a step's target as missing while the real
     // page streams in. See pageStillLoading() in tour-overlay.tsx.
-    <div data-route-loading className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="animate-pulse">
-          <div className="h-7 w-40 rounded-md bg-zinc-200 dark:bg-zinc-800" />
-          <div className="mt-2 h-4 w-32 rounded-md bg-zinc-100 dark:bg-zinc-800/60" />
+    <div data-route-loading className="flex w-full flex-1 flex-col">
+      <div className="flex h-12 items-center border-b border-subtle px-4 sm:px-5">
+        <div className="h-4 w-24 animate-pulse rounded bg-zinc-100 dark:bg-zinc-800" />
+      </div>
+      <div className="animate-pulse px-4 py-4 sm:px-5">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 xl:grid-cols-[16rem_12rem_repeat(4,minmax(0,1fr))] xl:gap-x-7">
+          <div className="col-span-2 h-24 rounded-md bg-zinc-100 dark:bg-zinc-800 xl:col-span-1" />
+          <div className="col-span-2 h-16 rounded-md bg-zinc-100 dark:bg-zinc-800 xl:col-span-1" />
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="h-12 rounded-md bg-zinc-100 dark:bg-zinc-800" />
+          ))}
         </div>
-        <div className="h-9 w-28 animate-pulse rounded-lg bg-zinc-200 dark:bg-zinc-800" />
       </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <SkeletonCard key={i} className="h-[92px]" />
+      <div className="grid animate-pulse gap-5 px-4 sm:px-5 lg:grid-cols-6">
+        {PANELS.map((size, i) => (
+          <div key={i} className={`rounded-md bg-zinc-100 dark:bg-zinc-800 ${size}`} />
         ))}
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <SkeletonCard className="h-72 lg:col-span-2" />
-        <SkeletonCard className="h-72" />
-        <SkeletonCard className="h-64" />
-        <SkeletonCard className="h-64" />
-        <SkeletonCard className="h-64" />
       </div>
     </div>
   );

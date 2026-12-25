@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { PROVIDER_LABELS, type AIProviderName } from "@/lib/ai-keys/types";
 
 /**
@@ -35,7 +35,7 @@ export function ProviderConsentCard({
   onCancel: () => void;
 }) {
   return (
-    <Card hoverable={false} className="flex flex-col gap-3 border-amber-500/40">
+    <Panel className="flex flex-col max-w-2xl gap-3 border-l-2 border-amber-500 pl-4">
       <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
         Before this leaves your journal
       </h2>
@@ -49,7 +49,7 @@ export function ProviderConsentCard({
         <button
           onClick={onAccept}
           disabled={saving}
-          className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+          className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
         >
           {saving ? "Saving..." : "I understand. Send it"}
         </button>
@@ -57,6 +57,6 @@ export function ProviderConsentCard({
           Cancel
         </button>
       </div>
-    </Card>
+    </Panel>
   );
 }

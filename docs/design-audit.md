@@ -40,10 +40,49 @@ Make the public homepage (`tradinglenz.netlify.app`) read as a serious, trustwor
   12. final CTA
   13. thin footer
 
+## The unslop redesign (23 Dec 2026, Alon's brief)
+
+Where this section and anything below disagree, this section wins. The rule above (never show anything that isn't true today) still overrides both.
+
+**Homepage**
+- Static: every section is complete in the server HTML. No scroll reveals, carousel, marquee, floating chips or cards, border beams, dot grid, glows or colored shadows.
+- No eyebrow labels, announcement bar or floating review button. The review link is in the footer.
+- One gray scale. The main button (Quick trade, Add trade, and the calls to action on public pages) is solid black, or white in dark mode (`MAIN_BUTTON`; Alon, 25 Dec 2026). Blue is for small things: the other primary buttons, links, the line under the picked tab, the icon of the page you are on, a chart's one line or picked bar, today in the calendar. Never a panel, a heading or a large area; green and red only on P/L figures. No tinted cards.
+- "What's included" is four rows, each a real screenshot labelled as sample data. All four are free features.
+- Free is the main pricing card. The paid plan is a small block with the waitlist form.
+
+**App**
+- **Analytics is laid out like a printed statement** (24 Dec 2026, "go more extreme"), built from `components/ui/Ledger.tsx`. A full-width black band, black in light mode too, carries the headline figures. Under it, sections are split by a 2px rule with a large title. No cards, no rounded boxes, no washes under chart lines.
+- **The app is a window, not a web page** (25 Dec 2026: "every page looks like a website form ... it doesn't feel like it's part of the app", "it should feel like a trading journal, not a page with text"). This replaces the two entries below for signed-in pages:
+  - A side menu with every page in it (icons only from 640 to 1000px, the bottom tab bar on phones), and content that uses the full width. No centred column.
+  - No calendar strip above the pages: Alon had it taken off (25 Dec 2026). The month's calendar is on the Dashboard.
+  - A 48px toolbar (`Page`): page name, its views, its buttons.
+  - Then panes (`Pane`, `PaneRow`) that touch each other, split by hairlines, each with a thin title bar. Put panes side by side when they are short; never a title in the margin with text beside it.
+  - One trade is one sheet from top to bottom: its fields, chart and prices, then what the app makes of it (Alon, 25 Dec 2026: "merge the 2 sides into 1").
+  - Explanations wait behind an (i) in the title bar (`HelpTip`) instead of sitting on the page as text. A result (a score, a count, "kept 4 of 5") is never put there. Lists of comparable things are tables, one line each.
+  - Fields are quiet filled cells (`.field`), with a border only on hover and focus.
+  - `LedgerSection` is for public pages only.
+- **The Dashboard is one sheet.** Key figures run across the top (net P/L, cash, counts, streak, Quick trade); the panels sit under them on the same background, held apart by space, with no boxes, panel colours or dividing lines. Alon picked this over the same sheet with the figures down the side (24 Dec 2026). Rejected before it: a statement layout ("too big, you can barely see anything", then "looks like a reports internet page") and a black account panel with joined, ruled panels ("I don't like the split").
+- The Dashboard has three panels only: performance, calendar, recent trades. Win rate, best/worst setup, recent notes and recent emotions were taken off it at Alon's request (24 Dec 2026).
+- **Every other page follows the same system** (24 Dec 2026, "do it for everything"), signed-in and public. `Page` gives the frame and title, `LedgerSection` a ruled section with its title in the margin (`quiet` for pages of many small ones), `Panel` is a plain unboxed block, and `choice.ts` styles tabs (underline) and form choices (ink outline). Only things that float over the page (menus, dialogs, prompts) keep a box. The homepage has no alternating bands: one sheet, a rule above each section.
+- Status words (Win, Loss, Followed, confidence) are plain text, not pills. Notices are a thin rule at the left, not a tinted box.
+- The performance chart is two plots on one axis: the running total as a plain line, and each day's result as green/red bars under it.
+- Net P/L shrinks to fit the panel and is never cut.
+- Calendar days show their amount in whole dollars; the exact figure is in the tooltip and under the grid when tapped.
+- Panel titles are sentence-case headings (`PanelTitle`), with no decorative icon.
+- Trades has one "Add trade" menu, one "Import/Export" menu and one "Filters" menu, with active filters as removable chips.
+- A trade with no ticker reads "No ticker yet" (`Ticker`).
+
+**Figures, everywhere**
+- They go through `Num`: Geist Mono, tabular digits, lighter decimals. Words stay in Inter.
+- A figure's color comes from its own sign (`Num signed`), never from which box it sits in. Zero has no color.
+
+**Homepage screenshots** come from `scripts/capture-marketing-shots.mjs`. With `--dev` it and `scripts/seed-demo-account.mjs` use the DEV project, so retaking them never touches the live database. If the figures change, update the alt text in `FeatureTour.tsx`.
+
 ## What to keep
 
 - The copy tone. It's specific and honest, and no competitor matches it. Don't rewrite existing copy unless a task says to.
-- FREE/PAID labels on every feature.
+- Paid features say so in plain text ("Part of the paid plan, coming soon"). *(Until 23 Dec 2026: FREE/PAID badges on every feature.)*
 - A single CTA wording everywhere: **"Start journaling free"**.
 - The dark neutral base, one blue accent, Inter + Geist Mono.
 - The demo-data caption ("Figures come from the demo account, so they are seeded rather than anyone's real trading history").
@@ -73,12 +112,12 @@ Add these as CSS variables in the global stylesheet (and in the Tailwind theme, 
 | Profit / Loss | `#10B981` / `#F87171` | keep |
 | H1 (desktop) | 600 weight | 56–64px, weight 700, letter-spacing −2% |
 | H2 (desktop) | 30px / 600 | 36–40px, weight 700 |
-| Eyebrow labels | Geist Mono caps | keep; use on every section |
+| Eyebrow labels | none | removed 23 Dec 2026 |
 | Numbers | mixed | Geist Mono, `font-variant-numeric: tabular-nums`, always with thousands separators |
 | Buttons | 8px + one pill | 8px everywhere |
 | Motion | long fade-ins | ≤250ms, content visible by default, none under `prefers-reduced-motion: reduce` |
 
-Headlines have exactly one colored keyword or phrase in accent blue, never more.
+Headlines are one color. *(Until 23 Dec 2026: one keyword in accent blue.)*
 
 Section backgrounds alternate `#101010` / `#161615`. The final CTA band uses `#0E1A2E`.
 

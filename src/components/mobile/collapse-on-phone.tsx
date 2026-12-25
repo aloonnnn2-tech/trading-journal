@@ -31,11 +31,11 @@ export function CollapseOnPhone({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center justify-between rounded-lg border border-zinc-300 px-3 py-2.5 text-sm text-zinc-700 dark:border-zinc-700 dark:text-zinc-200 sm:hidden"
+        className="flex w-full items-center justify-between bg-band-raised px-4 py-3 text-left text-sm text-zinc-700 dark:text-zinc-200 sm:hidden"
       >
         <span>
           {label}
-          {activeCount > 0 && <span className="ml-2 rounded-full bg-primary/15 px-2 py-0.5 text-xs text-primary">{activeCount} on</span>}
+          {activeCount > 0 && <span className="ml-2 text-xs text-zinc-500">{activeCount} on</span>}
         </span>
         <ChevronDown className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} />
       </button>

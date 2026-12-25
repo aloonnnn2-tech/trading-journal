@@ -1,4 +1,4 @@
-import { Card } from "@/components/ui/Card";
+import { Pane } from "@/components/ui/Pane";
 import type { Replay, ReplayEvent } from "@/lib/replay/build";
 
 // The chronological record of one trade.
@@ -15,7 +15,7 @@ const DOT: Record<ReplayEvent["kind"], string> = {
   created: "bg-zinc-400 dark:bg-zinc-600",
   entry: "bg-primary",
   change: "bg-amber-500",
-  exit: "bg-profit",
+  exit: "bg-primary",
 };
 
 function when(iso: string): string {
@@ -31,23 +31,21 @@ function when(iso: string): string {
 
 export function TradeTimeline({ replay }: { replay: Replay }) {
   return (
-    <Card standalone={false} className="flex flex-col gap-3">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-        Timeline
-      </h2>
+    <Pane title="Timeline">
 
-      <ol className="flex flex-col">
+      {/* Down the page on a phone, across it once there is room. */}
+      <ol className="flex flex-col lg:flex-row lg:flex-wrap lg:gap-x-10">
         {replay.events.map((event, i) => (
           <li key={`${event.kind}-${event.at}-${i}`} className="flex gap-3">
             {/* The rail: a dot per event, with a line joining all but the last. */}
             <div className="flex flex-col items-center">
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${DOT[event.kind]}`} />
               {i < replay.events.length - 1 && (
-                <span className="w-px flex-1 bg-zinc-200 dark:bg-subtle" />
+                <span className="w-px flex-1 bg-zinc-200 lg:hidden dark:bg-subtle" />
               )}
             </div>
 
-            <div className="flex-1 pb-4">
+            <div className="flex-1 pb-4 lg:pb-1">
               <p className="text-sm text-zinc-900 dark:text-zinc-100">
                 {event.label}
                 {event.from !== undefined && event.to !== undefined && (
@@ -93,6 +91,6 @@ export function TradeTimeline({ replay }: { replay: Replay }) {
           to replay.
         </p>
       </div>
-    </Card>
+    </Pane>
   );
 }

@@ -41,7 +41,7 @@ export default async function ConfirmPage({
 
   return (
     <div data-v2-page="auth" className="flex flex-1 flex-col items-center justify-center px-6 py-16">
-      <div className="flex w-full max-w-sm flex-col items-start gap-3 rounded-xl border border-zinc-200 bg-white p-8 shadow-[0_1px_2px_rgba(28,27,24,0.05)] dark:border-subtle dark:bg-card">
+      <div className="flex w-full max-w-sm flex-col items-start gap-3 border-t-2 border-zinc-900 pt-6 dark:border-zinc-100">
         <BrandMark className="h-8 w-8" />
         {token_hash && type ? (
           <form method="post" action="/auth/confirm/verify" className="flex w-full flex-col items-start gap-3">

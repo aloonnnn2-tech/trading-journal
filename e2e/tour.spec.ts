@@ -189,15 +189,13 @@ test.describe("never guesses, never moves the page", () => {
     await expect(page).toHaveURL(/\/insights/);
   });
 
-  test("below 1000px, a Setup page is reached through the account menu", async ({ page }) => {
+  test("below 1000px, a Setup page is an icon in the side menu", async ({ page }) => {
     await page.setViewportSize({ width: 900, height: 800 });
     await signIn(page, fresh);
     // Resume the full-toolkit tour at its Commissions stop.
     await page.evaluate(() => localStorage.setItem("tl-tour", JSON.stringify({ tour: "features", step: 6 })));
     await page.reload();
     await page.getByRole("button", { name: "Resume" }).click({ timeout: 30_000 });
-    await expect(card(page)).toContainText("Open the account menu", { timeout: 15_000 });
-    await page.getByRole("button", { name: "Account menu" }).click();
     await expect(card(page)).toContainText("Click Commissions in the menu", { timeout: 10_000 });
     await page.locator('[data-tour-id="nav-commissions"]').filter({ visible: true }).first().click();
     await expect(card(page)).toContainText("Fees, so P/L is always net", { timeout: 30_000 });

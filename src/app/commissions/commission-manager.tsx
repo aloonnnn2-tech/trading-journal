@@ -1,5 +1,6 @@
 "use client";
 
+import { Pane, PaneBody, PaneRow } from "@/components/ui/Pane";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plus, RefreshCw } from "lucide-react";
@@ -148,7 +149,7 @@ export function CommissionManager({
 
   if (view.kind === "add") {
     return (
-      <AddFees
+      <PaneBody><AddFees
         onCancel={() => setView({ kind: "list" })}
         onCreateOwn={() => setView({ kind: "form", editing: null, initial: BLANK_FORM, title: "Create my own fee" })}
         onPickTemplate={(tpl) =>
@@ -166,13 +167,13 @@ export function CommissionManager({
             }),
           })
         }
-      />
+      /></PaneBody>
     );
   }
 
   if (view.kind === "form") {
     return (
-      <FeeEditor
+      <PaneBody><FeeEditor
         key={view.editing?.id ?? view.initial.preset_id ?? "new"}
         initial={view.initial}
         title={view.title}
@@ -181,25 +182,27 @@ export function CommissionManager({
         error={formError}
         onSave={save}
         onCancel={() => setView(view.editing ? { kind: "list" } : { kind: "add" })}
-      />
+      /></PaneBody>
     );
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between gap-4">
-        <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Your fees</h2>
+    <PaneRow columns="main" className="flex-1">
+      <Pane
+        title="Your fees"
+        action={
         <button
           type="button"
           data-tour-id="commissions-add"
           onClick={() => setView({ kind: "add" })}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110 dark:text-zinc-950"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1 text-[13px] font-medium text-white hover:brightness-110 dark:text-zinc-950"
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} /> Add fees
         </button>
-      </div>
+        }
+      >
 
-      <FormError className="rounded-lg border border-loss/30 bg-loss/5 px-3 py-2">{error}</FormError>
+      <FormError className="empty:hidden">{error}</FormError>
 
       <FeeList
         rules={rules}
@@ -209,27 +212,27 @@ export function CommissionManager({
         onMove={move}
         onEdit={(rule) => setView({ kind: "form", editing: rule, initial: formFromRule(rule), title: `Edit "${rule.name}"` })}
       />
+      </Pane>
 
+      <div className="panes flex min-w-0 flex-col">
       <MonthlyCosts initial={monthlyCosts} takenCounts={takenCounts} />
 
-      <div className="flex flex-col gap-3 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card sm:flex-row sm:items-center sm:justify-between sm:p-5">
-        <div>
-          <p className="font-semibold text-zinc-900 dark:text-zinc-50">Trades you logged before</p>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-            Changing fees only affects new and edited trades. Apply them to your older trades too?
-          </p>
-          {recalcMessage && <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">{recalcMessage}</p>}
-        </div>
+      <Pane
+        title="Trades you logged before"
+        description="Changing fees only affects new and edited trades. Apply them to your older trades too?"
+      >
+          {recalcMessage && <p className="text-sm text-zinc-700 dark:text-zinc-300">{recalcMessage}</p>}
         <button
           type="button"
           onClick={recalculate}
           disabled={recalc === "running"}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 px-4 py-2.5 text-sm text-zinc-800 hover:border-zinc-500 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-100"
+          className="inline-flex w-fit shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 px-4 py-2.5 text-sm text-zinc-800 hover:border-zinc-500 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-100"
         >
           <RefreshCw className={`h-4 w-4 ${recalc === "running" ? "animate-spin" : ""}`} />
           {recalc === "running" ? "Updating…" : "Update old trades"}
         </button>
+      </Pane>
       </div>
-    </div>
+    </PaneRow>
   );
 }

@@ -11,10 +11,10 @@ export function ImportFirstTrade({ accountBalance }: { accountBalance: number | 
   return (
     <section
       aria-labelledby="import-first-trade"
-      className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-3 border-y border-zinc-200 py-5 dark:border-subtle sm:flex-row sm:items-center sm:justify-between"
     >
       <div>
-        <h2 id="import-first-trade" className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+        <h2 id="import-first-trade" className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
           Import your first trade
         </h2>
         <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">

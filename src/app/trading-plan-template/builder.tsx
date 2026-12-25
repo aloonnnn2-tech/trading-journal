@@ -2,7 +2,7 @@
 
 import { useId, useState } from "react";
 import { Printer } from "lucide-react";
-import { CARD } from "@/components/landing/calculator-fields";
+import { CALCULATOR, COLUMN } from "@/components/landing/calculator-fields";
 import { CopyButton } from "@/components/landing/copy-button";
 import { examplePlan, formatPlanText, PLAN_SECTIONS, type PlanValues } from "@/lib/free-tools/trading-plan";
 
@@ -18,7 +18,7 @@ const INPUT =
   "mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base text-zinc-900 outline-none transition-colors placeholder:text-zinc-400 focus:border-primary focus:ring-1 focus:ring-primary dark:border-subtle dark:bg-deep dark:text-zinc-50 dark:placeholder:text-zinc-600";
 
 const SMALL_BUTTON =
-  "inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:border-primary hover:text-primary dark:border-subtle dark:text-zinc-400";
+  "inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:border-zinc-500 dark:border-subtle dark:text-zinc-400";
 
 export function TradingPlanBuilder() {
   const [name, setName] = useState("");
@@ -28,8 +28,8 @@ export function TradingPlanBuilder() {
   const set = (key: string, value: string) => setValues((v) => ({ ...v, [key]: value }));
 
   return (
-    <div className="grid gap-6 md:grid-cols-2 print:block">
-      <form onSubmit={(e) => e.preventDefault()} className={`${CARD} print:hidden`} aria-label="Your trading plan">
+    <div className={`${CALCULATOR} print:block print:border-0 print:pt-0`}>
+      <form onSubmit={(e) => e.preventDefault()} className={`${COLUMN} print:hidden`} aria-label="Your trading plan">
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setValues(examplePlan())} className={SMALL_BUTTON}>
             Fill in an example
@@ -55,7 +55,7 @@ export function TradingPlanBuilder() {
 
         {PLAN_SECTIONS.map((section) => (
           <fieldset key={section.heading} className="flex flex-col gap-4">
-            <legend className="mb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+            <legend className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
               {section.heading}
             </legend>
             {section.fields.map((field) => {
@@ -85,10 +85,10 @@ export function TradingPlanBuilder() {
 
       <section
         aria-label="Plan preview"
-        className={`${CARD} md:sticky md:top-20 md:self-start print:border-0 print:bg-white print:p-0 print:**:text-black`}
+        className={`${COLUMN} md:sticky md:top-20 md:self-start print:border-0 print:bg-white print:p-0 print:**:text-black`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
-          <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">Your plan</p>
+          <p className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Your plan</p>
           <div className="flex gap-2">
             {text && <CopyButton text={text} label="Copy as text" />}
             <button type="button" onClick={() => window.print()} className={SMALL_BUTTON} disabled={!text}>
@@ -108,7 +108,7 @@ export function TradingPlanBuilder() {
               if (filled.length === 0) return null;
               return (
                 <div key={section.heading} className="mt-5">
-                  <h3 className="border-b border-zinc-200 pb-1 font-mono text-[11px] uppercase tracking-[0.16em] text-primary dark:border-subtle">
+                  <h3 className="border-b border-zinc-200 pb-1 text-sm font-medium text-zinc-500 dark:border-subtle">
                     {section.heading}
                   </h3>
                   <dl className="mt-2 flex flex-col gap-2.5">
@@ -137,7 +137,7 @@ export function TradingPlanBuilder() {
           </p>
         )}
 
-        <p className="rounded-lg bg-zinc-50 px-3 py-2 text-xs leading-relaxed text-zinc-500 dark:bg-white/5 print:hidden">
+        <p className="text-xs leading-relaxed text-zinc-500 print:hidden">
           Nothing is saved or sent. Copy or print your plan before you leave this page.
         </p>
       </section>

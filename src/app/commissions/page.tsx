@@ -1,3 +1,4 @@
+import { Page } from "@/components/ui/Page";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { countPostings, listMonthlyCosts, takeDueMonthlyCosts } from "@/lib/monthly-costs/queries";
@@ -35,21 +36,17 @@ export default async function CommissionsPage() {
   ].sort((a, b) => a.localeCompare(b));
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
+    <Page
+      title="Commissions"
+      description="What your broker charges. Every trade's profit and loss is recorded after these fees, and each trade shows the price it has to reach to break even."
+    >
       <TrackPageView event="commissions_viewed" />
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Commissions</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-          What your broker charges. Every trade&apos;s profit and loss is recorded after these fees, and each trade shows
-          the price it has to reach to break even.
-        </p>
-      </div>
       <CommissionManager
         initialRules={rules}
         assetTypes={assetTypes}
         monthlyCosts={monthlyCosts}
         takenCounts={takenCounts}
       />
-    </div>
+    </Page>
   );
 }

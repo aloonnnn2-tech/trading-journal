@@ -1,3 +1,5 @@
+import { Ticker } from "@/components/ui/Ticker";
+import { Num } from "@/components/ui/Num";
 import Link from "next/link";
 import { formatMoney } from "@/lib/format/money";
 import type { PeriodAdherence } from "@/lib/overall-rules/month";
@@ -25,7 +27,7 @@ export function RuleAdherenceTable({ adherence, compact = false }: { adherence: 
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+              <tr className="text-xs text-zinc-400 dark:text-zinc-500">
                 <th className="py-1.5 text-left font-medium">Rule</th>
                 <th className="py-1.5 text-right font-medium">Kept</th>
                 {!compact && <th className="py-1.5 text-right font-medium">Avg P/L kept / broken</th>}
@@ -45,21 +47,20 @@ export function RuleAdherenceTable({ adherence, compact = false }: { adherence: 
                       </span>
                     )}
                   </td>
-                  <td className="tnum py-2 text-right font-mono text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                    {m.adherence === null ? "—" : `${m.followed}/${m.followed + m.broken} (${Math.round(m.adherence * 100)}%)`}
+                  <td className="py-2 text-right text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                    <Num>{m.adherence === null ? "—" : `${m.followed}/${m.followed + m.broken} (${Math.round(m.adherence * 100)}%)`}</Num>
                   </td>
                   {!compact && (
-                    <td className="tnum py-2 text-right font-mono text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
-                      {formatMoney(m.followedAvgPl, { sign: "always" })} / {formatMoney(m.brokenAvgPl, { sign: "always" })}
+                    <td className="py-2 text-right text-zinc-600 dark:text-zinc-400 whitespace-nowrap">
+                      <Num signed>{formatMoney(m.followedAvgPl, { sign: "always" })}</Num> /{" "}
+                      <Num signed>{formatMoney(m.brokenAvgPl, { sign: "always" })}</Num>
                     </td>
                   )}
                   <td
-                    className={`tnum py-2 text-right font-mono whitespace-nowrap ${
-                      m.brokenCost == null ? "text-zinc-400" : m.brokenCost > 0 ? "text-loss" : "text-profit"
-                    }`}
+                    className="whitespace-nowrap py-2 text-right text-zinc-600 dark:text-zinc-400"
                     title={m.brokenCost == null ? "Only exit rules have a cost: selling on time vs what you got." : undefined}
                   >
-                    {m.brokenCost == null ? "—" : formatMoney(-m.brokenCost, { sign: "always" })}
+                    <Num signed>{m.brokenCost == null ? "—" : formatMoney(-m.brokenCost, { sign: "always" })}</Num>
                   </td>
                 </tr>
               ))}
@@ -72,8 +73,8 @@ export function RuleAdherenceTable({ adherence, compact = false }: { adherence: 
           {rules.flatMap((m) =>
             m.brokenTrades.slice(0, 5).map((b) => (
               <li key={`${m.rule.id}-${b.tradeId}`}>
-                <Link href={`/trades/${b.tradeId}`} className="font-mono text-zinc-700 hover:text-primary dark:text-zinc-300">
-                  {b.ticker || "Trade"}
+                <Link href={`/trades/${b.tradeId}`} className="text-zinc-700 hover:text-primary dark:text-zinc-300">
+                  <Ticker>{b.ticker}</Ticker>
                 </Link>{" "}
                 broke &quot;{m.rule.label}&quot;: {b.summary}
               </li>

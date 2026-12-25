@@ -50,7 +50,7 @@ export function HeardFromModal({ onDone }: { onDone: () => void }) {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="dialog-panel flex w-full max-w-md flex-col items-center gap-4 rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-2xl dark:border-subtle dark:bg-card"
+        className="dialog-panel flex w-full max-w-md flex-col items-center gap-4 rounded-xl border border-zinc-200 bg-white p-8 text-center shadow-2xl dark:border-subtle dark:bg-card"
       >
         <BrandMark className="h-10 w-10" />
         <div>
@@ -69,7 +69,7 @@ export function HeardFromModal({ onDone }: { onDone: () => void }) {
               disabled={busy !== null}
               className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-60 ${
                 busy === option.value
-                  ? "border-primary bg-primary/10 text-primary"
+                  ? "border-primary text-zinc-900 dark:text-zinc-50"
                   : "border-zinc-200 text-zinc-800 hover:border-primary hover:text-primary dark:border-subtle dark:text-zinc-100"
               } ${i === HEARD_FROM_OPTIONS.length - 1 ? "col-span-2" : ""}`}
             >

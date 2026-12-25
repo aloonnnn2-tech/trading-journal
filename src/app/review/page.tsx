@@ -1,9 +1,10 @@
+import { Page } from "@/components/ui/Page";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getUserIdFromHeader } from "@/lib/supabase/auth";
 import { getMyReview } from "@/lib/reviews/queries";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { ReviewForm } from "@/components/reviews/ReviewForm";
 
 // Rate Trading Lenz: reached from the homepage's "Leave a review" button and
@@ -22,18 +23,17 @@ export default async function ReviewPage({ searchParams }: { searchParams: Promi
   const review = await getMyReview(await createClient(), userId);
 
   return (
-    <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Rate Trading Lenz</h1>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          {review
+    <Page
+      title="Rate Trading Lenz"
+      description={
+        review
             ? "Here is your review. Change anything, or remove it."
-            : "1 to 5 stars, and a comment if you like. It helps decide what to improve next."}
-        </p>
-      </div>
-      <Card hoverable={false}>
+            : "1 to 5 stars, and a comment if you like. It helps decide what to improve next."
+      }
+    >
+      <Panel className="max-w-xl">
         <ReviewForm initial={review} source={from === "homepage" ? "homepage" : "account_menu"} />
-      </Card>
-    </div>
+      </Panel>
+    </Page>
   );
 }

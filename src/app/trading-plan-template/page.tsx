@@ -43,7 +43,7 @@ export default function TradingPlanTemplatePage() {
       <JsonLd data={JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero kicker="Free template" title="Trading plan template">
+      <FreeToolHero title="Trading plan template">
         Answer a few questions about what you trade, how much you risk and the rules you follow, and
         get a clean one-page trading plan to print, save as a PDF or copy into your notes. Start from
         the example if a blank page is hard. No sign-up.

@@ -1,5 +1,6 @@
 "use client";
 
+import { choiceClass } from "@/components/ui/choice";
 import { useMemo, useState } from "react";
 import { Trash2 } from "lucide-react";
 import { FormError } from "@/components/form-error";
@@ -22,7 +23,7 @@ import type { EntryTemplate, OverallRule, OverallRuleKind, RuleDirection } from 
 // review only, and the form says so.
 
 const inputClass =
-  "rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+  "border px-2 py-1.5 text-sm text-zinc-900 outline-none dark:text-zinc-100 field rounded-md";
 
 const KINDS: { value: OverallRuleKind; label: string; hint: string }[] = [
   { value: "ma_exit", label: "Moving-average exit", hint: "Checked against real daily closes while the trade was open." },
@@ -234,11 +235,11 @@ export function OverallRulesManager({
           and every trade shows whether you kept them. Each month&apos;s report adds it up.
         </p>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col">
           {rules.map((rule) => (
             <li
               key={rule.id}
-              className="flex items-center justify-between gap-3 rounded-lg border border-zinc-200 px-3 py-2 dark:border-subtle"
+              className="flex items-center justify-between gap-3 border-b border-zinc-100 py-2.5 dark:border-subtle"
             >
               <div className="min-w-0">
                 <span
@@ -248,12 +249,12 @@ export function OverallRulesManager({
                 >
                   {rule.label}
                 </span>
-                <span className="ml-2 inline-block rounded-full bg-zinc-500/10 px-2 py-0.5 text-[11px] text-zinc-500">
+                <span className="ml-2 inline-block text-xs text-zinc-500">
                   {KIND_BADGE[rule.kind]}
                   {rule.direction !== "both" ? ` · ${rule.direction}s only` : ""}
                 </span>
                 {!rule.enabled && (
-                  <span className="ml-2 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] text-amber-500">off</span>
+                  <span className="ml-2 text-xs text-amber-600 dark:text-amber-400">off</span>
                 )}
               </div>
               <div className="flex shrink-0 items-center gap-3">
@@ -275,7 +276,7 @@ export function OverallRulesManager({
             type="button"
             onClick={checkAll}
             disabled={checking}
-            className="rounded-full border border-zinc-300 px-4 py-1.5 text-sm text-zinc-700 hover:border-zinc-500 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200"
+            className="rounded-lg border border-zinc-300 px-4 py-1.5 text-sm text-zinc-700 hover:border-zinc-500 disabled:opacity-50 dark:border-zinc-700 dark:text-zinc-200"
           >
             {checking ? "Checking…" : "Check all my trades"}
           </button>
@@ -285,7 +286,7 @@ export function OverallRulesManager({
         </div>
       )}
 
-      <div className="flex flex-col gap-3 border-t border-zinc-200 pt-4 dark:border-subtle">
+      <div className="flex flex-col gap-3 pt-2">
         <h3 className="text-sm font-semibold text-zinc-700 dark:text-zinc-300">Add a rule</h3>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="Kind of rule">
           {KINDS.map((k) => (
@@ -294,11 +295,7 @@ export function OverallRulesManager({
               type="button"
               aria-pressed={kind === k.value}
               onClick={() => setKind(k.value)}
-              className={`rounded-full border px-3 py-1 text-xs ${
-                kind === k.value
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-zinc-300 text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300"
-              }`}
+              className={choiceClass(kind === k.value)}
             >
               {k.label}
             </button>
@@ -447,7 +444,7 @@ export function OverallRulesManager({
           <button
             onClick={addRule}
             disabled={saving || (kind === "text" && !label.trim())}
-            className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
+            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
           >
             {saving ? "Saving…" : "Add rule"}
           </button>

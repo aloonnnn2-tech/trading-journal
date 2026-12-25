@@ -41,7 +41,7 @@ export function ReviewsTable({ initialReviews }: { initialReviews: AdminReview[]
   const chip = (active: boolean) =>
     `rounded-md border px-2.5 py-1 text-xs ${
       active
-        ? "border-primary bg-primary/10 text-zinc-900 dark:text-zinc-50"
+        ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-50"
         : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
     }`;
 
@@ -72,7 +72,7 @@ export function ReviewsTable({ initialReviews }: { initialReviews: AdminReview[]
           return (
             <li
               key={r.id}
-              className={`rounded-xl border p-4 ${r.featured ? "border-primary/50 bg-primary/[0.04]" : "border-zinc-200 dark:border-subtle"}`}
+              className={`rounded-xl border p-4 ${r.featured ? "border-zinc-900 dark:border-zinc-100" : "border-zinc-200 dark:border-subtle"}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-3">
@@ -107,7 +107,7 @@ export function ReviewsTable({ initialReviews }: { initialReviews: AdminReview[]
                   className={`rounded-lg border px-3 py-1.5 font-medium disabled:cursor-not-allowed disabled:opacity-40 ${
                     r.featured
                       ? "border-primary bg-primary text-white dark:text-zinc-950"
-                      : "border-zinc-300 text-zinc-700 hover:border-primary/60 dark:border-zinc-700 dark:text-zinc-300"
+                      : "border-zinc-300 text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300"
                   }`}
                 >
                   {r.featured ? "On homepage ✓" : "Show on homepage"}

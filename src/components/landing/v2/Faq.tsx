@@ -18,12 +18,12 @@ const jsonLd = JSON.stringify(faqJsonLd()).replace(/</g, "\\u003c");
 export function Faq() {
   return (
     <section id="faq" className="scroll-mt-20">
-      <SectionHeadline kicker="FAQ">Questions worth asking first</SectionHeadline>
-      <div className="mx-auto w-full max-w-3xl px-6 sm:px-10">
-        <div className="divide-y divide-zinc-200 overflow-hidden rounded-xl border border-zinc-200 bg-white dark:divide-subtle dark:border-subtle dark:bg-card">
+      <SectionHeadline>Questions worth asking first</SectionHeadline>
+      <div className="mx-auto w-full max-w-[77rem] px-6 sm:px-10">
+        <div className="max-w-3xl divide-y divide-zinc-200 border-y border-zinc-200 dark:divide-subtle dark:border-subtle">
           {FAQ.map((item) => (
             <details key={item.question} className="group">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left font-medium text-zinc-900 hover:bg-zinc-50 dark:text-zinc-50 dark:hover:bg-white/[0.03] [&::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left font-medium text-zinc-900 hover:text-zinc-600 dark:text-zinc-50 dark:hover:text-zinc-300 [&::-webkit-details-marker]:hidden">
                 {item.question}
                 <ChevronDown
                   aria-hidden
@@ -31,7 +31,7 @@ export function Faq() {
                   strokeWidth={2}
                 />
               </summary>
-              <p className="px-5 pb-5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{item.answer}</p>
+              <p className="max-w-2xl pb-5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{item.answer}</p>
             </details>
           ))}
         </div>

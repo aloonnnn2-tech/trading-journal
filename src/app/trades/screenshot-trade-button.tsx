@@ -9,6 +9,8 @@ import { ALLOWED_IMAGE_TYPES } from "@/lib/images/queries";
 import type { OcrCoreField, ParseResult } from "@/lib/ocr/types";
 import { shouldAutofill } from "@/lib/ocr/types";
 import { ConfidenceBadge } from "@/components/ocr/ConfidenceBadge";
+import { BodyPortal } from "@/components/ui/BodyPortal";
+import { MENU_ITEM } from "@/components/ui/Menu";
 import { FormError } from "@/components/form-error";
 import { useDialog } from "@/lib/a11y/use-dialog";
 import { deriveBatchedMoneyFields } from "@/lib/trades/derive-inputs";
@@ -21,7 +23,7 @@ import { newIdempotencyKey } from "@/lib/http/idempotency-key";
 import { failureMessage } from "@/lib/api/failure-message";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 const labelClass = "mb-1 flex items-center text-xs font-medium text-zinc-500";
 
 type Step = "pick" | "scanning" | "review";
@@ -105,17 +107,24 @@ function toInput(key: OcrCoreField, value: unknown): string {
 export function ScreenshotTradeButton({
   accountBalance = null,
   label = "From screenshot",
+  asMenuItem = false,
 }: {
   accountBalance?: number | null;
   label?: string;
+  asMenuItem?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <button
         onClick={() => setOpen(true)}
-        data-tour-id="trades-screenshot"
-        className="rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-500"
+        // In a menu, the menu's button is the tour's target instead.
+        data-tour-id={asMenuItem ? undefined : "trades-screenshot"}
+        className={
+          asMenuItem
+            ? MENU_ITEM
+            : "rounded-lg border border-zinc-300 dark:border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:border-zinc-500"
+        }
       >
         {label}
       </button>
@@ -505,6 +514,7 @@ export function ScreenshotTradeDialog({
 
   return (
     <>
+      <BodyPortal>
       <AnimatePresence>
         {open && (
           <motion.div
@@ -522,7 +532,7 @@ export function ScreenshotTradeDialog({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.15 }}
-              className="dialog-panel max-h-[92vh] w-full max-w-md overflow-y-auto rounded-2xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-6"
+              className="dialog-panel max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-6"
               onClick={(e) => e.stopPropagation()}
               ref={dialogRef}
               role="dialog"
@@ -554,7 +564,7 @@ export function ScreenshotTradeDialog({
                     <li key={lead} className="flex gap-3">
                       <span
                         aria-hidden="true"
-                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
+                        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-900 dark:bg-white/10 dark:text-zinc-50"
                       >
                         {i + 1}
                       </span>
@@ -746,7 +756,7 @@ export function ScreenshotTradeDialog({
 
                   {result && result.extra.length > 0 && (
                     <div className="rounded-lg bg-zinc-100 dark:bg-zinc-950 px-3 py-2">
-                      <p className="mb-1 text-[10px] uppercase tracking-wide text-zinc-500">Also read (no field to save)</p>
+                      <p className="mb-1 text-xs text-zinc-500">Also read (no field to save)</p>
                       <div className="flex flex-wrap gap-x-3 gap-y-1">
                         {result.extra.map((e) => (
                           <span key={e.key} className="text-[11px] text-zinc-400">
@@ -826,6 +836,7 @@ export function ScreenshotTradeDialog({
           </motion.div>
         )}
       </AnimatePresence>
+      </BodyPortal>
     </>
   );
 }

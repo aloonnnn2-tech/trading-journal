@@ -1,5 +1,9 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
+import { Pane, PaneBody, PaneRow } from "@/components/ui/Pane";
+import { tickerLabel } from "@/lib/trades/ticker-label";
+import { formatR as r } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -11,6 +15,7 @@ import { useMounted } from "@/lib/use-mounted";
 import { formatMoney } from "@/lib/format/money";
 import { RuleAdherenceTable } from "@/components/rules/rule-adherence-table";
 import type { PeriodAdherence } from "@/lib/overall-rules/month";
+import { Num } from "@/components/ui/Num";
 
 // The report document, and the controls for choosing what it covers.
 //
@@ -20,21 +25,16 @@ import type { PeriodAdherence } from "@/lib/overall-rules/month";
 // server rendering path to produce something that typically looks worse than
 // well-marked-up HTML printed by the browser.
 
-function r(value: number | null): string {
-  if (value === null) return "—";
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}R`;
-}
-
 function pct(value: number | null): string {
   return value === null ? "—" : `${(value * 100).toFixed(1)}%`;
 }
 
-function Headline({ label, value }: { label: string; value: string }) {
+function Headline({ label, value, signed }: { label: string; value: string; signed?: boolean }) {
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-wider text-zinc-500">{label}</p>
-      <p className="tnum mt-0.5 font-mono text-lg text-zinc-900 dark:text-zinc-100 print:text-black">
-        {value}
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className="mt-0.5 text-lg text-zinc-900 dark:text-zinc-100 print:text-black">
+        <Num signed={signed}>{value}</Num>
       </p>
     </div>
   );
@@ -70,7 +70,7 @@ function Row({
         {detail && (
           <>
             {" "}
-            <span className="ml-2 font-mono text-xs text-zinc-500">{detail}</span>
+            <span className="ml-2 text-xs text-zinc-500">{detail}</span>
           </>
         )}
       </span>
@@ -106,21 +106,15 @@ export function ReportView({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="panes flex flex-col">
       {/* Controls: on screen only. */}
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-2 sm:px-5 print:hidden">
         {REPORT_PRESETS.filter((p) => p !== "custom").map((p) => (
           <button
             key={p}
             onClick={() => choose(p)}
             aria-busy={pending && choosing === p}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-              pending && choosing === p ? "animate-pulse ring-2 ring-primary/50 " : ""
-            }${
-              preset === p
-                ? "bg-primary text-white dark:text-zinc-950"
-                : "border border-zinc-300 text-zinc-600 hover:border-primary dark:border-zinc-700 dark:text-zinc-400"
-            }`}
+            className={`${tabClass(preset === p)} ${pending && choosing === p ? "animate-pulse" : ""}`}
           >
             {PRESET_LABELS[p]}
           </button>
@@ -128,7 +122,7 @@ export function ReportView({
         <button
           onClick={() => window.print()}
           disabled={!report}
-          className="ml-auto flex items-center gap-1.5 rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
+          className="ml-auto flex items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
         >
           <Printer className="h-3.5 w-3.5" strokeWidth={2} />
           Save as PDF
@@ -136,14 +130,15 @@ export function ReportView({
       </div>
 
       {!report ? (
-        <p className="text-sm text-zinc-500">Pick a period to build a report.</p>
+        <p className="px-4 py-4 text-sm text-zinc-500 sm:px-5">Pick a period to build a report.</p>
       ) : report.tradesAnalysed === 0 ? (
-        <p className="text-sm text-zinc-500">
+        <p className="px-4 py-4 text-sm text-zinc-500 sm:px-5">
           No closed trades in {report.period.label}. A report of an empty period would be a page
           of dashes.
         </p>
       ) : (
-        <article className="flex flex-col gap-5">
+        <article className="panes flex flex-col">
+          <PaneBody className="flex flex-col gap-5 print:px-0">
           <header>
             <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 print:text-black">
               {report.period.label} Trading Report
@@ -156,20 +151,20 @@ export function ReportView({
 
           <section className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <Headline label="Trades" value={String(report.summary.closedCount)} />
-            <Headline label="Net P&L" value={formatMoney(report.summary.totalPL)} />
+            <Headline signed label="Net P&L" value={formatMoney(report.summary.totalPL, { sign: "always" })} />
             <Headline label="Win rate" value={pct(report.summary.winRate)} />
-            <Headline label="Expectancy" value={r(report.summary.expectancy)} />
+            <Headline signed label="Expectancy" value={r(report.summary.expectancy)} />
             <Headline
               label="Profit factor"
               value={report.summary.profitFactor === null ? "—" : report.summary.profitFactor.toFixed(2)}
             />
-            <Headline label="Max drawdown" value={formatMoney(report.summary.maxDrawdown)} />
+            <Headline signed label="Max drawdown" value={formatMoney(report.summary.maxDrawdown)} />
           </section>
+          </PaneBody>
 
-          <section>
-            <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
-              Strategies
-            </h3>
+          <PaneRow className="print:block">
+          <Pane title="Strategies">
+              <div>
             {report.bestStrategy ? (
               <Row
                 label="Best strategy"
@@ -191,12 +186,11 @@ export function ReportView({
                 href={report.worstStrategy.drillDownUrl ?? undefined}
               />
             )}
-          </section>
+            </div>
+          </Pane>
 
-          <section>
-            <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
-              Execution
-            </h3>
+          <Pane title="Execution">
+              <div>
             <Row
               label="Most frequent mistake"
               value={report.biggestMistake?.label ?? "None recorded this period"}
@@ -205,7 +199,7 @@ export function ReportView({
             {report.bestTrade && (
               <Row
                 label="Best trade"
-                value={report.bestTrade.ticker || "—"}
+                value={tickerLabel(report.bestTrade.ticker)}
                 detail={`${formatMoney(report.bestTrade.dollarPL)} · ${r(report.bestTrade.rMultiple)}`}
                 href={`/trades/${report.bestTrade.id}`}
               />
@@ -213,7 +207,7 @@ export function ReportView({
             {report.worstTrade && (
               <Row
                 label="Worst trade"
-                value={report.worstTrade.ticker || "—"}
+                value={tickerLabel(report.worstTrade.ticker)}
                 detail={`${formatMoney(report.worstTrade.dollarPL)} · ${r(report.worstTrade.rMultiple)}`}
                 href={`/trades/${report.worstTrade.id}`}
               />
@@ -226,21 +220,19 @@ export function ReportView({
               label="Longest win / loss streak"
               value={`${report.summary.longestWinStreak} / ${report.summary.longestLossStreak}`}
             />
-          </section>
+            </div>
+          </Pane>
 
           {ruleAdherence && (
-            <section>
-              <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
-                Your rules
-              </h3>
+            <Pane title="Your rules">
+              <div>
               <RuleAdherenceTable adherence={ruleAdherence} />
-            </section>
+              </div>
+            </Pane>
           )}
 
-          <section>
-            <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
-              Risk
-            </h3>
+          <Pane title="Risk">
+              <div>
             <Row
               label="Median risk per trade"
               value={report.risk.median === null ? "Not recorded" : `${report.risk.median.toFixed(2)}%`}
@@ -255,9 +247,12 @@ export function ReportView({
               value={`${report.risk.outliers} trade${report.risk.outliers === 1 ? "" : "s"}`}
               detail="more than 3× your median"
             />
-          </section>
+            </div>
+          </Pane>
 
-          <footer className="border-t border-zinc-200 pt-3 text-xs text-zinc-500 dark:border-subtle print:border-zinc-300">
+          </PaneRow>
+
+          <footer className="px-4 py-4 text-xs text-zinc-500 sm:px-5 print:px-0">
             {/* Every figure traces to a calculation elsewhere in the app --
                 the point of this report existing separately from the AI one. */}
             Generated {mounted ? formatDateTime(report.generatedAt) : "…"} from your own closed trades.

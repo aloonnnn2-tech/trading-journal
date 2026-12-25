@@ -78,7 +78,7 @@ export function WelcomeModal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="dialog-panel flex max-h-[92vh] w-full max-w-md flex-col items-center gap-4 overflow-y-auto rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-2xl dark:border-subtle dark:bg-card"
+        className="dialog-panel flex max-h-[92vh] w-full max-w-md flex-col items-center gap-4 overflow-y-auto rounded-xl border border-zinc-200 bg-white p-8 text-center shadow-2xl dark:border-subtle dark:bg-card"
       >
         <BrandMark className="h-10 w-10" />
         <div>

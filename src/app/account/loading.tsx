@@ -1,4 +1,4 @@
-import { SkeletonCard, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
+import { SkeletonSection, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
 
 // Shown the moment someone clicks through to Account, while the server builds
 // the page. Without it the old page sat there unchanged for up to a second on
@@ -8,9 +8,9 @@ export default function AccountLoading() {
   return (
     <SkeletonPage>
       <SkeletonHeading />
-      <SkeletonCard className="h-32" />
-      <SkeletonCard className="h-48" />
-      <SkeletonCard className="h-32" />
+      <SkeletonSection className="h-32" />
+      <SkeletonSection className="h-48" />
+      <SkeletonSection className="h-32" />
     </SkeletonPage>
   );
 }

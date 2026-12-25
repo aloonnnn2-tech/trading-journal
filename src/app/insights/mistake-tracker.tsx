@@ -1,6 +1,9 @@
+import { Pane } from "@/components/ui/Pane";
+import { Num } from "@/components/ui/Num";
+import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { ShowMoreOnPhone } from "@/components/mobile/show-more-on-phone";
 import { MIN_COMPARISON_SAMPLE, type MistakeSource, type MistakeSummary } from "@/lib/mistakes/analyze";
 
@@ -16,22 +19,21 @@ import { MIN_COMPARISON_SAMPLE, type MistakeSource, type MistakeSummary } from "
 // trades already going against them, so the mistake and the loss share a cause.
 
 const SOURCE_LABELS: Record<MistakeSource, string> = {
-  detected: "detected",
-  rule: "broken rule",
-  tagged: "you tagged it",
+  detected: "Detected",
+  rule: "Broken rule",
+  tagged: "You tagged it",
 };
 
-function formatR(value: number | null): string {
-  if (value === null) return "—";
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}R`;
-}
+// One line per mistake from `sm` up, under one header; on a phone the two
+// figures sit below the name with their own labels.
+const GRID = "sm:grid sm:grid-cols-[minmax(0,1fr)_10rem_10rem_6rem] sm:items-baseline sm:gap-x-4";
 
 function MistakeRow({ summary }: { summary: MistakeSummary }) {
   const { withMistake, withoutMistake, expectancyGap } = summary;
 
   return (
-    <div className="border-t border-zinc-200 py-3 first:border-t-0 first:pt-0 dark:border-subtle">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <div className={`${GRID} border-t border-zinc-200 py-2.5 dark:border-subtle`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 sm:contents">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
             {summary.label}
@@ -39,13 +41,13 @@ function MistakeRow({ summary }: { summary: MistakeSummary }) {
           {summary.sources.map((source) => (
             <span
               key={source}
-              className="rounded-full border border-zinc-300 px-2 py-0.5 text-[10px] uppercase tracking-wider text-zinc-500 dark:border-zinc-700"
+              className="text-xs text-zinc-500"
             >
               {SOURCE_LABELS[source]}
             </span>
           ))}
         </div>
-        <span className="font-mono text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+        <span className="text-sm text-zinc-600 dark:text-zinc-400 sm:order-last sm:text-right">
           {withMistake.trades} trade{withMistake.trades === 1 ? "" : "s"}
         </span>
       </div>
@@ -54,27 +56,27 @@ function MistakeRow({ summary }: { summary: MistakeSummary }) {
         // Withheld, and said so. A gap computed from four trades looks exactly
         // as authoritative as one from four hundred unless the absence is
         // explained.
-        <p className="mt-1.5 text-xs text-zinc-500">
+        <p className="mt-1.5 text-xs text-zinc-500 sm:col-span-2 sm:mt-0">
           Not enough trades on both sides to compare performance yet. Needs at least{" "}
           {MIN_COMPARISON_SAMPLE} with an R multiple in each group.
         </p>
       ) : (
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          <div className="rounded-lg border border-loss/30 bg-loss/5 px-3 py-2">
-            <p className="text-[11px] uppercase tracking-wider text-zinc-500">With this mistake</p>
-            <p className="mt-0.5 font-mono text-sm text-zinc-800 dark:text-zinc-200">
-              {formatR(withMistake.expectancy)}
+        <div className="mt-1.5 grid grid-cols-2 gap-x-8 sm:contents">
+          <div>
+            <p className="text-xs text-zinc-500 sm:hidden">With this mistake</p>
+            <p className="mt-0.5 text-sm text-zinc-800 sm:mt-0 dark:text-zinc-200">
+              <Num signed>{formatR(withMistake.expectancy)}</Num>
               <span className="ml-2 text-xs text-zinc-500">
                 over {withMistake.withR} trade{withMistake.withR === 1 ? "" : "s"}
               </span>
             </p>
           </div>
-          <div className="rounded-lg border border-profit/30 bg-profit/5 px-3 py-2">
-            <p className="text-[11px] uppercase tracking-wider text-zinc-500">
+          <div>
+            <p className="text-xs text-zinc-500 sm:hidden">
               Every other trade
             </p>
-            <p className="mt-0.5 font-mono text-sm text-zinc-800 dark:text-zinc-200">
-              {formatR(withoutMistake.expectancy)}
+            <p className="mt-0.5 text-sm text-zinc-800 sm:mt-0 dark:text-zinc-200">
+              <Num signed>{formatR(withoutMistake.expectancy)}</Num>
               <span className="ml-2 text-xs text-zinc-500">
                 over {countOf(withoutMistake.withR, "trade")}
               </span>
@@ -96,15 +98,10 @@ export function MistakeTracker({
   nothingTagged: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Mistakes
-        </h2>
-        {/* The count is dropped at zero: "across your 0 closed trades" is
-            the sentence every new account was shown. */}
-        <p className="mt-0.5 text-sm text-zinc-500">
-          {tradesAnalysed === 0 ? (
+    <Pane
+      title="Mistakes"
+      description={
+        tradesAnalysed === 0 ? (
             <>
               Recurring errors across your closed trades. Detected from your own data, taken from
               broken plan rules, and tagged by you on the trade form. Nothing to show until you
@@ -116,21 +113,27 @@ export function MistakeTracker({
               {tradesAnalysed === 1 ? "" : "s"}. Detected from your own data, taken from broken
               plan rules, and tagged by you on the trade form.
             </>
-          )}
-        </p>
-      </div>
+          )
+      }
+    >
 
       {summaries.length === 0 ? (
-        <Card hoverable={false} className="text-sm text-zinc-500">
+        <Panel className="text-sm text-zinc-500">
           No mistakes found yet. This fills in as you tag them on a trade, define plan rules on
           the{" "}
           <Link href="/strategies" className="text-primary hover:underline">
             Strategies page
           </Link>
           , or log enough trades for moved stops and oversized positions to be detectable.
-        </Card>
+        </Panel>
       ) : (
-        <Card hoverable={false} className="flex flex-col">
+        <Panel className="flex flex-col">
+          <div className={`${GRID} hidden pb-2 text-xs text-zinc-500`}>
+            <span>Mistake</span>
+            <span>With this mistake</span>
+            <span>Every other trade</span>
+            <span className="text-right">Trades</span>
+          </div>
           <ShowMoreOnPhone count={summaries.length} noun="mistakes" className="flex flex-col">
             {summaries.map((summary) => (
               <MistakeRow key={summary.label} summary={summary} />
@@ -149,8 +152,8 @@ export function MistakeTracker({
               </>
             )}
           </p>
-        </Card>
+        </Panel>
       )}
-    </div>
+    </Pane>
   );
 }

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { MessageSquareReply } from "lucide-react";
 import type { AIProviderName } from "@/lib/ai-keys/types";
 import type { TradeReviewContent } from "@/lib/ai-reviews/schema";
 import { MAX_MESSAGE_CHARS, type ReviewMessage, type ReviewVersion, type Verdict } from "@/lib/ai-reviews/thread-types";
 import { NETWORK_FAILURE } from "@/lib/api/failure-message";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // "Explain a decision or push back" under a trade review (0071). The trader
 // writes why they did something; the AI says whether that holds up, and when
@@ -79,10 +79,9 @@ export function ReviewThread({
 
   return (
     <section aria-label="Discuss this review" className="flex flex-col gap-3 border-t border-zinc-200 pt-3 dark:border-subtle">
-      <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-        <MessageSquareReply className="h-3.5 w-3.5" strokeWidth={2} />
+      <PanelTitle as="h3">
         Explain a decision or push back
-      </h3>
+      </PanelTitle>
       {messages.length === 0 && (
         <p className="text-xs text-zinc-500">
           Tell it why you did something (&ldquo;I exited early because earnings were the next morning&rdquo;). It says
@@ -96,14 +95,14 @@ export function ReviewThread({
           {messages.map((m) =>
             m.role === "user" ? (
               <li key={m.id} className="flex justify-end">
-                <p className="max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-primary/10 px-3.5 py-2 text-sm text-zinc-900 dark:text-zinc-100">
+                <p className="max-w-[90%] whitespace-pre-wrap rounded-lg bg-zinc-100 dark:bg-zinc-800 px-3.5 py-2 text-sm text-zinc-900 dark:text-zinc-100">
                   {m.content}
                 </p>
               </li>
             ) : (
               <li key={m.id} className="flex flex-col gap-1">
                 {m.verdict && (
-                  <span className={`text-[11px] font-semibold uppercase tracking-wide ${VERDICT_TEXT[m.verdict].tone}`}>
+                  <span className={`text-xs font-semibold ${VERDICT_TEXT[m.verdict].tone}`}>
                     {VERDICT_TEXT[m.verdict].label}
                     {m.version_after != null && ` · review updated to version ${m.version_after}`}
                   </span>
@@ -133,7 +132,7 @@ export function ReviewThread({
           <button
             type="submit"
             disabled={!draft.trim() || !keyId || sending}
-            className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
+            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
           >
             {sending ? "Thinking it over…" : "Send"}
           </button>

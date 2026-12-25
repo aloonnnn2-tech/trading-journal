@@ -8,6 +8,7 @@ import type { ConfidenceLevel, PeriodReviewContent } from "@/lib/ai-reviews/sche
 import type { StoredReview } from "@/lib/ai-reviews/types";
 import { formatDate } from "@/lib/dates/format";
 import { useMounted } from "@/lib/use-mounted";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // Renders a validated period review. Same contract as the trade review card:
 // content has already passed periodReviewContentSchema, so nothing here
@@ -20,20 +21,20 @@ import { useMounted } from "@/lib/use-mounted";
 const MAX_PRIORITIES = 3;
 
 const CONFIDENCE_STYLES: Record<ConfidenceLevel, { label: string; className: string }> = {
-  high: { label: "High confidence", className: "border-profit/40 bg-profit/10 text-profit" },
+  high: { label: "High confidence", className: "text-profit" },
   medium: {
     label: "Medium confidence",
-    className: "border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400",
+    className: "text-amber-700 dark:text-amber-400",
   },
   low: {
     label: "Low confidence",
-    className: "border-zinc-300 bg-zinc-500/10 text-zinc-500 dark:border-zinc-700",
+    className: "text-zinc-500",
   },
   // Deliberately the loudest of the four. This is the badge that stops a
   // finding from a four-trade week being read as a result.
   insufficient_data: {
     label: "Not enough data",
-    className: "border-loss/40 bg-loss/10 text-loss",
+    className: "text-loss",
   },
 };
 
@@ -41,7 +42,7 @@ function ConfidenceBadge({ level }: { level: ConfidenceLevel }) {
   const style = CONFIDENCE_STYLES[level];
   return (
     <span
-      className={`rounded-full border px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider ${style.className}`}
+      className={`text-xs font-medium ${style.className}`}
     >
       {style.label}
     </span>
@@ -62,7 +63,7 @@ function Section({
     <div className="border-t border-zinc-200 pt-3 dark:border-subtle">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center gap-1.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
+        className="flex w-full items-center gap-1.5 text-left text-xs font-semibold text-zinc-900 hover:text-zinc-700 dark:hover:text-zinc-300"
       >
         {icon}
         {title}
@@ -95,21 +96,19 @@ function FindingCard({
   label,
   icon,
   value,
-  tone,
 }: {
   label: string;
   icon: ReactNode;
   value: PeriodReviewContent["biggest_edge"];
-  tone: "good" | "bad";
 }) {
-  const className = tone === "good" ? "border-profit/30 bg-profit/5" : "border-loss/30 bg-loss/5";
+  const className = "border-zinc-200 dark:border-subtle";
   return (
     <div className={`rounded-lg border px-3 py-2.5 ${className}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+        <PanelTitle as="p">
           {icon}
           {label}
-        </p>
+        </PanelTitle>
         <ConfidenceBadge level={value.confidence} />
       </div>
       <p className="mt-1.5 text-sm text-zinc-800 dark:text-zinc-200">
@@ -156,13 +155,11 @@ export function PeriodReviewCard({
           label="Biggest edge"
           icon={<TrendingUp className="h-3.5 w-3.5 text-profit" strokeWidth={2} />}
           value={c.biggest_edge}
-          tone="good"
         />
         <FindingCard
           label="Biggest leak"
           icon={<TrendingDown className="h-3.5 w-3.5 text-loss" strokeWidth={2} />}
           value={c.biggest_leak}
-          tone="bad"
         />
       </div>
 
@@ -227,13 +224,13 @@ export function PeriodReviewCard({
                         measurement: said on the rule itself. */}
                     {r.judged_by === "ai" ? (
                       <>
-                        <span className="rounded-full border border-zinc-400/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+                        <span className="text-xs text-zinc-500">
                           Judged by AI
                         </span>
                         <ConfidenceBadge level={r.confidence} />
                       </>
                     ) : (
-                      <span className="rounded-full border border-zinc-400/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">
+                      <span className="text-xs text-zinc-500">
                         Checked by the app
                       </span>
                     )}
@@ -274,10 +271,10 @@ export function PeriodReviewCard({
       )}
 
       {priorities.length > 0 && (
-        <div className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2.5">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-primary">
+        <div className="border-t border-zinc-200 pt-3 dark:border-subtle">
+          <PanelTitle as="p">
             Next period
-          </p>
+          </PanelTitle>
           <ol className="mt-1.5 ml-4 flex list-decimal flex-col gap-1 text-sm text-zinc-800 dark:text-zinc-200">
             {priorities.map((item, i) => (
               <li key={i}>{item}</li>

@@ -1,4 +1,4 @@
-import { SkeletonBar, SkeletonCard, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
+import { SkeletonBar, SkeletonSection, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
 
 // Shown while the server renders /trades. Mirrors the page: title with the
 // action buttons (desktop only, as on the real page), the status tabs, the
@@ -20,10 +20,10 @@ export default function TradesLoading() {
       <SkeletonBar className="h-7 w-64 max-w-full" />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <SkeletonCard key={i} className="h-[72px]" />
+          <SkeletonSection key={i} className="h-[72px]" />
         ))}
       </div>
-      <SkeletonCard className="h-96" />
+      <SkeletonSection className="h-96" />
     </SkeletonPage>
   );
 }

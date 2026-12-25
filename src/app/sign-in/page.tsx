@@ -109,7 +109,7 @@ function SignInForm() {
     >
       <form
         onSubmit={handleSubmit}
-        className="flex w-full max-w-sm flex-col gap-4 rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-8 shadow-[0_1px_2px_rgba(28,27,24,0.05)]"
+        className="flex w-full max-w-sm flex-col gap-4 border-t-2 border-zinc-900 pt-6 dark:border-zinc-100"
       >
         <div className="mb-1 flex flex-col items-start gap-3">
           <BrandMark className="h-8 w-8" />

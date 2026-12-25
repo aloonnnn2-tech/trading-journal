@@ -1,31 +1,30 @@
+import { Pane } from "@/components/ui/Pane";
+import { formatR as r } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { ShowMoreOnPhone } from "@/components/mobile/show-more-on-phone";
 import { MIN_SEGMENT_TRADES, type SegmentStats } from "@/lib/segments/engine";
 import type { ScorecardReport, StrategyScorecard } from "@/lib/scorecards/queries";
 import { formatMoney } from "@/lib/format/money";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 // Detailed strategy scorecards -- the paid layer on /strategies.
 //
 // The free win-rate table above stays exactly as it was. This adds the deeper
 // figures beside it rather than replacing anything.
 
-function r(value: number | null): string {
-  if (value === null) return "—";
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}R`;
-}
-
 function pct(value: number | null): string {
   return value === null ? "—" : `${(value * 100).toFixed(0)}%`;
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({ label, value, sub, signed }: { label: string; value: string; sub?: string; signed?: boolean }) {
   return (
     <div>
-      <p className="text-[11px] uppercase tracking-wider text-zinc-500">{label}</p>
-      <p className="tnum mt-0.5 font-mono text-sm text-zinc-900 dark:text-zinc-100">{value}</p>
+      <p className="text-xs text-zinc-500">{label}</p>
+      <p className="mt-0.5 text-sm text-zinc-900 dark:text-zinc-100"><Num signed={signed}>{value}</Num></p>
       {sub && <p className="text-[11px] text-zinc-500">{sub}</p>}
     </div>
   );
@@ -35,10 +34,10 @@ function TrendRow({ label, stats }: { label: string; stats: SegmentStats }) {
   return (
     <tr className="border-t border-zinc-100 dark:border-subtle">
       <td className="py-1.5 text-zinc-600 dark:text-zinc-400">{label}</td>
-      <td className="py-1.5 text-right font-mono text-zinc-500">{stats.trades}</td>
-      <td className="py-1.5 text-right font-mono">{pct(stats.winRate)}</td>
-      <td className="py-1.5 text-right font-mono">{r(stats.expectancy)}</td>
-      <td className="py-1.5 text-right font-mono">{formatMoney(stats.totalPL)}</td>
+      <td className="py-1.5 text-right text-zinc-500"><Num>{stats.trades}</Num></td>
+      <td className="py-1.5 text-right"><Num>{pct(stats.winRate)}</Num></td>
+      <td className="py-1.5 text-right"><Num signed>{r(stats.expectancy)}</Num></td>
+      <td className="py-1.5 text-right"><Num signed>{formatMoney(stats.totalPL, { sign: "always" })}</Num></td>
     </tr>
   );
 }
@@ -47,7 +46,7 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
   const s = card.overall;
 
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
+    <Panel className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
           <span
@@ -55,7 +54,7 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
             style={{ backgroundColor: card.strategy.color ?? "#a1a1aa" }}
           />
           {card.strategy.name}
-          <span className="font-mono text-xs font-normal text-zinc-500">
+          <span className="text-xs font-normal text-zinc-500">
             {countOf(s.trades, "trade")}
           </span>
         </h3>
@@ -66,30 +65,30 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Win rate" value={pct(s.winRate)} sub={`${s.wins}W / ${s.losses}L`} />
-        <Stat label="Expectancy" value={r(s.expectancy)} sub={`over ${s.withR} with R`} />
+        <Stat signed label="Expectancy" value={r(s.expectancy)} sub={`over ${s.withR} with R`} />
         <Stat
           label="Profit factor"
           value={s.profitFactor === null ? "—" : s.profitFactor.toFixed(2)}
           sub={s.profitFactor === null ? "no losses yet" : undefined}
         />
-        <Stat label="Total R" value={r(s.totalR)} />
-        <Stat label="Avg winner" value={formatMoney(s.avgWin)} />
-        <Stat label="Avg loser" value={formatMoney(s.avgLoss === null ? null : -s.avgLoss)} />
-        <Stat label="Total P&L" value={formatMoney(s.totalPL)} />
+        <Stat signed label="Total R" value={r(s.totalR)} />
+        <Stat signed label="Avg winner" value={formatMoney(s.avgWin, { sign: "always" })} />
+        <Stat signed label="Avg loser" value={formatMoney(s.avgLoss === null ? null : -s.avgLoss)} />
+        <Stat signed label="Total P&L" value={formatMoney(s.totalPL, { sign: "always" })} />
         {/* Labelled explicitly: this is the strategy's own run of P&L, not
             what the account balance did while other strategies were open. */}
-        <Stat label="Drawdown" value={formatMoney(s.maxDrawdown)} sub="this strategy alone" />
+        <Stat signed label="Drawdown" value={formatMoney(s.maxDrawdown)} sub="this strategy alone" />
       </div>
 
       {card.trend && (
         <div className="border-t border-zinc-200 pt-3 dark:border-subtle">
-          <p className="mb-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+          <PanelTitle as="p" className="mb-1">
             Recent vs earlier
-          </p>
+          </PanelTitle>
           <div className="overflow-x-auto">
           <table className="w-full min-w-[20rem] text-sm">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-zinc-400">
+              <tr className="text-xs text-zinc-400">
                 <th className="py-1 text-left font-medium">Half</th>
                 <th className="py-1 text-right font-medium">Trades</th>
                 <th className="py-1 text-right font-medium">Win rate</th>
@@ -111,7 +110,7 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
           <div className="flex flex-col gap-1">
             {card.bestCondition && (
               <p className="text-zinc-600 dark:text-zinc-400">
-                <span className="text-profit">Best in</span> {card.bestCondition.value}{" "}
+                Best in {card.bestCondition.value}{" "}
                 <span className="text-zinc-500">
                   ({card.bestCondition.dimensionLabel}, {countOf(card.bestCondition.stats.trades, "trade")},{" "}
                   {r(card.bestCondition.stats.expectancy)})
@@ -120,7 +119,7 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
             )}
             {card.worstCondition && (
               <p className="text-zinc-600 dark:text-zinc-400">
-                <span className="text-loss">Worst in</span> {card.worstCondition.value}{" "}
+                Worst in {card.worstCondition.value}{" "}
                 <span className="text-zinc-500">
                   ({card.worstCondition.dimensionLabel}, {countOf(card.worstCondition.stats.trades, "trade")},{" "}
                   {r(card.worstCondition.stats.expectancy)})
@@ -142,30 +141,29 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
           </p>
         )}
       </div>
-    </Card>
+    </Panel>
   );
 }
 
 export function StrategyScorecards({ report }: { report: ScorecardReport }) {
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Strategy scorecards
-        </h2>
-        <p className="mt-0.5 text-sm text-zinc-500">
+    <Pane
+      title="Strategy scorecards"
+      description={
+        <>
           The full picture for each strategy with enough trades to say anything. Every figure
           computed the same way as the Analytics page.
-        </p>
-      </div>
+        </>
+      }
+    >
 
       {report.scorecards.length === 0 ? (
-        <Card hoverable={false} className="text-sm text-zinc-500">
+        <Panel className="text-sm text-zinc-500">
           No strategy has {MIN_SEGMENT_TRADES} closed trades yet. Tag more trades with a strategy
           and their scorecards appear here.
-        </Card>
+        </Panel>
       ) : (
-        <ShowMoreOnPhone count={report.scorecards.length} noun="scorecards" className="grid gap-4 lg:grid-cols-2">
+        <ShowMoreOnPhone count={report.scorecards.length} noun="scorecards" className="grid gap-x-12 gap-y-12 lg:grid-cols-2">
           {report.scorecards.map((card) => (
             <Scorecard key={card.strategy.id} card={card} />
           ))}
@@ -181,29 +179,28 @@ export function StrategyScorecards({ report }: { report: ScorecardReport }) {
           . A scorecard needs at least {MIN_SEGMENT_TRADES} closed trades to be worth reading.
         </p>
       )}
-    </div>
+    </Pane>
   );
 }
 
 /** What free users see in place of the scorecards. */
 export function ScorecardUpsell() {
   return (
-    <div className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Strategy scorecards
-        </h2>
-        <p className="mt-0.5 text-sm text-zinc-500">
+    <Pane
+      title="Strategy scorecards"
+      description={
+        <>
           Expectancy, profit factor, average winner and loser, total R, drawdown, and how each
           strategy&apos;s recent trades compare with its earlier ones.
-        </p>
-      </div>
-      <Card hoverable={false} className="flex flex-col gap-2">
+        </>
+      }
+    >
+      <Panel className="flex flex-col gap-2">
         <p className="text-sm text-zinc-500">
           Available on the paid plan. The win-rate table above stays free.
         </p>
         <SeePlansButton feature="scorecards" />
-      </Card>
-    </div>
+      </Panel>
+    </Pane>
   );
 }

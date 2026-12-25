@@ -23,12 +23,11 @@ function walk(dir: string): string[] {
 }
 
 // The live homepage: everything in v2/ (HomeV2 and its sections), plus the
-// shared pieces it imports from one level up and the modal its paid card
-// opens. The other files in landing/ are the retired pre-v2 homepage and are
+// shared pieces it imports from one level up. The other files in landing/ are the retired pre-v2 homepage and are
 // not rendered.
 const FILES = [
   ...walk(join(LANDING, "v2")),
-  ...["LandingHeader.tsx", "LandingFooter.tsx", "FeatureGrid.tsx", "PaidPlanModal.tsx"].map((f) => join(LANDING, f)),
+  ...["LandingHeader.tsx", "LandingFooter.tsx"].map((f) => join(LANDING, f)),
 ];
 
 /** The source with comments removed, so explanatory notes don't count as copy. */
@@ -81,7 +80,7 @@ describe("homepage copy", () => {
     // caption says "Sample figures". Scoped to the hero's own files: Find My
     // Edge's caption says the same words and is TRUE -- that screenshot is
     // the demo account.
-    const hero = ["Hero.tsx", "HeroPanel.tsx", "FloatingCards.tsx"].map((f) => join(LANDING, "v2", f));
+    const hero = ["Hero.tsx", "HeroPanel.tsx"].map((f) => join(LANDING, "v2", f));
     for (const path of hero) expect(copyOf(path)).not.toMatch(/demo account/i);
   });
 

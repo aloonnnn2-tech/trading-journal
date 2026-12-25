@@ -1,5 +1,7 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
+import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import Link from "next/link";
 import { formatMoney } from "@/lib/format/money";
@@ -9,11 +11,11 @@ import { formatR, pct } from "@/lib/emotions/format";
 // Results by emotion, one row each. On a phone the four figures wrap under
 // the name with their own labels instead of scrolling sideways.
 
-const GRID = "grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-[minmax(9rem,1fr)_4.5rem_4.5rem_5.5rem_6.5rem_4.5rem] sm:items-center";
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-[minmax(6.5rem,1fr)_3rem_4rem_4rem_6.5rem_2.5rem] sm:items-center";
 
 export function StatHeader({ first }: { first: string }) {
   return (
-    <div className={`${GRID} hidden border-b border-zinc-100 pb-1.5 text-[11px] uppercase tracking-wide text-zinc-400 dark:border-subtle dark:text-zinc-500 sm:grid`}>
+    <div className={`${GRID} hidden border-b border-zinc-100 pb-1.5 text-xs text-zinc-400 dark:border-subtle dark:text-zinc-500 sm:grid`}>
       <span>{first}</span>
       <span className="text-right">Trades</span>
       <span className="text-right">Win rate</span>
@@ -24,11 +26,11 @@ export function StatHeader({ first }: { first: string }) {
   );
 }
 
-function Cell({ label, children, tone }: { label: string; children: React.ReactNode; tone?: string }) {
+function Cell({ label, children, signed }: { label: string; children: string | number; signed?: boolean }) {
   return (
-    <span className={`tnum font-mono text-sm sm:text-right ${tone ?? "text-zinc-600 dark:text-zinc-400"}`}>
-      <span className="mr-1 font-sans text-[11px] text-zinc-400 sm:hidden">{label}</span>
-      {children}
+    <span className="text-sm text-zinc-600 dark:text-zinc-400 sm:text-right">
+      <span className="mr-1 text-[11px] text-zinc-400 sm:hidden">{label}</span>
+      <Num signed={signed}>{children}</Num>
     </span>
   );
 }
@@ -50,8 +52,8 @@ export function StatRow({ row, link = true }: { row: EmotionRow; link?: boolean 
       </span>
       <Cell label="Trades">{s.trades}</Cell>
       <Cell label="Win">{pct(s.winRate)}</Cell>
-      <Cell label="Avg R">{s.withR > 0 ? formatR(s.expectancy) : "—"}</Cell>
-      <Cell label="P/L" tone={s.totalPL >= 0 ? "text-profit" : "text-loss"}>
+      <Cell label="Avg R" signed>{s.withR > 0 ? formatR(s.expectancy) : "—"}</Cell>
+      <Cell label="P/L" signed>
         {formatMoney(s.totalPL, { sign: "always" })}
       </Cell>
       <Cell label="PF">{s.profitFactor == null ? "—" : s.profitFactor.toFixed(2)}</Cell>
@@ -66,7 +68,7 @@ export function PhaseTabs({ byPhase }: { byPhase: Record<Phase, EmotionRow[]> })
   const rows = byPhase[phase];
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" aria-label="When the emotion was logged" className="flex flex-wrap gap-1.5">
+      <div role="tablist" aria-label="When the emotion was logged" className="flex gap-5 overflow-x-auto">
         {(Object.keys(PHASE_LABELS) as Phase[]).map((p) => (
           <button
             key={p}
@@ -74,11 +76,7 @@ export function PhaseTabs({ byPhase }: { byPhase: Record<Phase, EmotionRow[]> })
             role="tab"
             aria-selected={p === phase}
             onClick={() => setPhase(p)}
-            className={`rounded-full border px-3 py-1 text-xs font-medium ${
-              p === phase
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300"
-            }`}
+            className={tabClass(p === phase)}
           >
             {PHASE_LABELS[p]} ({byPhase[p].length})
           </button>

@@ -31,7 +31,7 @@ export function CoreFieldToggles({ initialHidden }: { initialHidden: EditableCor
   }
 
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col">
       {saveFailed && (
         <li role="status" className="text-xs text-loss">
           That change couldn&apos;t be saved. It&apos;ll revert on reload. Check your connection and try again.
@@ -40,7 +40,7 @@ export function CoreFieldToggles({ initialHidden }: { initialHidden: EditableCor
       {TOGGLEABLE_CORE_FIELDS.map(({ key, label }) => (
         <li
           key={key}
-          className="flex items-center justify-between rounded-lg border border-zinc-200 dark:border-subtle bg-white dark:bg-card px-4 py-2"
+          className="flex items-center justify-between border-b border-zinc-100 py-2.5 dark:border-subtle"
         >
           <span className="text-zinc-900 dark:text-zinc-100">{label}</span>
           <label className="flex items-center gap-2 text-xs text-zinc-500">

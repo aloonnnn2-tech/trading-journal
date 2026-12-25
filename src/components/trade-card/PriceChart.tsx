@@ -1,5 +1,6 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import {
@@ -13,7 +14,7 @@ import {
   type ISeriesApi,
   type UTCTimestamp,
 } from "lightweight-charts";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import type { Candle, CandlesResponse } from "@/app/api/market-data/candles/route";
 import { guessYahooSymbol } from "@/lib/market-data/yahoo";
 import type { BarsResponse } from "@/app/api/market-data/bars/route";
@@ -37,9 +38,10 @@ import {
   tradeMoment,
   candleMoment,
 } from "@/lib/market-data/trade-window";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 const inputClass =
-  "rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary font-mono";
+  "border px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 
 // How often to re-poll while watching for an auto-execution trigger. The
 // server response is itself cached for 300s (see the candles route), so
@@ -609,12 +611,12 @@ export function PriceChart({
   if (!ticker.trim()) return null;
 
   return (
-    <Card standalone={false} hoverable={false} className="p-0">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-5 py-3 dark:border-subtle">
+    <Panel >
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <div className="flex items-center gap-2.5">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+          <PanelTitle>
             Chart
-          </h2>
+          </PanelTitle>
           {currentPrice != null && (
             <span className="tnum flex items-center gap-1.5 font-mono text-xs text-zinc-600 dark:text-zinc-400">
               {watchForAutoExecution && (
@@ -628,7 +630,7 @@ export function PriceChart({
               )}
               ${currentPrice.toLocaleString(undefined, { maximumFractionDigits: 8 })}
               {quoteTime && (
-                <span className="text-zinc-400" title="When Yahoo last updated this price. Quotes can be delayed.">
+                <span className="font-sans text-zinc-500" title="When Yahoo last updated this price. Quotes can be delayed.">
                   as of {formatQuoteAge(quoteTime)}
                 </span>
               )}
@@ -656,7 +658,7 @@ export function PriceChart({
         <div
           role="group"
           aria-label="Timeframe"
-          className="flex gap-1.5 overflow-x-auto border-b border-zinc-100 px-5 py-2 dark:border-subtle"
+          className="flex gap-4 overflow-x-auto pb-2"
         >
           {availability.map(({ interval, ...a }) => {
             // The size on screen, which is daily after a fallback.
@@ -671,11 +673,7 @@ export function PriceChart({
                 title={reason ?? `${TIMEFRAME_LABELS[interval].long} bars`}
                 aria-label={reason ? `${TIMEFRAME_LABELS[interval].long} bars: ${reason}` : `${TIMEFRAME_LABELS[interval].long} bars`}
                 onClick={() => setTimeframe(interval)}
-                className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-xs ${
-                  active
-                    ? "border-primary bg-primary/10 text-zinc-900 dark:text-zinc-50"
-                    : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-400"
-                } disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-zinc-300 dark:disabled:hover:border-zinc-700`}
+                className={`shrink-0 font-mono ${tabClass(active)} disabled:cursor-not-allowed disabled:opacity-40`}
               >
                 {TIMEFRAME_LABELS[interval].short}
               </button>
@@ -684,13 +682,13 @@ export function PriceChart({
         </div>
       )}
       {fallbackNote && (
-        <p className="border-b border-zinc-100 px-5 py-2 text-xs text-zinc-500 dark:border-subtle dark:text-zinc-400">{fallbackNote}</p>
+        <p className="pb-2 text-xs text-zinc-500 dark:border-subtle dark:text-zinc-400">{fallbackNote}</p>
       )}
       {holdingView?.mismatch && (
         // The chart is honest about data it can't reconcile: the trade's
         // lines are drawn to their own scale, and this says why the bars
         // aren't beside them.
-        <p className="border-b border-amber-500/30 bg-amber-500/10 px-5 py-2.5 text-xs text-amber-800 dark:text-amber-300">
+        <p className="mb-3 border-l-2 border-amber-500 pl-3 text-xs text-zinc-700 dark:text-zinc-300">
           {holdingView.mismatch.label} {holdingView.mismatch.price.toLocaleString("en-US", { maximumFractionDigits: 8 })} is
           outside {symbol}&apos;s range at that time ({formatQuote(holdingView.mismatch.low)}–
           {formatQuote(holdingView.mismatch.high)},{" "}
@@ -724,14 +722,14 @@ export function PriceChart({
         </p>
       ) : (
         // 288px on a phone: 480 was most of the screen. autoSize follows.
-        <div className="h-72 w-full overflow-hidden rounded-b-xl sm:h-[480px]" ref={containerRef} />
+        <div className="h-72 w-full overflow-hidden sm:h-[480px]" ref={containerRef} />
       )}
       {useHolding && canPick && picked != null && holdingView.bars[picked] && (
         <div
           role="group"
           aria-label="Use this candle"
           data-testid="candle-picker"
-          className="flex flex-wrap items-center gap-2 border-t border-zinc-100 px-5 py-2.5 text-xs dark:border-subtle"
+          className="flex flex-wrap items-center gap-2 py-2.5 text-xs"
         >
           <span className="text-zinc-600 dark:text-zinc-300">
             {formatBarTime(holdingView.bars[picked].time, holdingView.timeZone, holdingView.interval)} · O{" "}
@@ -749,7 +747,7 @@ export function PriceChart({
             <button
               type="button"
               onClick={() => pick("exit")}
-              className="rounded-full border border-zinc-300 px-3 py-1 font-medium text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-200"
+              className="rounded-lg border border-zinc-300 px-3 py-1 font-medium text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-200"
             >
               Set as exit candle
             </button>
@@ -764,6 +762,6 @@ export function PriceChart({
           )}
         </div>
       )}
-    </Card>
+    </Panel>
   );
 }

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { BarChart3, Download, FileUp, LayoutDashboard, LifeBuoy, List, Menu, Moon, Plus, Sun, UserCircle, X } from "lucide-react";
+import { BarChart3, FileUp, LayoutDashboard, LifeBuoy, List, Menu, Moon, Plus, Sun, UserCircle, X } from "lucide-react";
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import { useTheme } from "next-themes";
 import { PUBLIC_PATHS } from "@/lib/public-paths";
 import { NAV_GROUPS, PRIMARY_LINKS, navLinkTourId } from "@/lib/nav/links";
@@ -12,6 +13,7 @@ import { ScreenshotTradeButton } from "@/app/trades/screenshot-trade-button";
 import { useAccountThemeToggle } from "@/components/preferences/preferences-provider";
 import { TOUR_CLOSE_SHEETS_EVENT } from "@/lib/tour/signals";
 import { PendingLinkHint } from "@/components/nav/pending-link-hint";
+import { PanelTitle } from "@/components/ui/PanelTitle";
 
 // The phone navigation (below `sm`, 640px): a bar fixed to the bottom of the
 // screen, where a thumb reaches, in place of the top bar's six items that
@@ -71,7 +73,7 @@ export function MobileTabBar() {
               data-tour-id="nav-add"
               aria-haspopup="dialog"
               onClick={() => setSheet("add")}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white shadow-sm active:scale-95 dark:text-zinc-950"
+              className={`flex h-11 w-11 items-center justify-center rounded-full shadow-sm active:scale-95 ${MAIN_BUTTON}`}
             >
               <Plus className="h-6 w-6" strokeWidth={2.25} />
             </button>
@@ -178,7 +180,7 @@ function MoreLinks({ pathname }: { pathname: string }) {
     <div className="flex flex-col gap-4">
       {groups.map((g) => (
         <section key={g.label}>
-          <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">{g.label}</h3>
+          <PanelTitle as="h3" className="mb-1.5">{g.label}</PanelTitle>
           <div className="grid grid-cols-2 gap-2">
             {g.links.map((l) => (
               <Link
@@ -188,7 +190,7 @@ function MoreLinks({ pathname }: { pathname: string }) {
                 aria-current={isActive(pathname, l.href) ? "page" : undefined}
                 className={`relative rounded-lg border px-3 py-2.5 text-sm ${
                   isActive(pathname, l.href)
-                    ? "border-primary/50 bg-primary/10 text-zinc-900 dark:text-zinc-50"
+                    ? "border-primary text-zinc-900 dark:text-zinc-50"
                     : "border-zinc-200 text-zinc-700 dark:border-subtle dark:text-zinc-200"
                 }`}
               >
@@ -202,9 +204,8 @@ function MoreLinks({ pathname }: { pathname: string }) {
       <section data-tour-id="trades-export">
         {/* The Trades page's Export menu is hidden on phones with the rest
             of its header buttons. */}
-        <h3 className="mb-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
-          <Download className="h-3.5 w-3.5" /> Export your trades
-        </h3>
+        <PanelTitle as="h3" className="mb-1.5"> Export your trades
+        </PanelTitle>
         <div className="grid grid-cols-3 gap-2">
           {[
             ["csv", "CSV"],

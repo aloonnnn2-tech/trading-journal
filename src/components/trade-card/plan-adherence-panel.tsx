@@ -1,5 +1,5 @@
+import { Pane } from "@/components/ui/Pane";
 import Link from "next/link";
-import { Card } from "@/components/ui/Card";
 import { OPERATOR_LABELS } from "@/lib/plan-rules/subjects";
 import type { RuleEvaluation, StrategyAdherence } from "@/lib/plan-rules/types";
 
@@ -30,6 +30,15 @@ const OUTCOME_MARK = {
   unevaluable: { symbol: "–", className: "text-zinc-400 dark:text-zinc-600" },
 } as const;
 
+/** `0.1618` -> `0.16`: at most two decimals, or two significant digits for
+ *  something smaller. Words are left alone. Display only. */
+function tidyActual(actual: unknown): string {
+  const text = String(actual);
+  if (!/^-?\d+\.\d{3,}$/.test(text)) return text;
+  const value = Number(text);
+  return String(Math.abs(value) >= 0.01 ? Number(value.toFixed(2)) : Number(value.toPrecision(2)));
+}
+
 export function AdherenceBlock({ adherence }: { adherence: StrategyAdherence }) {
   const checked = adherence.passed + adherence.failed;
 
@@ -39,7 +48,7 @@ export function AdherenceBlock({ adherence }: { adherence: StrategyAdherence }) 
         <h3 className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
           {adherence.strategyName}
         </h3>
-        <span className="font-mono text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
+        <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
           {adherence.score === null ? (
             // "—", never 0%. Nothing could be checked, which is not the same
             // as everything having failed.
@@ -60,15 +69,15 @@ export function AdherenceBlock({ adherence }: { adherence: StrategyAdherence }) 
           const mark = OUTCOME_MARK[evaluation.outcome];
           return (
             <li key={evaluation.rule.id} className="flex items-start gap-2 text-sm">
-              <span className={`mt-0.5 w-3 shrink-0 font-mono ${mark.className}`}>
+              <span className={`mt-0.5 w-3 shrink-0 ${mark.className}`}>
                 {mark.symbol}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="text-zinc-800 dark:text-zinc-200">{evaluation.rule.label}</span>
                 <span className="ml-2 text-xs text-zinc-500">{ruleCondition(evaluation)}</span>
                 {evaluation.actual !== null && (
-                  <span className="ml-2 font-mono text-xs text-zinc-500">
-                   . Was {evaluation.actual}
+                  <span className="ml-2 text-xs text-zinc-500">
+                    · was {tidyActual(evaluation.actual)}
                   </span>
                 )}
                 {evaluation.reason && (
@@ -108,10 +117,7 @@ export function PlanAdherencePanel({
   hasStrategies: boolean;
 }) {
   return (
-    <Card standalone={false} data-shot="plan-adherence" data-tour-id="trade-plan-adherence" className="flex flex-col gap-4">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-        Plan Adherence
-      </h2>
+    <Pane title="Plan adherence" data-shot="plan-adherence" data-tour-id="trade-plan-adherence">
 
       {adherences.length === 0 ? (
         <p className="text-sm text-zinc-500">
@@ -134,6 +140,6 @@ export function PlanAdherencePanel({
           <AdherenceBlock key={adherence.strategyId} adherence={adherence} />
         ))
       )}
-    </Card>
+    </Pane>
   );
 }

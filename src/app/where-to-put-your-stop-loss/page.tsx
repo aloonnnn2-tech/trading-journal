@@ -88,7 +88,7 @@ export default function WhereToPutYourStopLossPage() {
       <JsonLd data={FAQ_JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero kicker="Guide" title="Where to put your stop loss">
+      <FreeToolHero title="Where to put your stop loss">
         A stop loss decides how much a trade can cost you before you ever click buy. This guide
         shows four simple ways to place one on a swing trade, the mistakes almost every beginner
         makes, and how to check whether your stops are actually working.
@@ -182,7 +182,7 @@ export default function WhereToPutYourStopLossPage() {
           </p>
 
           <h2 className={H2}>A worked scenario</h2>
-          <p className="mt-4 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-relaxed text-zinc-600 dark:border-subtle dark:bg-card dark:text-zinc-400">
+          <p className="mt-4 border-l-2 border-zinc-300 pl-4 text-sm leading-relaxed text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
             This is a made-up story to show the math. It is not a real trade, anyone&rsquo;s
             result, or a recommendation.
           </p>
@@ -204,24 +204,24 @@ export default function WhereToPutYourStopLossPage() {
             </Link>{" "}
             explains it in full. Here are three ways the same trade could end:
           </p>
-          <div className="mt-5 overflow-hidden rounded-xl border border-zinc-200 dark:border-subtle">
+          <div className="mt-5 border-y border-zinc-200 dark:border-subtle">
             <table className="w-full text-left text-sm tabular-nums">
-              <thead className="bg-zinc-50 text-xs text-zinc-500 dark:bg-card">
+              <thead className="text-xs text-zinc-500">
                 <tr>
-                  <th scope="col" className="px-4 py-2.5 font-medium">What happens</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">P/L</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">R</th>
+                  <th scope="col" className="px-4 py-2.5 first:pl-0 last:pr-0 font-medium">What happens</th>
+                  <th scope="col" className="px-4 py-2.5 first:pl-0 last:pr-0 text-right font-medium">P/L</th>
+                  <th scope="col" className="px-4 py-2.5 first:pl-0 last:pr-0 text-right font-medium">R</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200 dark:divide-subtle">
                 {OUTCOMES.map(([outcome, pl, r]) => (
                   <tr key={outcome}>
-                    <th scope="row" className="px-4 py-2.5 font-medium text-zinc-700 dark:text-zinc-300">
+                    <th scope="row" className="px-4 py-2.5 first:pl-0 last:pr-0 font-medium text-zinc-700 dark:text-zinc-300">
                       {outcome}
                     </th>
-                    <td className="px-4 py-2.5 text-right text-zinc-900 dark:text-zinc-100">{pl}</td>
+                    <td className="px-4 py-2.5 first:pl-0 last:pr-0 text-right text-zinc-900 dark:text-zinc-100">{pl}</td>
                     <td
-                      className={`px-4 py-2.5 text-right font-semibold ${r.startsWith("−") ? "text-loss" : "text-profit"}`}
+                      className={`px-4 py-2.5 first:pl-0 last:pr-0 text-right font-semibold ${r.startsWith("−") ? "text-loss" : "text-profit"}`}
                     >
                       {r}
                     </td>

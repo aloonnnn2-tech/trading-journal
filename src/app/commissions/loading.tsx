@@ -1,4 +1,4 @@
-import { SkeletonCard, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
+import { SkeletonSection, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
 
 // Shown the moment someone clicks through to Commissions, while the server builds
 // the page. Without it the old page sat there unchanged for up to a second on
@@ -8,8 +8,8 @@ export default function CommissionsLoading() {
   return (
     <SkeletonPage>
       <SkeletonHeading />
-      <SkeletonCard className="h-64" />
-      <SkeletonCard className="h-40" />
+      <SkeletonSection className="h-64" />
+      <SkeletonSection className="h-40" />
     </SkeletonPage>
   );
 }

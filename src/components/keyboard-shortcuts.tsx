@@ -120,7 +120,7 @@ export function KeyboardShortcuts() {
       onClick={() => setHelpOpen(false)}
     >
       <div
-        className="dialog-panel w-80 max-w-full rounded-2xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-5"
+        className="dialog-panel w-80 max-w-full rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-5"
         onClick={(e) => e.stopPropagation()}
       >
         <h2 className="mb-3 text-sm font-semibold text-zinc-900 dark:text-zinc-100">

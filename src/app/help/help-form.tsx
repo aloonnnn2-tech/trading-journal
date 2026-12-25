@@ -93,7 +93,7 @@ export function HelpForm() {
 
   if (sentTo) {
     return (
-      <div role="status" className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-6 dark:border-subtle dark:bg-card">
+      <div role="status" className="flex flex-col gap-2 border-t-2 border-zinc-900 pt-6 dark:border-zinc-100">
         <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Thanks, your message is in</h2>
         <p className="text-sm text-zinc-500">
           We&apos;ll reply by email to <span className="font-medium text-zinc-700 dark:text-zinc-300">{sentTo}</span>.
@@ -105,7 +105,7 @@ export function HelpForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-[0_1px_2px_rgba(28,27,24,0.05)] dark:border-subtle dark:bg-card"
+      className="flex flex-col gap-4 border-t-2 border-zinc-900 pt-6 dark:border-zinc-100"
     >
       <label className={LABEL_CLASS}>
         Your email

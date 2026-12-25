@@ -27,7 +27,7 @@ export function TradingChecklist() {
   }
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5 dark:border-subtle dark:bg-card sm:p-6 print:border-0 print:bg-white print:p-0 print:**:text-black">
+    <div className="border-t-2 border-zinc-900 dark:border-zinc-100 pt-5 print:border-0 print:bg-white print:p-0 print:**:text-black">
       <h2 className="hidden text-2xl font-semibold print:block">Pre-trade checklist</h2>
       <p className="hidden text-sm print:mt-1 print:block">Every box ticked, or no trade.</p>
 
@@ -43,7 +43,7 @@ export function TradingChecklist() {
           <button
             type="button"
             onClick={() => setChecked(new Set())}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:border-primary hover:text-primary dark:border-subtle dark:text-zinc-400"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-500 dark:border-subtle dark:text-zinc-400"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden />
             Reset
@@ -51,7 +51,7 @@ export function TradingChecklist() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-md border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:border-primary hover:text-primary dark:border-subtle dark:text-zinc-400"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:border-zinc-500 dark:border-subtle dark:text-zinc-400"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden />
             Print
@@ -68,7 +68,7 @@ export function TradingChecklist() {
 
       {CHECKLIST.map((group, g) => (
         <fieldset key={group.heading} className="mt-6">
-          <legend className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">
+          <legend className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             {group.heading}
           </legend>
           <ul className="mt-2 flex flex-col">
@@ -78,7 +78,7 @@ export function TradingChecklist() {
                 <li key={item}>
                   <label
                     htmlFor={inputId}
-                    className="flex cursor-pointer items-start gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-zinc-50 dark:hover:bg-white/5 print:px-0"
+                    className="flex cursor-pointer items-start gap-3 border-b border-zinc-100 py-2.5 transition-colors hover:bg-zinc-50 dark:border-subtle dark:hover:bg-white/5"
                   >
                     <input
                       id={inputId}

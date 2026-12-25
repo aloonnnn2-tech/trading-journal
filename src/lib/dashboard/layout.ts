@@ -4,9 +4,6 @@ export const DASHBOARD_WIDGET_IDS = [
   "performance",
   "calendar",
   "recent_trades",
-  "best_worst_setup",
-  "recent_notes",
-  "recent_emotions",
 ] as const;
 export type DashboardWidgetId = (typeof DASHBOARD_WIDGET_IDS)[number];
 
@@ -16,14 +13,12 @@ export interface DashboardLayout {
 }
 
 export const DEFAULT_DASHBOARD_LAYOUT: DashboardLayout = {
-  order: ["performance", "calendar", "recent_trades", "best_worst_setup", "recent_notes", "recent_emotions"],
+  // Chart across the top, calendar beside the trades.
+  order: ["performance", "calendar", "recent_trades"],
   sizes: {
     performance: "lg",
     calendar: "md",
-    recent_trades: "lg",
-    best_worst_setup: "md",
-    recent_notes: "md",
-    recent_emotions: "md",
+    recent_trades: "md",
   },
 };
 

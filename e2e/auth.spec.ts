@@ -62,6 +62,7 @@ test("sign up, sign out, then sign back in", async ({ page }) => {
   // rather than the app quietly stranding new users.
   await page.waitForURL(/\/dashboard/, { timeout: 45_000 });
 
+  await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: /sign out/i }).click();
   await page.waitForURL(/\/(sign-in)?$/, { timeout: 30_000 });
 

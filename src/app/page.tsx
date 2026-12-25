@@ -26,7 +26,6 @@ export const metadata: Metadata = {
     description: HOME_DESCRIPTION,
   },
 };
-import { isBgVariant } from "@/components/landing/v2/bg/variants";
 
 // The landing page. This is the v2 composition -- promoted here from
 // /home-v2 once the side-by-side comparison was settled.
@@ -37,18 +36,9 @@ import { isBgVariant } from "@/components/landing/v2/bg/variants";
 // going back is an import list away. The old composition is also recoverable
 // verbatim with `git show main:src/app/page.tsx`.
 //
-// `?bg=` still selects the ground (dots is the chosen default) -- the
-// switcher pill is gone but the other grounds stay reachable for a second
-// look, exactly as they were on /home-v2.
-//
 // Signed-in visitors are redirected to /dashboard inside HomeV2, which is the
 // same behaviour this route had before.
-export default async function Home({
-  searchParams,
-}: {
-  searchParams: Promise<{ bg?: string | string[] }>;
-}) {
-  const { bg } = await searchParams;
+export default function Home() {
   return (
     <>
       {/* Not executed (a data block, not a script), so the CSP nonce isn't needed. */}
@@ -56,7 +46,7 @@ export default async function Home({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()).replace(/</g, "\\u003c") }}
       />
-      <HomeV2 background={isBgVariant(bg) ? bg : "dots"} />
+      <HomeV2 />
     </>
   );
 }

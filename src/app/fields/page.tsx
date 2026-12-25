@@ -1,3 +1,5 @@
+import { Page } from "@/components/ui/Page";
+import { Pane, PaneRow } from "@/components/ui/Pane";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { listFieldDefinitions } from "@/lib/fields/definitions";
@@ -20,42 +22,28 @@ export default async function FieldsPage() {
   ]);
 
   return (
-    <div className="flex flex-1 flex-col gap-10 p-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Built-in Fields
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+    <Page title="Fields and folders" description="What each trade can record, and where you file it.">
+      <PaneRow columns="three" className="flex-1">
+      <Pane title="Built-in Fields" description={<>
           Show or hide the built-in trade fields (like Stop Loss) on the trade form.
           Hidden fields keep any data already saved in them.
-        </p>
-        <div className="mt-4 max-w-lg">
+        </>}>
           <CoreFieldToggles initialHidden={settings.hidden_core_fields} />
-        </div>
-      </div>
+      </Pane>
 
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Custom Fields
-        </h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <Pane title="Custom Fields" description={<>
           Add, rename, retype, reorder, or remove your own custom fields. Removing one
           only hides it going forward. Data already saved under it is kept.
-        </p>
-        <div className="mt-4 max-w-lg">
+        </>}>
           <FieldManager entityType="trade" initialFields={tradeFields} />
-        </div>
-      </div>
+      </Pane>
 
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Folders</h1>
-        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+      <Pane title="Folders" description={<>
           Custom folders (Swing Trades, Crypto, Options, etc.) you can assign trades to.
-        </p>
-        <div className="mt-4 max-w-lg">
+        </>}>
           <FolderManager initialFolders={folders} />
-        </div>
-      </div>
-    </div>
+      </Pane>
+      </PaneRow>
+    </Page>
   );
 }

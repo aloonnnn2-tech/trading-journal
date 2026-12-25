@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Activity, Clock, MousePointerClick, Sparkles, TrendingUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { recordAudit } from "@/lib/admin/audit";
@@ -10,7 +9,7 @@ import { formatDate } from "@/lib/dates/format";
 import { buildActivity, getActivityRows, type ActivityRow } from "@/lib/tracking/activity";
 import { countLabelFor } from "@/lib/tracking/events";
 import { StatCard } from "@/components/ui/StatCard";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { StaggerGrid } from "@/components/motion/StaggerGrid";
 import { AdminTabs } from "../../admin-tabs";
 import { formatActive, formatRelative } from "../format";
@@ -84,7 +83,7 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
               {user.plan}
             </span>
             {user.admin && (
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">admin</span>
+              <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-700 dark:bg-white/10 dark:text-zinc-200">admin</span>
             )}
             {user.excluded && (
               <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-600 dark:text-amber-400">
@@ -107,26 +106,23 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
           label="Trades"
           value={String(user.tradeCount)}
           hint={`${user.openTrades} open · ${user.closedTrades} closed`}
-          icon={TrendingUp}
         />
         <StatCard
           label="Active time"
           value={formatActive(user.activeSeconds)}
           hint={`${user.sessionCount} sessions`}
-          icon={Clock}
         />
-        <StatCard label="Clicks" value={String(user.clicksTotal)} hint="every interactive click" icon={MousePointerClick} />
+        <StatCard label="Clicks" value={String(user.clicksTotal)} hint="every interactive click" />
         <StatCard
           label="AI questions"
           value={String(user.aiQuestions)}
           hint={`${user.aiReviews} reviews`}
-          icon={Sparkles}
         />
-        <StatCard label="All events" value={String(user.eventsTotal)} hint="everything recorded" icon={Activity} />
+        <StatCard label="All events" value={String(user.eventsTotal)} hint="everything recorded" />
       </StaggerGrid>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card hoverable={false} className="flex flex-col gap-3">
+        <Panel className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Features used</h2>
           {features.length === 0 ? (
             <p className="text-sm text-zinc-500">No feature activity in the last 90 days.</p>
@@ -140,11 +136,11 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
               ))}
             </ul>
           )}
-        </Card>
+        </Panel>
 
         <ClicksPanel clicks={activity.clicks} showRaw={false} />
 
-        <Card hoverable={false} className="flex flex-col gap-3">
+        <Panel className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Most visited pages</h2>
           {detail.topPages.length === 0 ? (
             <p className="text-sm text-zinc-500">No page views recorded yet.</p>
@@ -160,23 +156,23 @@ export default async function AdminUserDetailPage({ params }: { params: Promise<
               ))}
             </ul>
           )}
-        </Card>
+        </Panel>
       </div>
 
       {sessionsAvailable && (
         <div className="grid gap-4 lg:grid-cols-3">
           <ExitsPanel exits={activity.exits} />
-          <Card hoverable={false} className="flex flex-col gap-3 lg:col-span-2">
+          <Panel className="flex flex-col gap-3 lg:col-span-2">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Sessions</h2>
             <SessionsTable sessions={activity.sessions.slice(0, 20)} showUser={false} />
-          </Card>
+          </Panel>
         </div>
       )}
 
-      <Card hoverable={false} className="flex flex-col gap-3">
+      <Panel className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Recent activity</h2>
         <FeedTable items={activity.feed} showUser={false} showRaw={false} />
-      </Card>
+      </Panel>
     </div>
   );
 }

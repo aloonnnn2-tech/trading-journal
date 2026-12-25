@@ -1,3 +1,4 @@
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -166,20 +167,17 @@ export async function JsonLd({ data }: { data: Record<string, unknown> }) {
   );
 }
 
-/** The kicker, the page's one <h1> and the intro paragraph. */
+/** The page's one <h1> and the intro paragraph. */
 export function FreeToolHero({
-  kicker,
   title,
   children,
 }: {
-  kicker: string;
   title: string;
   children: React.ReactNode;
 }) {
   return (
     <section className={`${FREE_TOOL_SECTION} pt-12 pb-8 sm:pt-16 print:hidden`}>
-      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">{kicker}</p>
-      <h1 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+      <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
         {title}
       </h1>
       <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">{children}</p>
@@ -188,7 +186,7 @@ export function FreeToolHero({
 }
 
 export const PRIMARY_BUTTON =
-  "inline-block rounded-lg bg-primary px-6 py-3 text-center font-medium text-white transition hover:bg-primary-hover dark:text-zinc-950";
+  `inline-block rounded-lg px-6 py-3 text-center transition-colors ${MAIN_BUTTON}`;
 
 export const SECONDARY_BUTTON =
   "inline-block rounded-lg border border-zinc-300 px-6 py-3 text-center font-medium text-zinc-900 transition hover:bg-zinc-100 dark:border-subtle dark:text-zinc-50 dark:hover:bg-white/5";
@@ -206,10 +204,10 @@ export function FreeToolCta({
 }) {
   return (
     <section className={`${FREE_TOOL_SECTION} pb-14 print:hidden`}>
-      <div className="rounded-2xl border border-zinc-200 bg-band-cta px-5 py-10 text-center dark:border-subtle sm:px-10">
+      <div className="border-t-2 border-zinc-900 dark:border-zinc-100 pt-6">
         <h2 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{heading}</h2>
-        <div className="mx-auto mt-3 max-w-xl text-zinc-600 dark:text-zinc-400">{children}</div>
-        <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+        <div className="mt-3 max-w-xl text-zinc-600 dark:text-zinc-400">{children}</div>
+        <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
           {actions}
         </div>
       </div>
@@ -225,18 +223,17 @@ export function SignUpButton({ children = "Try Trading Lenz free" }: { children?
   );
 }
 
-/** A tool as a card, for the hub and the "More free tools" row. */
-export function FreeToolCard({ path, name, blurb, kind }: (typeof FREE_TOOLS)[number]) {
+/** A tool as one linked row, for the hub and the "More free tools" row. */
+export function FreeToolRow({ path, name, blurb }: (typeof FREE_TOOLS)[number]) {
   return (
     <Link
       href={path}
-      className="group flex flex-col rounded-xl border border-zinc-200 bg-white p-5 transition-colors hover:border-primary dark:border-subtle dark:bg-card dark:hover:border-primary"
+      className="group flex flex-col border-t border-zinc-200 py-4 dark:border-subtle"
     >
-      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-500">{kind}</span>
-      <span className="mt-2 font-semibold tracking-tight text-zinc-900 group-hover:text-primary dark:text-zinc-50">
+      <span className="font-semibold tracking-tight text-zinc-900 group-hover:underline dark:text-zinc-50">
         {name}
       </span>
-      <span className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{blurb}</span>
+      <span className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{blurb}</span>
     </Link>
   );
 }
@@ -255,9 +252,9 @@ export function MoreFreeTools({ current }: { current: string }) {
           See all
         </Link>
       </div>
-      <div className="mt-5 grid gap-4 sm:grid-cols-3">
+      <div className="mt-5 grid gap-x-8 sm:grid-cols-3">
         {others.map((tool) => (
-          <FreeToolCard key={tool.path} {...tool} />
+          <FreeToolRow key={tool.path} {...tool} />
         ))}
       </div>
     </section>

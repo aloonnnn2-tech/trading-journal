@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Landmark, Minus, Plus, Trash2 } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { Minus, Plus, Trash2 } from "lucide-react";
 import { FormError } from "@/components/form-error";
 import { InfoTip } from "@/components/ui/InfoTip";
+import { Num } from "@/components/ui/Num";
 import type { AccountBalance, AccountTransaction } from "@/lib/account/queries";
 import { formatDate } from "@/lib/dates/format";
 import { useMounted } from "@/lib/use-mounted";
@@ -97,34 +97,18 @@ export function AccountCashCard({
     }
   }
 
-  const hint = account.hasTransactions
-    ? `${formatMoney(account.availableCash)} available`
-    : "Set your starting cash";
-  // More tied up in open/pending orders than cash on hand -- an
-  // over-committed account -- previously looked identical to a normal one;
-  // every other negative dollar figure in this app already gets the loss
-  // color, this was the one spot that didn't.
+  // Red only when more is tied up in open and pending orders than there is.
   const isOverCommitted = account.hasTransactions && account.availableCash < 0;
 
   return (
     <div className="relative" data-tour-id="dashboard-cash">
-      <Card className="p-4" standalone={false} hoverable={false}>
+      <div>
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-              Account Cash
-              <InfoTip text="Total cash: money you've added or removed, plus every closed trade's win or loss. Updated automatically. Available: total cash minus what's tied up in open positions. New trades pre-fill their position size from what's available." />
-            </p>
-            <p className="tnum mt-1.5 truncate text-[22px] font-semibold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50">
-              {account.hasTransactions ? formatMoney(account.balance) : "—"}
-            </p>
-            <p className={`mt-0.5 text-xs ${isOverCommitted ? "text-loss" : "text-zinc-500"}`}>{hint}</p>
-          </div>
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-              <Landmark className="h-4 w-4" strokeWidth={2} />
-            </span>
-            <div className="flex gap-1">
+          <p className="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
+            Account cash
+            <InfoTip text="Total cash: money you've added or removed, plus every closed trade's win or loss. Updated automatically. Available: total cash minus what's tied up in open positions. New trades pre-fill their position size from what's available." />
+          </p>
+            <div className="-my-0.5 flex shrink-0 gap-1">
               {/* aria-label as well as title: these three buttons contain only
                   an icon, and `title` is not a name assistive tech can be
                   relied on to announce -- it is a tooltip, and several screen
@@ -134,10 +118,10 @@ export function AccountCashCard({
                 onClick={() => openPanel("deposit")}
                 aria-label="Add money to your account"
                 title="Add money"
-                className={`flex h-6 w-6 items-center justify-center rounded-md border text-profit transition-colors ${
+                className={`flex h-6 w-6 items-center justify-center rounded-md border text-zinc-600 transition-colors dark:text-zinc-300 ${
                   panel === "deposit"
-                    ? "border-profit/50 bg-profit/10"
-                    : "border-zinc-200 hover:border-profit/50 dark:border-subtle"
+                    ? "border-zinc-500 bg-zinc-100 dark:bg-zinc-800"
+                    : "border-zinc-200 hover:border-zinc-500 dark:border-subtle"
                 }`}
               >
                 <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
@@ -146,23 +130,34 @@ export function AccountCashCard({
                 onClick={() => openPanel("withdraw")}
                 aria-label="Remove money from your account"
                 title="Remove money"
-                className={`flex h-6 w-6 items-center justify-center rounded-md border text-loss transition-colors ${
+                className={`flex h-6 w-6 items-center justify-center rounded-md border text-zinc-600 transition-colors dark:text-zinc-300 ${
                   panel === "withdraw"
-                    ? "border-loss/50 bg-loss/10"
-                    : "border-zinc-200 hover:border-loss/50 dark:border-subtle"
+                    ? "border-zinc-500 bg-zinc-100 dark:bg-zinc-800"
+                    : "border-zinc-200 hover:border-zinc-500 dark:border-subtle"
                 }`}
               >
                 <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
               </button>
             </div>
-          </div>
         </div>
-      </Card>
+        <p className="mt-1 text-xl sm:text-2xl font-semibold leading-tight tracking-tight text-zinc-900 [overflow-wrap:anywhere] dark:text-zinc-50">
+          {account.hasTransactions ? <Num>{formatMoney(account.balance)}</Num> : "—"}
+        </p>
+        <p className={`mt-0.5 text-xs ${isOverCommitted ? "text-loss" : "text-zinc-500 dark:text-zinc-400"}`}>
+          {account.hasTransactions ? (
+            <>
+              <Num>{formatMoney(account.availableCash)}</Num> available
+            </>
+          ) : (
+            "Set your starting cash"
+          )}
+        </p>
+      </div>
 
       {panel !== null && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-subtle dark:bg-card">
+        <div className="absolute left-0 right-0 top-full z-30 lg:right-auto lg:w-80 mt-2 rounded-xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-subtle dark:bg-card">
           <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-            <label className="text-[11px] font-medium uppercase tracking-[0.08em] text-zinc-500">
+            <label className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
               {panel === "deposit"
                 ? account.hasTransactions
                   ? "Add money"
@@ -183,9 +178,7 @@ export function AccountCashCard({
               <button
                 type="submit"
                 disabled={saving}
-                className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60 ${
-                  panel === "withdraw" ? "bg-loss hover:bg-loss/90" : "bg-profit hover:bg-profit/90"
-                }`}
+                className="shrink-0 rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60 dark:text-zinc-950"
               >
                 {panel === "withdraw" ? "Remove" : "Add"}
               </button>
@@ -216,13 +209,9 @@ export function AccountCashCard({
                       {tx.note}
                     </span>
                   )}
-                  <span
-                    className={`tnum ml-auto shrink-0 font-mono ${
-                      tx.amount < 0 ? "text-loss" : "text-profit"
-                    }`}
-                  >
+                  <Num signed className="ml-auto shrink-0">
                     {formatMoney(tx.amount)}
-                  </span>
+                  </Num>
                   <button
                     onClick={() => handleDelete(tx.id)}
                     aria-label={`Delete the ${formatMoney(tx.amount)} adjustment`}

@@ -19,8 +19,10 @@ export function parseNumber(value: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-export const CARD =
-  "flex flex-col gap-5 rounded-xl border border-zinc-200 bg-white p-5 dark:border-subtle dark:bg-card sm:p-6";
+/** The calculators' frame: one heavy rule over both halves, which are columns
+ *  of the same sheet rather than two boxes. */
+export const CALCULATOR = "grid gap-x-14 gap-y-10 border-t-2 border-zinc-900 dark:border-zinc-100 pt-6 md:grid-cols-2";
+export const COLUMN = "flex min-w-0 flex-col gap-5";
 
 export function DirectionToggle({
   name,
@@ -38,7 +40,7 @@ export function DirectionToggle({
         {(["long", "short"] as const).map((d) => (
           <label
             key={d}
-            className="cursor-pointer rounded-md py-2 text-center text-sm font-medium text-zinc-600 transition-colors has-checked:bg-primary has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primary dark:text-zinc-400 dark:has-checked:text-zinc-950"
+            className="cursor-pointer rounded-md py-2 text-center text-sm font-medium text-zinc-600 transition-colors has-checked:bg-zinc-900 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-primary dark:text-zinc-400 dark:has-checked:bg-zinc-100 dark:has-checked:text-zinc-950"
           >
             <input
               type="radio"
@@ -109,7 +111,7 @@ export function CalculatorMessage({ message }: { message: string }) {
     <p
       role="status"
       aria-live="polite"
-      className={`text-sm ${message ? "rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200" : "sr-only"}`}
+      className={`text-sm ${message ? "border-l-2 border-amber-500 pl-3 text-zinc-900 dark:text-zinc-100" : "sr-only"}`}
     >
       {message}
     </p>

@@ -22,6 +22,8 @@ import {
   type FeeForm,
 } from "@/lib/commissions/fee-form";
 import { FormError } from "@/components/form-error";
+import { PanelTitle } from "@/components/ui/PanelTitle";
+import { Num } from "@/components/ui/Num";
 
 // "Create my own" -- and the same form for editing a fee or checking a
 // broker preset before saving. Questions in a trader's words, a calculator
@@ -48,7 +50,7 @@ const WHEN_CHOICES: { id: WhenChoice; label: string }[] = [
 const chip = (active: boolean) =>
   `rounded-lg border px-3 py-2 text-sm text-left ${
     active
-      ? "border-primary bg-primary/10 text-zinc-900 dark:text-zinc-50"
+      ? "border-primary text-zinc-900 dark:text-zinc-50"
       : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300"
   }`;
 
@@ -125,7 +127,7 @@ export function FeeEditor({
       </div>
 
       {preset && (
-        <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-zinc-700 dark:text-zinc-300">
+        <p className="text-sm text-zinc-700 dark:text-zinc-300">
           Filled in from {preset.broker}&apos;s published prices, checked on {CHECKED_ON}.{" "}
           {preset.note ? `${preset.note} ` : ""}
           <a href={preset.source} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
@@ -135,8 +137,8 @@ export function FeeEditor({
         </p>
       )}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="flex flex-col gap-7 rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card sm:p-6">
+      <div className="grid items-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+        <div className="flex flex-col gap-7">
           {mainCount > 0 ? (
             <>
               <Question n={1} title="When is it charged?">
@@ -257,9 +259,9 @@ export function FeeEditor({
 
           {/* Phones: the Try-it card lands below the whole form, so its two
               key figures ride along above the tab bar while you answer. */}
-          <div className="sticky bottom-[calc(var(--tabbar-h)+0.5rem)] z-10 -mx-1 flex items-center justify-between gap-3 rounded-lg border border-primary/35 bg-white/95 px-3 py-2 text-xs backdrop-blur dark:bg-card/95 lg:hidden">
+          <div className="sticky bottom-[calc(var(--tabbar-h)+0.5rem)] z-10 -mx-1 flex items-center justify-between gap-3 rounded-lg border border-zinc-200 bg-white/95 dark:border-subtle px-3 py-2 text-xs backdrop-blur dark:bg-card/95 lg:hidden">
             <span className="text-zinc-500">
-              {shares || 0} at ${price || 0}: <span className="font-mono text-zinc-900 dark:text-zinc-50">{formatFee(calc.total)}</span> in fees
+              {shares || 0} at ${price || 0}: <span className="text-zinc-900 dark:text-zinc-50"><Num>{formatFee(calc.total)}</Num></span> in fees
             </span>
             <span className="text-zinc-500">
               Break-even{" "}
@@ -270,9 +272,9 @@ export function FeeEditor({
           </div>
         </div>
 
-        <aside className="flex flex-col gap-4 rounded-xl border border-zinc-200 bg-zinc-50 p-4 dark:border-subtle dark:bg-[var(--band-raised)] sm:p-6 lg:sticky lg:top-20">
+        <aside className="flex flex-col gap-4 border-t-2 border-zinc-900 pt-4 dark:border-zinc-100 lg:sticky lg:top-20">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">Try it</p>
+            <PanelTitle as="p">Try it</PanelTitle>
             <p className="mt-0.5 text-sm text-zinc-500">Changes as you edit the fee.</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -316,7 +318,7 @@ export function FeeEditor({
               <span className="font-mono text-zinc-900 dark:text-zinc-50">${effectiveBuy.toFixed(2)}</span>.
             </p>
           )}
-          <div className="rounded-lg border border-primary/35 bg-primary/[0.07] p-3.5">
+          <div className="rounded-lg border border-zinc-200 p-3.5 dark:border-subtle">
             <p className="text-xs text-zinc-500">Break-even price</p>
             <p className="mt-0.5 font-mono text-xl font-semibold text-zinc-900 dark:text-zinc-50">
               {calc.breakeven == null ? "—" : `$${calc.breakeven.toFixed(2)}`}
@@ -489,7 +491,7 @@ function ChargeBlock({
                 aria-pressed={charge.basis === b.id}
                 onClick={() => onChange({ basis: b.id })}
                 className={`rounded-lg border p-3 text-left ${
-                  charge.basis === b.id ? "border-primary bg-primary/10" : "border-zinc-300 hover:border-zinc-500 dark:border-zinc-700"
+                  charge.basis === b.id ? "border-primary" : "border-zinc-300 hover:border-zinc-500 dark:border-zinc-700"
                 }`}
               >
                 <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-50">{b.title}</span>
@@ -619,7 +621,7 @@ function Conditions({ charge, onChange }: { charge: ChargeForm; onChange: (patch
       cond_order_types: charge.cond_order_types.includes(o) ? charge.cond_order_types.filter((x) => x !== o) : [...charge.cond_order_types, o],
     });
   const small = (active: boolean) =>
-    `rounded-md border px-2.5 py-1 text-xs ${active ? "border-primary bg-primary/10 text-zinc-900 dark:text-zinc-50" : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"}`;
+    `rounded-md border px-2.5 py-1 text-xs ${active ? "border-primary text-zinc-900 dark:text-zinc-50" : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"}`;
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Only charge it on some trades</p>
@@ -706,7 +708,7 @@ function Row({ label, value, bold }: { label: string; value: string; bold?: bool
   return (
     <div className={`flex justify-between gap-4 ${bold ? "font-semibold text-zinc-900 dark:text-zinc-50" : ""}`}>
       <dt className={bold ? "" : "text-zinc-600 dark:text-zinc-400"}>{label}</dt>
-      <dd className="font-mono">{value}</dd>
+      <dd className=""><Num>{value}</Num></dd>
     </div>
   );
 }

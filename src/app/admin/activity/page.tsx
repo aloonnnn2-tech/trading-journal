@@ -7,7 +7,7 @@ import { isAdmin } from "@/lib/auth/roles";
 import { buildActivity, filterFeed, getActivityRows, type ActivityRow } from "@/lib/tracking/activity";
 import { CATEGORY_LABELS } from "@/lib/tracking/events";
 import { getUserDirectory } from "@/lib/tracking/admin-queries";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { AdminTabs } from "../admin-tabs";
 import { ActivitySummary, ClicksPanel, ExitsPanel, FeedTable, SessionsTable } from "./activity-parts";
 
@@ -153,7 +153,7 @@ export default async function AdminActivityPage({ searchParams }: { searchParams
         <ClicksPanel clicks={activity.clicks} showRaw={showRaw} />
       </div>
 
-      <Card hoverable={false} className="flex flex-col gap-3">
+      <Panel className="flex flex-col gap-3">
         <div>
           <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Sessions</h2>
           <p className="text-xs text-zinc-500">
@@ -162,12 +162,12 @@ export default async function AdminActivityPage({ searchParams }: { searchParams
           </p>
         </div>
         <SessionsTable sessions={activity.sessions.slice(0, 50)} showUser={!userFilter} />
-      </Card>
+      </Panel>
 
-      <Card hoverable={false} className="flex flex-col gap-3">
+      <Panel className="flex flex-col gap-3">
         <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Feed</h2>
         <FeedTable items={feed} showUser={!userFilter} showRaw={showRaw} />
-      </Card>
+      </Panel>
     </div>
   );
 }

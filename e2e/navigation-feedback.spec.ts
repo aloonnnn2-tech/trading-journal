@@ -47,7 +47,6 @@ test("a menu link shows it was clicked while a slow page loads", async ({ page }
   await skipFirstVisit(page);
   await slowDown(page, "/goals");
 
-  await page.locator("header").getByRole("button", { name: "Analysis", exact: true }).click();
   await page.locator('header a[href="/goals"]').click();
   const ms = await feedbackWithin(page, 1_000);
   expect(ms).toBeLessThan(1_000);
@@ -67,7 +66,7 @@ test("a Trades tab shows it was clicked while the list reloads", async ({ page }
   expect(visibleAtRest).toBe(0);
   await slowDown(page, "/trades");
 
-  await page.getByRole("link", { name: /^Open \(/ }).click();
+  await page.getByRole("link", { name: /^Open \d/ }).click();
   const ms = await feedbackWithin(page, 1_000);
   expect(ms).toBeLessThan(1_000);
   await page.waitForURL(/status=open/, { timeout: 30_000 });

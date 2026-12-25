@@ -1,12 +1,13 @@
 "use client";
 
+import { tabClass } from "@/components/ui/choice";
+import { Pane } from "@/components/ui/Pane";
 import { countOf } from "@/lib/format/count";
 import { useCallback, useEffect, useState } from "react";
 import { FormError } from "@/components/form-error";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { ProviderConsentCard } from "@/components/ai/provider-consent-card";
 import { PeriodReviewCard } from "@/components/ai-review/period-review-card";
 import { periodReviewToText } from "@/components/ai-review/to-text";
@@ -35,7 +36,7 @@ const KIND_LABELS: Record<PeriodKind, string> = {
 };
 
 const inputClass =
-  "rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-1.5 text-xs text-zinc-900 outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+  "border px-2 py-1.5 text-xs text-zinc-900 outline-none dark:text-zinc-100 field rounded-md";
 
 export function ReviewsManager({
   keys,
@@ -268,18 +269,15 @@ export function ReviewsManager({
 
   if (usableKeys.length === 0) {
     return (
-      <Card hoverable={false} className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-          Connect an AI provider
-        </h2>
-        <p className="text-sm text-zinc-500">
+      <Pane title="Connect an AI provider">
+        <p className="max-w-2xl text-sm text-zinc-500">
           Reviews run on your own API key. Free options available. Add one on the{" "}
           <Link href="/ask" className="text-primary hover:underline">
             Ask page
           </Link>{" "}
           to use AI Reviews. Nothing is charged by this app.
         </p>
-      </Card>
+      </Pane>
     );
   }
 
@@ -287,7 +285,7 @@ export function ReviewsManager({
   const canGenerate = preview !== null && preview.trades > 0 && !running;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="panes flex flex-col">
       {pendingDisclosure && selected && (
         <ProviderConsentCard
           provider={selected.provider}
@@ -300,17 +298,13 @@ export function ReviewsManager({
         />
       )}
 
-      <Card hoverable={false} className="flex flex-col gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <Panel className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {(Object.keys(KIND_LABELS) as PeriodKind[]).map((k) => (
             <button
               key={k}
               onClick={() => changeSelection(() => setKind(k))}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
-                kind === k
-                  ? "bg-primary text-white dark:text-zinc-950"
-                  : "border border-zinc-300 text-zinc-600 hover:border-primary dark:border-zinc-700 dark:text-zinc-400"
-              }`}
+              className={tabClass(kind === k)}
             >
               {KIND_LABELS[k]}
             </button>
@@ -351,15 +345,15 @@ export function ReviewsManager({
         </p>
 
         {confirming && preview ? (
-          <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2.5">
-            <p className="text-sm text-amber-700 dark:text-amber-400">
+          <div className="border-l-2 border-amber-500 pl-3">
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">
               This review will analyse {countOf(preview.trades, "trade")} from {preview.period.label}, using
               your own {selected && PROVIDER_LABELS[selected.provider]} key. Continue?
             </p>
             <div className="mt-2 flex items-center gap-3">
               <button
                 onClick={() => generate()}
-                className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110"
+                className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110"
               >
                 Yes, analyse it
               </button>
@@ -378,9 +372,8 @@ export function ReviewsManager({
                 preview && preview.trades > CONFIRM_ABOVE_TRADES ? setConfirming(true) : generate()
               }
               disabled={!canGenerate}
-              className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
             >
-              <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
               {running
                 ? "Analyzing..."
                 : preview && preview.trades > 0
@@ -411,23 +404,19 @@ export function ReviewsManager({
           </div>
         )}
 
-        <FormError className="rounded-lg border border-loss/40 px-3 py-2">{error}</FormError>
-      </Card>
+        <FormError className="empty:hidden">{error}</FormError>
+      </Panel>
 
       {reviews.length > 1 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
             Previous
           </span>
           {reviews.map((r) => (
             <button
               key={r.id}
               onClick={() => setSelectedReviewId(r.id)}
-              className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-                shown?.id === r.id
-                  ? "border-primary text-primary"
-                  : "border-zinc-300 text-zinc-500 hover:border-primary dark:border-zinc-700"
-              }`}
+              className={tabClass(shown?.id === r.id)}
             >
               {r.period_start} → {r.period_end}
               <span className="ml-1.5 text-zinc-400">({r.trades_analyzed})</span>
@@ -438,7 +427,7 @@ export function ReviewsManager({
       )}
 
       {shown ? (
-        <Card hoverable={false}>
+        <Panel>
           <PeriodReviewCard
             review={shown}
             stale={staleIds.has(shown.id)}
@@ -464,14 +453,14 @@ export function ReviewsManager({
               </>
             }
           />
-        </Card>
+        </Panel>
       ) : (
-        <Card hoverable={false}>
+        <Panel>
           <p className="text-sm text-zinc-500">
             No reviews yet. Pick a period above and generate one. It analyses your closed
             trades in that window and tells you what the data says you should work on.
           </p>
-        </Card>
+        </Panel>
       )}
     </div>
   );

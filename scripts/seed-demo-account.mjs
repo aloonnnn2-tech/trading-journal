@@ -29,6 +29,9 @@
 // Usage:
 //   node scripts/seed-demo-account.mjs
 //   node scripts/seed-demo-account.mjs --email=demo@example.com --days=300
+//   npx tsx scripts/seed-demo-account.mjs --dev --password=...
+//     The DEV project (.env.test.local) instead of the live one. loadDevProject
+//     refuses to run if that is really production.
 //   (password: DEMO_ACCOUNT_PASSWORD in .env.local, or --password=...)
 //
 // Re-running against an existing demo account WIPES that account's journal
@@ -69,6 +72,15 @@ const env = Object.fromEntries(
       return [l.slice(0, i).trim(), l.slice(i + 1).trim()];
     }),
 );
+
+if (args.dev) {
+  const { loadDevProject } = await import("../src/lib/env/dev-project.ts");
+  const { fileURLToPath } = await import("node:url");
+  const dev = loadDevProject(fileURLToPath(new URL("..", import.meta.url)));
+  env.NEXT_PUBLIC_SUPABASE_URL = dev.url;
+  env.SUPABASE_SERVICE_ROLE_KEY = dev.serviceRoleKey;
+  env.DEMO_ACCOUNT_PASSWORD = "";
+}
 
 if (!env.SUPABASE_SERVICE_ROLE_KEY) {
   throw new Error("SUPABASE_SERVICE_ROLE_KEY missing from .env.local");
@@ -513,17 +525,8 @@ async function main() {
       excluded_from_analytics: true,
       has_completed_tour: true,
       hidden_core_fields: [],
-      dashboard_layout: {
-        order: ["performance", "calendar", "recent_trades", "best_worst_setup", "recent_emotions", "recent_notes"],
-        sizes: {
-          performance: "lg",
-          calendar: "lg",
-          recent_trades: "lg",
-          best_worst_setup: "md",
-          recent_emotions: "md",
-          recent_notes: "md",
-        },
-      },
+      // Empty: the app's own default layout (src/lib/dashboard/layout.ts).
+      dashboard_layout: {},
     },
     { onConflict: "user_id" },
   );

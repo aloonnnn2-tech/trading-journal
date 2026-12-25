@@ -46,18 +46,18 @@ const { h2: H2, h3: H3, p: P, ul: UL, b: B, a: A } = PROSE;
 /** A two-column field/value table for the worked example. */
 function ExampleTable({ caption, rows }: { caption: string; rows: [string, string][] }) {
   return (
-    <div className="mt-5 overflow-hidden rounded-xl border border-zinc-200 dark:border-subtle">
+    <div className="mt-5 border-y border-zinc-200 dark:border-subtle">
       <table className="w-full text-left text-sm">
-        <caption className="border-b border-zinc-200 bg-zinc-50 px-4 py-2.5 text-left font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500 dark:border-subtle dark:bg-card">
+        <caption className="border-b border-zinc-200 py-2.5 text-left text-sm font-medium text-zinc-900 dark:border-subtle dark:text-zinc-100">
           {caption}
         </caption>
         <tbody className="divide-y divide-zinc-200 dark:divide-subtle">
           {rows.map(([field, value]) => (
             <tr key={field} className="align-top">
-              <th scope="row" className="w-[38%] px-4 py-2.5 font-medium text-zinc-600 dark:text-zinc-400">
+              <th scope="row" className="w-[38%] px-4 py-2.5 first:pl-0 last:pr-0 font-medium text-zinc-600 dark:text-zinc-400">
                 {field}
               </th>
-              <td className="px-4 py-2.5 text-zinc-900 tabular-nums dark:text-zinc-100">{value}</td>
+              <td className="px-4 py-2.5 first:pl-0 last:pr-0 text-zinc-900 tabular-nums dark:text-zinc-100">{value}</td>
             </tr>
           ))}
         </tbody>
@@ -74,7 +74,7 @@ export default function HowToJournalASwingTradePage() {
 
       <article className={`${FREE_TOOL_SECTION} pt-12 pb-14 sm:pt-16`}>
         <header>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">Guide</p>
+          <p className="text-xs text-zinc-500">Guide</p>
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
             How to journal a swing trade
           </h1>
@@ -181,7 +181,7 @@ export default function HowToJournalASwingTradePage() {
           </ul>
 
           <h2 className={H2}>A worked example: a breakout trade</h2>
-          <p className="mt-4 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-relaxed text-zinc-600 dark:border-subtle dark:bg-card dark:text-zinc-400">
+          <p className="mt-4 border-l-2 border-zinc-300 pl-4 text-sm leading-relaxed text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
             The ticker and numbers below are made up to show the format. This is not a trade
             recommendation.
           </p>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { CopyButton } from "@/components/landing/copy-button";
@@ -46,7 +46,7 @@ export default function TradingRulesExamplesPage() {
       <JsonLd data={JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero kicker="Guide" title="Trading rules examples">
+      <FreeToolHero title="Trading rules examples">
         {RULE_COUNT} example rules for swing traders, grouped by risk, entries, exits, position
         management, routine and mindset. Each one says why it matters. Copy the ones that fit how you
         trade, change the numbers to yours, and you have the start of a written plan.
@@ -73,8 +73,7 @@ export default function TradingRulesExamplesPage() {
               skim. Start small and add a rule when a mistake repeats.
             </li>
           </ul>
-          <p className="mt-6 flex items-start gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm leading-relaxed text-zinc-600 dark:border-subtle dark:bg-card dark:text-zinc-400">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+          <p className="mt-6 flex items-start gap-2 border-l-2 border-zinc-300 pl-4 text-sm leading-relaxed text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
             <span>
               Rules marked <span className={B}>Trading Lenz checks this</span> can be added to Trading
               Lenz, which then checks every trade you log against them. The numbers are examples:
@@ -94,11 +93,11 @@ export default function TradingRulesExamplesPage() {
               {group.heading}
             </h2>
             <p className={P}>{group.intro}</p>
-            <ol className="mt-5 flex flex-col gap-3">
+            <ol className="mt-5 flex flex-col">
               {group.rules.map((rule) => (
                 <li
                   key={rule.text}
-                  className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-subtle dark:bg-card"
+                  className="border-t border-zinc-200 py-4 dark:border-subtle"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <p className="font-medium leading-snug text-zinc-900 dark:text-zinc-50">{rule.text}</p>
@@ -106,9 +105,7 @@ export default function TradingRulesExamplesPage() {
                   </div>
                   <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{rule.why}</p>
                   {rule.checksWith && (
-                    // primary-hover in light mode: plain primary on this tint is 4.48:1, just under AA.
-                    <p className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary-hover dark:text-primary">
-                      <ShieldCheck className="h-3.5 w-3.5" aria-hidden />
+                    <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
                       Trading Lenz checks this
                     </p>
                   )}

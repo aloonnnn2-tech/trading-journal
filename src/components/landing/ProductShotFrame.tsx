@@ -56,7 +56,7 @@ export function ProductShotFrame({
 
   return (
     <figure className="m-0">
-      <div className="overflow-hidden rounded-xl border border-zinc-200 dark:border-subtle">
+      <div className="overflow-hidden rounded-lg border border-zinc-200 dark:border-subtle">
         <Image
           src={src}
           alt={alt}

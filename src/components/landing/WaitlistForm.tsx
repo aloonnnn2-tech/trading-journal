@@ -1,5 +1,6 @@
 "use client";
 
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { HONEYPOT_FIELD, MAX_EMAIL_LENGTH, type WaitlistSource } from "@/lib/waitlist/constants";
@@ -8,7 +9,7 @@ import { HONEYPOT_FIELD, MAX_EMAIL_LENGTH, type WaitlistSource } from "@/lib/wai
 // /api/waitlist, which answers the same 200 whether the address is new or
 // already listed, so this can only ever say "you're on the list".
 //
-// `id="waitlist"` is a link target: 2C's announcement bar points at /#waitlist.
+// `id="waitlist"` is a link target: the footer and the feature tour point at /#waitlist.
 //
 // Remembers, on this browser, that you joined: a refresh used to bring the
 // empty form back, which read as having been taken off the list (Alon,
@@ -37,16 +38,19 @@ export function WaitlistForm({
   className = "",
   defaultEmail,
   hero = false,
+  secondary = false,
 }: {
   source: WaitlistSource;
   className?: string;
   /** A signed-in user's own address, so joining is one click. Still editable. */
   defaultEmail?: string;
-  /** The Plans panel's call to action: a full-width button with the
-   *  homepage paid card's shimmer. */
+  /** The Plans panel's call to action: a full-width button. */
   hero?: boolean;
+  /** Left-aligned with an outlined button, for where another button leads. */
+  secondary?: boolean;
 }) {
   const [status, setStatus] = useState<Status>("idle");
+  const align = secondary ? "" : "text-center";
 
   // After mount, so the server's HTML (always the form) matches the first
   // client render.
@@ -85,13 +89,13 @@ export function WaitlistForm({
   if (status === "success") {
     return (
       <div id="waitlist" className={`scroll-mt-20 ${className}`}>
-        <p role="status" className="text-center text-sm font-medium text-profit">
+        <p role="status" className={`text-sm font-medium text-zinc-900 dark:text-zinc-50 ${align}`}>
           {MESSAGES.success}
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
-          className="mx-auto mt-1.5 block text-xs text-zinc-500 underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200"
+          className={`mt-1.5 block text-xs ${secondary ? "" : "mx-auto"} text-zinc-500 underline-offset-2 hover:text-zinc-800 hover:underline dark:hover:text-zinc-200`}
         >
           Add another email
         </button>
@@ -104,7 +108,7 @@ export function WaitlistForm({
 
   return (
     <div id="waitlist" className={`scroll-mt-20 ${className}`}>
-      <form onSubmit={onSubmit} className={`mx-auto flex flex-col gap-2 ${hero ? "max-w-md" : "max-w-sm sm:flex-row"}`}>
+      <form onSubmit={onSubmit} className={`flex flex-col gap-2 ${secondary ? "" : "mx-auto"} ${hero ? "max-w-md" : "max-w-sm sm:flex-row"}`}>
         <label htmlFor="waitlist-email" className="sr-only">
           Email address
         </label>
@@ -139,27 +143,21 @@ export function WaitlistForm({
           disabled={submitting}
           className={
             hero
-              ? "group relative shrink-0 overflow-hidden rounded-lg bg-primary px-6 py-3.5 text-base font-medium text-white shadow-lg shadow-primary/30 transition hover:bg-primary-hover disabled:opacity-60 dark:text-zinc-950"
-              : "shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60 dark:text-zinc-950"
+              ? `shrink-0 rounded-lg px-6 py-3.5 text-base disabled:opacity-60 ${MAIN_BUTTON}`
+              : secondary
+                ? "shrink-0 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-900 hover:border-zinc-500 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:border-zinc-500"
+                : `shrink-0 rounded-lg px-4 py-2 text-sm disabled:opacity-60 ${MAIN_BUTTON}`
           }
         >
-          {hero && (
-            <span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 animate-shimmer bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,0.35)_50%,transparent_65%)]"
-            />
-          )}
-          <span className="relative">
-            {submitting ? "Joining…" : hero ? "Tell me when it launches" : "Join the waitlist"}
-          </span>
+          {submitting ? "Joining…" : hero ? "Tell me when it launches" : "Join the waitlist"}
         </button>
       </form>
-      <p aria-live="polite" className={`mt-2 min-h-4 text-center text-xs ${status === "idle" || submitting ? "text-zinc-500" : "text-loss"}`}>
+      <p aria-live="polite" className={`mt-2 min-h-4 text-xs ${align} ${status === "idle" || submitting ? "text-zinc-500" : "text-loss"}`}>
         {message ?? ""}
       </p>
       {/* Said where the address is given, matching the waitlist clause in
           the Privacy Policy word for word in substance. */}
-      <p className="mt-1 text-center text-xs text-zinc-500">
+      <p className={`mt-1 text-xs text-zinc-500 ${align}`}>
         Used only to tell you when the paid plan launches.{" "}
         <Link href="/privacy" className="font-medium text-primary hover:underline">
           Privacy Policy

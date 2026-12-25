@@ -1,4 +1,5 @@
-import { Sparkles, Lock } from "lucide-react";
+import { PageHeader } from "@/components/ui/Page";
+import { Pane } from "@/components/ui/Pane";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { getUserSettings } from "@/lib/settings/queries";
@@ -6,7 +7,6 @@ import { isPaidUser } from "@/lib/settings/plan";
 import { listApiKeys } from "@/lib/ai-keys/queries";
 import { FREE_TIER_PROVIDERS, PROVIDER_LABELS, SELECTABLE_PROVIDERS } from "@/lib/ai-keys/types";
 import { listConsentedProviders } from "@/lib/ai-keys/consent";
-import { Card } from "@/components/ui/Card";
 import { getConversation, listConversations, listMessages, type Conversation } from "@/lib/chat/queries";
 import { attachProposals, foldMessages, type TurnView } from "@/lib/chat/fold";
 import { listProposals, toView } from "@/lib/chat/proposals";
@@ -74,24 +74,13 @@ export default async function AskPage({
 
   return (
     // Paid: the chat takes the whole window, edge to edge, and pins its
-    // composer to the bottom -- no bottom padding, the composer owns that
-    // edge. The paywall card keeps the narrow reading column.
-    <div
-      className={
-        paid
-          ? "flex w-full flex-1 flex-col gap-4 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8"
-          : "mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 px-4 py-5 sm:p-8"
-      }
-    >
-      <div data-tour-id="ask-header">
-        <h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Ask Your Journal
-        </h1>
-        <p className="mt-0.5 text-sm text-zinc-500">
-          Ask anything: your own trading, a ticker, the market, or something else entirely. Answered
-          by the AI provider you connect, with your journal and live prices to hand.
-        </p>
-      </div>
+    // composer to the bottom.
+    <div className="flex w-full min-w-0 flex-1 flex-col">
+      <PageHeader
+        title="Ask your journal"
+        tourId="ask-header"
+        description="Ask anything: your own trading, a ticker, the market, or something else entirely. Answered by the AI provider you connect, with your journal and live prices to hand."
+      />
 
       {paid ? (
         <ChatShell
@@ -103,40 +92,28 @@ export default async function AskPage({
           initialTurns={turns}
         />
       ) : (
-        <Card hoverable={false} className="flex flex-col gap-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <Lock className="h-4 w-4" strokeWidth={2} />
-          </span>
-
-          <div>
-            <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-              This is a paid-plan feature
-            </h2>
-            <p className="mt-1 text-sm text-zinc-500">
+        <Pane title="This is a paid-plan feature">
+          <p className="max-w-2xl text-sm text-zinc-500">
               Ask free-text questions about your trades and get answers grounded in your own
               journal. Your performance by day, setup, emotion and risk size, plus your recent
               trades and notes.
             </p>
-          </div>
 
-          <ul className="flex flex-col gap-1.5 text-sm text-zinc-500">
-            <li className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2} />
+          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm text-zinc-500">
+            <li>
               Bring your own API key — {FREE_TIER_NAMES.length} providers have a free tier
               ({FREE_TIER_NAMES.join(", ")}), and {PAID_ONLY_NAMES.join(" and ")} work too
             </li>
-            <li className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2} />
+            <li>
               Runs on your provider account, so this app never marks up AI usage
             </li>
-            <li className="flex items-start gap-2">
-              <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2} />
+            <li>
               Your key is encrypted at rest and only used for your own questions
             </li>
           </ul>
 
-          <SeePlansButton feature="ask" className="w-fit rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110" />
-        </Card>
+          <SeePlansButton feature="ask" className="w-fit rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110" />
+        </Pane>
       )}
     </div>
   );

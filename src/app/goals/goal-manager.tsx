@@ -1,9 +1,10 @@
 "use client";
 
+import { Pane, PaneRow } from "@/components/ui/Pane";
+import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
 import { Trash2 } from "lucide-react";
-import { Card } from "@/components/ui/Card";
 import {
   METRIC_LABELS,
   METRIC_UNITS,
@@ -42,7 +43,7 @@ const PERIOD_LABELS: Record<GoalPeriod, string> = {
 const GOAL_SUBJECTS = CORE_SUBJECTS.filter((s) => s.type === "number");
 
 const inputClass =
-  "rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+  "border px-2 py-1.5 text-sm text-zinc-900 outline-none dark:text-zinc-100 field rounded-md";
 
 function formatValue(progress: GoalProgress): string {
   const { goal, current } = progress;
@@ -88,11 +89,9 @@ function ProgressRow({
         </div>
         <div className="flex items-center gap-3">
           <span
-            className={`font-mono text-sm ${
-              met === null ? "text-zinc-400" : met ? "text-profit" : "text-zinc-900 dark:text-zinc-100"
-            }`}
+            className={`text-sm ${met === null ? "text-zinc-400" : "text-zinc-900 dark:text-zinc-100"}`}
           >
-            {formatValue(progress)}
+            <Num>{formatValue(progress)}</Num>
           </span>
           <button
             onClick={() => onDelete(goal)}
@@ -110,9 +109,9 @@ function ProgressRow({
         <p className="mt-1 text-xs text-zinc-500">{reason}</p>
       ) : (
         <>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+          <div className="mt-2 h-1.5 overflow-hidden bg-zinc-200 dark:bg-zinc-800">
             <div
-              className={`h-full rounded-full ${met ? "bg-profit" : "bg-primary"}`}
+              className="h-full bg-zinc-700 dark:bg-zinc-300"
               style={{ width: `${fraction * 100}%` }}
             />
           </div>
@@ -212,21 +211,23 @@ export function GoalManager({
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <Card hoverable={false} className="flex flex-col">
+    <PaneRow columns="main" className="flex-1">
+      <Pane title="Your goals">
+        <div className="flex flex-col">
         {progress.length === 0 ? (
           <p className="text-sm text-zinc-500">
-            No goals yet. Add one below.
+            No goals yet. Add one to start.
           </p>
         ) : (
           progress.map((p) => (
             <ProgressRow key={p.goal.id} progress={p} onDelete={removeGoal} />
           ))
         )}
-      </Card>
+        </div>
+      </Pane>
 
-      <Card hoverable={false} className="flex flex-col gap-3">
-        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Add a goal</h2>
+      <Pane title="Add a goal">
+        <div className="flex flex-col gap-3">
 
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -358,14 +359,15 @@ export function GoalManager({
           <button
             onClick={addGoal}
             disabled={saving || (kind === "reduction" && mistakeLabels.length === 0)}
-            className="rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
+            className="rounded-lg bg-primary px-4 py-1.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-50 dark:text-zinc-950"
           >
             {saving ? "Saving..." : "Add goal"}
           </button>
         </div>
 
         <FormError>{error}</FormError>
-      </Card>
-    </div>
+        </div>
+      </Pane>
+    </PaneRow>
   );
 }

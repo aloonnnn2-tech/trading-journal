@@ -1,3 +1,4 @@
+import { Num } from "@/components/ui/Num";
 import type { SummaryFigure } from "@/lib/trades/summary-strip";
 
 // The summary strip above the trade table (Phase 4B). Server-rendered: the
@@ -13,24 +14,14 @@ export function SummaryStrip({ figures }: { figures: SummaryFigure[] }) {
   return (
     <dl
       aria-label="Summary of the filtered closed trades"
-      className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-zinc-200 bg-zinc-200 dark:border-subtle dark:bg-subtle sm:grid-cols-3 lg:grid-cols-6"
+      className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6"
     >
       {figures.map((figure) => (
-        <div key={figure.key} className="flex flex-col gap-1 bg-white px-4 py-3 dark:bg-card">
-          <dt className="text-xs uppercase tracking-wide text-zinc-500">{figure.label}</dt>
-          <dd className="tnum font-mono text-lg font-semibold">
+        <div key={figure.key} className="flex min-w-0 flex-col gap-0.5">
+          <dt className="text-sm text-zinc-500 dark:text-zinc-400">{figure.label}</dt>
+          <dd className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             {figure.value !== null ? (
-              <span
-                className={
-                  figure.tone === "profit"
-                    ? "text-profit"
-                    : figure.tone === "loss"
-                      ? "text-loss"
-                      : "text-zinc-900 dark:text-zinc-50"
-                }
-              >
-                {figure.value}
-              </span>
+              <Num signed={figure.tone !== undefined || figure.key === "expectancy"}>{figure.value}</Num>
             ) : (
               <span title={figure.reason} className="cursor-help text-zinc-400 dark:text-zinc-600">
                 <span aria-hidden>—</span>

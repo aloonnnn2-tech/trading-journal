@@ -14,7 +14,7 @@ export function MissingExitDateNotice({ missing }: { missing: ClosedMissingExitD
   return (
     <div
       role="status"
-      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-amber-500/30 bg-amber-500/5 px-4 py-3 text-sm text-zinc-700 dark:text-zinc-300"
+      className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-l-2 border-amber-500 py-1 pl-3 text-sm text-zinc-700 dark:text-zinc-300"
     >
       <AlertTriangle className="h-4 w-4 shrink-0 text-amber-500" strokeWidth={2} />
       <span className="min-w-0 flex-1">{message}</span>

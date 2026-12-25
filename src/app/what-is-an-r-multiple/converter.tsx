@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { CARD, NumberField, parseNumber } from "@/components/landing/calculator-fields";
+import { COLUMN, NumberField, parseNumber } from "@/components/landing/calculator-fields";
 
 // The "convert dollars to R" box on /what-is-an-r-multiple. One division, so
 // no lib module of its own. Defaults are the journal guide's trade:
@@ -18,8 +18,8 @@ export function RConverter() {
   const r = valid ? plValue / riskValue : null;
 
   return (
-    <div className={CARD}>
-      <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-zinc-500">Convert dollars to R</p>
+    <div className={`${COLUMN} border-t-2 border-zinc-900 pt-5 dark:border-zinc-100`}>
+      <p className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Convert dollars to R</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <NumberField id={`${id}-pl`} label="Profit or loss" prefix="$" value={pl} onChange={setPl} hint="Use − for a loss" />
         <NumberField id={`${id}-risk`} label="Planned risk" prefix="$" value={risk} onChange={setRisk} />

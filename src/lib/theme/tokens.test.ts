@@ -68,49 +68,40 @@ function contrast(a: RGB, b: RGB): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-// Tailwind v4 defines zinc in oklch; these are its sRGB renderings.
-const ZINC = {
-  50: hex("#fafafa"),
-  400: hex("#9f9fa9"),
-  600: hex("#52525c"),
-  900: hex("#18181b"),
-  950: hex("#09090b"),
-};
 const WHITE = hex("#ffffff");
 const AA = 4.5;
 
 describe("locked palette", () => {
   it("keeps every existing dark token at its production value", () => {
     expect(dark["--background"]).toBe("#101010");
-    expect(dark["--foreground"]).toBe("#eceae4");
+    expect(dark["--foreground"]).toBe("#ededed");
     expect(dark["--color-primary"]).toBe("#4d8ef7");
-    expect(dark["--color-card"]).toBe("#1a1a19");
+    expect(dark["--color-card"]).toBe("#1a1a1a");
     expect(dark["--color-profit"]).toBe("#10b981");
     expect(dark["--color-loss"]).toBe("#f87171");
-    expect(dark["--color-subtle"]).toBe("#2b2b28");
+    expect(dark["--color-subtle"]).toBe("#2b2b2b");
   });
 
   it("keeps every existing light token at its production value", () => {
     expect(light["--background"]).toBe("#ffffff");
-    expect(light["--foreground"]).toBe("#1c1b18");
+    expect(light["--foreground"]).toBe("#171717");
     expect(light["--color-primary"]).toBe("#2563eb");
-    expect(light["--color-card"]).toBe("#fdfdfc");
+    expect(light["--color-card"]).toBe("#ffffff");
     expect(light["--color-profit"]).toBe("#047857");
     expect(light["--color-loss"]).toBe("#dc2626");
-    expect(light["--color-subtle"]).toBe("#e6e5df");
+    expect(light["--color-subtle"]).toBe("#e5e5e5");
   });
 });
 
 describe("the spec's new tokens (Phase 2A)", () => {
   it("uses the spec's values in dark mode", () => {
-    expect(dark["--band-cta"]).toBe("#0e1a2e");
     expect(dark["--color-primary-hover"]).toBe("#6aa2fa");
   });
 
   it("uses the spec's raised band colour exactly", () => {
     // Solid since the band started drawing its own dots (Band.tsx). The
     // see-through version composited to #161616; this is the spec's value.
-    expect(dark["--band-raised"]).toBe("#161615");
+    expect(dark["--band-raised"]).toBe("#161616");
   });
 
   it("keeps the raised band a real step off the base in both themes", () => {
@@ -129,30 +120,39 @@ describe("contrast on the new surfaces (WCAG AA)", () => {
   it("dark: page ink stays readable on a raised band", () => {
     const band = over(parse(dark["--band-raised"]), hex(dark["--background"]));
     expect(contrast(hex(dark["--foreground"]), band)).toBeGreaterThanOrEqual(AA);
-    expect(contrast(ZINC[400], band)).toBeGreaterThanOrEqual(AA);
+    expect(contrast(hex(dark["--color-zinc-400"]), band)).toBeGreaterThanOrEqual(AA);
   });
 
   it("light: page ink stays readable on a raised band", () => {
     const band = over(parse(light["--band-raised"]), hex(light["--background"]));
     expect(contrast(hex(light["--foreground"]), band)).toBeGreaterThanOrEqual(AA);
-    expect(contrast(ZINC[600], band)).toBeGreaterThanOrEqual(AA);
+    expect(contrast(hex(light["--color-zinc-600"]), band)).toBeGreaterThanOrEqual(AA);
   });
 
-  it("the closing CTA card keeps its text readable in both themes", () => {
-    // Its heading is zinc-900 / zinc-50 and its paragraph zinc-600 / zinc-400,
-    // unchanged by 2A -- only the card's fill moved to --band-cta.
-    const darkCard = hex(dark["--band-cta"]);
-    expect(contrast(ZINC[50], darkCard)).toBeGreaterThanOrEqual(AA);
-    expect(contrast(ZINC[400], darkCard)).toBeGreaterThanOrEqual(AA);
+  it("muted text is readable on every surface in both themes", () => {
+    for (const theme of [light, { ...light, ...dark }]) {
+      for (const surface of ["--background", "--color-card", "--band-raised"]) {
+        for (const step of [400, 500, 600]) {
+          const ink = hex(theme[`--color-zinc-${step}`]);
+          expect(contrast(ink, hex(theme[surface])), `zinc-${step} on ${surface}`).toBeGreaterThanOrEqual(AA);
+        }
+      }
+    }
+  });
 
-    const lightCard = hex(light["--band-cta"]);
-    expect(contrast(ZINC[900], lightCard)).toBeGreaterThanOrEqual(AA);
-    expect(contrast(ZINC[600], lightCard)).toBeGreaterThanOrEqual(AA);
+  it("uses one gray scale with no tint", () => {
+    for (const theme of [light, dark]) {
+      for (const [name, value] of Object.entries(theme)) {
+        if (!/zinc|background|foreground|deep|card|subtle|band|chart-(ref|grid|axis|muted)/.test(name)) continue;
+        const [r, g, b] = hex(value);
+        expect([g, b], name).toEqual([r, r]);
+      }
+    }
   });
 
   it("a hovered primary button keeps its label readable in both themes", () => {
     // Primary buttons are `text-white dark:text-zinc-950`.
     expect(contrast(WHITE, hex(light["--color-primary-hover"]))).toBeGreaterThanOrEqual(AA);
-    expect(contrast(ZINC[950], hex(dark["--color-primary-hover"]))).toBeGreaterThanOrEqual(AA);
+    expect(contrast(hex(light["--color-zinc-950"]), hex(dark["--color-primary-hover"]))).toBeGreaterThanOrEqual(AA);
   });
 });

@@ -1,11 +1,11 @@
 "use client";
 
+import { choiceClass } from "@/components/ui/choice";
+import { Pane } from "@/components/ui/Pane";
 import { useRef, useState } from "react";
 import { FormError } from "@/components/form-error";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sparkles } from "lucide-react";
-import { Card } from "@/components/ui/Card";
 import { ProviderConsentCard } from "@/components/ai/provider-consent-card";
 import { TradeReviewCard } from "@/components/ai-review/trade-review-card";
 import { tradeReviewToText } from "@/components/ai-review/to-text";
@@ -30,13 +30,9 @@ import { NETWORK_FAILURE } from "@/lib/api/failure-message";
 
 function PanelShell({ children }: { children: React.ReactNode }) {
   return (
-    <Card standalone={false} className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-        <Sparkles className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
-        AI Trade Review
-      </h2>
+    <Pane title="AI Trade Review">
       {children}
-    </Card>
+    </Pane>
   );
 }
 
@@ -329,9 +325,8 @@ export function AiReviewPanel({
             <button
               onClick={generate}
               disabled={running || !selected}
-              className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
             >
-              <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
               {running ? "Analyzing..." : error ? "Retry" : "AI Review"}
             </button>
 
@@ -378,7 +373,7 @@ function VersionBar({
   const latest = versions[versions.length - 1];
   const shown = versions.find((v) => v.version === (viewing ?? latest.version)) ?? latest;
   return (
-    <div className="flex flex-col gap-1 rounded-lg border border-primary/25 bg-primary/5 px-3 py-2 text-xs">
+    <div className="flex flex-col gap-1 text-xs">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-medium text-zinc-700 dark:text-zinc-200">
           Version {shown.version} of {latest.version}
@@ -391,11 +386,7 @@ function VersionBar({
               type="button"
               onClick={() => onView(v.version)}
               aria-pressed={v.version === shown.version}
-              className={`rounded-full border px-2 py-0.5 ${
-                v.version === shown.version
-                  ? "border-primary text-primary"
-                  : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300"
-              }`}
+              className={choiceClass(v.version === shown.version)}
             >
               v{v.version}
             </button>

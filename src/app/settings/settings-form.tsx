@@ -1,5 +1,6 @@
 "use client";
 
+import { Pane, PaneRow } from "@/components/ui/Pane";
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/Switch";
@@ -32,7 +33,7 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
   const unavailable = !saveable ? "This setting will be available shortly. Until then the default applies." : null;
 
   return (
-    <div className="flex flex-col gap-8">
+    <PaneRow columns="three" className="flex-1">
       <Group title="Display">
         <Row
           title="Theme"
@@ -53,7 +54,7 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
                   }}
                   className={`rounded-md px-3 py-1.5 text-sm capitalize disabled:opacity-50 ${
                     theme === t
-                      ? "bg-primary text-white dark:text-zinc-950"
+                      ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950"
                       : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
                   }`}
                 >
@@ -62,15 +63,6 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
               ))}
             </div>
           }
-        />
-        <SwitchRow
-          title="Hover motion"
-          hint="Cards lift slightly under the pointer."
-          checked={prefs.hoverMotion}
-          disabled={!saveable}
-          onChange={(v) => flip("hoverMotion", v)}
-          status={status.hoverMotion}
-          note={unavailable}
         />
       </Group>
 
@@ -107,7 +99,7 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
           note={unavailable}
         />
       </Group>
-    </div>
+    </PaneRow>
   );
 }
 
@@ -155,12 +147,9 @@ function TradeSummaryRow({ initial }: { initial: boolean | null }) {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-zinc-500">{title}</h2>
-      <div className="flex flex-col divide-y divide-zinc-200 rounded-xl border border-zinc-200 bg-white shadow-[0_1px_2px_rgba(28,27,24,0.05)] dark:divide-subtle dark:border-subtle dark:bg-card">
-        {children}
-      </div>
-    </section>
+    <Pane title={title}>
+      <div className="flex flex-col divide-y divide-zinc-200 dark:divide-subtle">{children}</div>
+    </Pane>
   );
 }
 
@@ -214,15 +203,15 @@ function Row({
   hintId?: string;
 }) {
   return (
-    <div className="flex items-start justify-between gap-4 p-4 sm:gap-6 sm:p-5">
+    <div className="flex items-start justify-between gap-4 py-4 first:pt-0 sm:gap-6">
       <div className="min-w-0">
         <p id={labelId} className="font-medium text-zinc-900 dark:text-zinc-50">
           {title}
         </p>
-        <p id={hintId} className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
+        <p id={hintId} className="mt-1 max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
           {hint}
         </p>
-        <p aria-live="polite" className="mt-1 min-h-4 text-xs">
+        <p aria-live="polite" className="mt-1 text-xs empty:hidden">
           {note ? (
             <span className="text-zinc-500">{note}</span>
           ) : status === "saved" ? (

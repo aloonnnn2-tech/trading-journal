@@ -1,5 +1,7 @@
 "use client";
 
+import { Pane } from "@/components/ui/Pane";
+import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import {
   Area,
@@ -11,8 +13,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Card } from "@/components/ui/Card";
+import { Fact } from "@/components/ui/Ledger";
 import type { EquityCurve } from "@/lib/equity/build";
+import { TICK, TOOLTIP_STYLE } from "@/lib/theme/colors";
 import { formatMoney } from "@/lib/format/money";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
@@ -23,27 +26,14 @@ import { SeePlansButton } from "@/components/plans/SeePlansButton";
 // whether the trading is working. On an account funded by deposits those move
 // almost independently, which is the thing worth seeing.
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
-  return (
-    <div>
-      <p className="text-[11px] uppercase tracking-wider text-zinc-500">{label}</p>
-      <p className="tnum mt-0.5 font-mono text-sm text-zinc-900 dark:text-zinc-100">{value}</p>
-      {sub && <p className="text-[11px] text-zinc-500">{sub}</p>}
-    </div>
-  );
-}
-
 export function PerformancePanel({ curve }: { curve: EquityCurve }) {
   if (curve.points.length === 0) {
     return (
-      <Card hoverable={false} className="flex flex-col gap-2">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-          Performance vs account growth
-        </h2>
+      <Pane title="Performance vs account growth">
         <p className="text-sm text-zinc-500">
           No closed trades or cash movements yet.
         </p>
-      </Card>
+      </Pane>
     );
   }
 
@@ -53,58 +43,52 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
     curve.finalEquity !== 0 ? curve.finalPL / curve.finalEquity : null;
 
   return (
-    <Card hoverable={false} className="flex flex-col gap-3">
-      <div>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-          Performance vs account growth
-        </h2>
-        <p className="mt-1 text-sm text-zinc-500">
+    <Pane
+      title="Performance vs account growth"
+      description={<>
           Your balance grows from deposits as well as from trading. Cumulative R is the same
           whatever the account size, so it is the line that says whether the trading works.
-        </p>
-      </div>
+        </>}
+    >
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Account balance" value={formatMoney(curve.finalEquity)} />
-        <Stat label="Net deposited" value={formatMoney(curve.netDeposits)} sub="money you put in" />
-        <Stat
+      <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4">
+        <Fact label="Account balance" value={formatMoney(curve.finalEquity)} />
+        <Fact label="Net deposited" value={formatMoney(curve.netDeposits)} sub="money you put in" />
+        <Fact
           label="From trading"
-          value={formatMoney(curve.finalPL)}
+          signed
+          value={formatMoney(curve.finalPL, { sign: "always" })}
           sub={fromTrading === null ? undefined : `${(fromTrading * 100).toFixed(0)}% of the balance`}
         />
-        <Stat
+        <Fact
           label="Cumulative R"
-          value={`${curve.finalR >= 0 ? "+" : ""}${curve.finalR.toFixed(1)}R`}
+          signed
+          value={formatR(curve.finalR, 1)}
           sub={`over ${curve.tradesWithR} of ${countOf(curve.trades, "trade")}`}
         />
       </div>
 
-      <div className="h-64 w-full">
+      <div className="h-80 w-full">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={curve.points} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
-            <defs>
-              <linearGradient id="equityWash2" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--color-primary)" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="var(--color-primary)" stopOpacity={0} />
-              </linearGradient>
-            </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="var(--color-subtle)" vertical={false} />
-            <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={40} />
+            <XAxis dataKey="date" tick={TICK} minTickGap={40} />
             {/* Two axes, because dollars and R are not comparable quantities
                 and forcing them onto one scale would make the smaller line
                 look flat regardless of what it did. */}
             <YAxis
               yAxisId="money"
-              tick={{ fontSize: 11 }}
+              tick={TICK}
               width={70}
               tickFormatter={(v) => formatMoney(Number(v), { compact: true })}
             />
-            <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} width={50} />
+            <YAxis yAxisId="r" orientation="right" tick={TICK} width={50} />
             <Tooltip
+              contentStyle={TOOLTIP_STYLE}
               formatter={(value, name) => {
                 const amount = Number(value);
                 if (name === "cumulativeR") {
-                  return [`${amount >= 0 ? "+" : ""}${amount.toFixed(1)}R`, "Cumulative R"];
+                  return [formatR(amount, 1), "Cumulative R"];
                 }
                 return [
                   formatMoney(amount),
@@ -117,8 +101,8 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
               type="monotone"
               dataKey="accountEquity"
               stroke="var(--color-primary)"
-              strokeWidth={1.5}
-              fill="url(#equityWash2)"
+              strokeWidth={2}
+              fill="none"
               dot={false}
             />
             <Line
@@ -133,7 +117,7 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
               yAxisId="r"
               type="monotone"
               dataKey="cumulativeR"
-              stroke="var(--color-loss)"
+              stroke="var(--chart-muted)"
               strokeWidth={1.5}
               strokeDasharray="4 3"
               dot={false}
@@ -144,13 +128,13 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
 
       <div className="flex flex-wrap gap-4 text-xs text-zinc-500">
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-4 rounded-full bg-primary" /> Account balance
+          <span className="h-0.5 w-5 bg-primary" /> Account balance
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-4 rounded-full bg-profit" /> From trading
+          <span className="h-0.5 w-5 bg-profit" /> From trading
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-2 w-4 rounded-full bg-loss" /> Cumulative R (right axis)
+          <span className="w-5 border-t-2 border-dashed border-zinc-500 dark:border-zinc-400" /> Cumulative R (right axis)
         </span>
       </div>
 
@@ -173,23 +157,20 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
           </p>
         )}
       </div>
-    </Card>
+    </Pane>
   );
 }
 
 /** What free users see in place of the panel. */
 export function PerformanceUpsell() {
   return (
-    <Card hoverable={false} className="flex flex-col gap-2">
-      <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-600 dark:text-zinc-400">
-        Performance vs account growth
-      </h2>
+    <Pane title="Performance vs account growth">
       <p className="text-sm text-zinc-500">
         Separate what your account did from what your trading did: balance, deposits, profit and
         cumulative R side by side, with drawdown measured so a withdrawal never looks like a
         losing streak. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
-    </Card>
+    </Pane>
   );
 }

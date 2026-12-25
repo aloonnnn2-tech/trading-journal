@@ -15,18 +15,8 @@ export function EquityDrawdownChart({ data }: { data: EquityPoint[] }) {
   }
 
   return (
-    <ResponsiveContainer width="100%" height={260}>
+    <ResponsiveContainer width="100%" height={360}>
       <ComposedChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
-        <defs>
-          <linearGradient id="equityWash" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={CHART.pos} stopOpacity={0.14} />
-            <stop offset="100%" stopColor={CHART.pos} stopOpacity={0.02} />
-          </linearGradient>
-          <linearGradient id="drawdownWash" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={CHART.neg} stopOpacity={0.02} />
-            <stop offset="100%" stopColor={CHART.neg} stopOpacity={0.14} />
-          </linearGradient>
-        </defs>
         <CartesianGrid stroke={CHART.grid} strokeWidth={1} vertical={false} />
         <XAxis
           dataKey="date"
@@ -60,25 +50,26 @@ export function EquityDrawdownChart({ data }: { data: EquityPoint[] }) {
           cursor={{ stroke: CHART.axis, strokeWidth: 1 }}
         />
         <Area
-          type="monotone"
+          type="linear"
           dataKey="equity"
           stroke={CHART.pos}
-          strokeWidth={2}
+          strokeWidth={2.5}
           strokeLinejoin="round"
           strokeLinecap="round"
-          fill="url(#equityWash)"
+          fill="none"
           activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--color-card)" }}
           animationDuration={700}
           animationEasing="ease-out"
         />
         <Area
-          type="monotone"
+          type="linear"
           dataKey="drawdown"
           stroke={CHART.neg}
           strokeWidth={1.5}
           strokeLinejoin="round"
           strokeLinecap="round"
-          fill="url(#drawdownWash)"
+          fill={CHART.neg}
+          fillOpacity={0.22}
           activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--color-card)" }}
           animationDuration={700}
           animationEasing="ease-out"

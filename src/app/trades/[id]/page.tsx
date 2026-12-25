@@ -163,8 +163,11 @@ export default async function TradeDetailPage({
   }));
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 px-4 py-5 sm:p-8">
-      <Link href="/trades" className="text-sm text-zinc-500 hover:text-zinc-300">
+    <div className="flex w-full min-w-0 flex-1 flex-col">
+      {/* One sheet: the entry first, then what the app makes of it. */}
+      <div className="panes flex min-w-0 flex-1 flex-col">
+      <div className="min-w-0">
+      <Link href="/trades" className="flex h-10 items-center border-b border-subtle px-4 text-[13px] text-zinc-500 hover:text-zinc-900 sm:px-5 dark:hover:text-zinc-100">
         ← Back to Trades
       </Link>
       <TradeCard
@@ -181,16 +184,17 @@ export default async function TradeDetailPage({
         commissionRules={commissionRules}
         accountBalance={account.hasTransactions ? account.balance : null}
       />
+      </div>
       {/* Suggestions stay expanded: they are about this trade specifically and
           disappear once dealt with, so they are never permanent clutter.
           The four panels below are reference material. */}
       <TagSuggestionsPanel key={`suggestions-${id}`} tradeId={id} suggestions={suggestions} />
 
-      <section className="flex flex-col gap-2">
+      <section>
         <TradeTimeline key={`timeline-${id}`} replay={replay} />
       </section>
 
-      <section className="flex flex-col gap-2">
+      <section>
         <TradeExcursionPanel
           key={`excursion-${id}`}
           excursion={excursion}
@@ -204,7 +208,7 @@ export default async function TradeDetailPage({
       </section>
 
       {overallRules.ready && (
-        <section className="flex flex-col gap-2">
+        <section>
           <OverallRulesPanel
             key={`overall-rules-${id}`}
             checks={overallRules.checks}
@@ -214,7 +218,7 @@ export default async function TradeDetailPage({
         </section>
       )}
 
-      <section className="flex flex-col gap-2">
+      <section>
         <PlanAdherencePanel
           key={`plan-adherence-${id}`}
           adherences={adherences}
@@ -234,9 +238,10 @@ export default async function TradeDetailPage({
         initialStale={aiReview ? isTradeReviewStale(aiReview, trade) : false}
         initialThread={reviewThread}
       />
-      <section className="flex flex-col gap-2">
+      <section>
         <TradeHistoryPanel key={`trade-history-${id}`} tradeId={id} />
       </section>
+      </div>
     </div>
   );
 }

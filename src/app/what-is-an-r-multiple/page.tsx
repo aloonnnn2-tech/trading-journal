@@ -52,7 +52,7 @@ export default function WhatIsAnRMultiplePage() {
       <JsonLd data={JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero kicker="Guide" title="What is an R multiple?">
+      <FreeToolHero title="What is an R multiple?">
         An R multiple measures a trade&rsquo;s result in units of the risk you took on it. It turns
         &ldquo;I made $172&rdquo; into &ldquo;I made 1.75 times what I risked&rdquo;, which is the
         number that actually tells you whether your trading works.
@@ -69,7 +69,7 @@ export default function WhatIsAnRMultiplePage() {
           <p className={P}>
             The <span className={B}>R multiple</span> is the result divided by R:
           </p>
-          <p className="mt-4 rounded-xl border border-zinc-200 bg-zinc-50 px-5 py-4 text-center font-mono text-sm text-zinc-900 dark:border-subtle dark:bg-card dark:text-zinc-100 sm:text-base">
+          <p className="mt-4 border-y border-zinc-200 py-4 font-mono text-sm text-zinc-900 dark:border-subtle dark:text-zinc-100 sm:text-base">
             R multiple = profit or loss ÷ planned risk
           </p>
           <p className={P}>
@@ -86,24 +86,24 @@ export default function WhatIsAnRMultiplePage() {
             The same setup with $98.40 at risk, ending five different ways. The numbers are made up to
             show the math.
           </p>
-          <div className="mt-5 overflow-hidden rounded-xl border border-zinc-200 dark:border-subtle">
+          <div className="mt-5 border-y border-zinc-200 dark:border-subtle">
             <table className="w-full text-left text-sm tabular-nums">
-              <thead className="bg-zinc-50 text-xs text-zinc-500 dark:bg-card">
+              <thead className="text-xs text-zinc-500">
                 <tr>
-                  <th scope="col" className="px-4 py-2.5 font-medium">Outcome</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">P/L</th>
-                  <th scope="col" className="px-4 py-2.5 text-right font-medium">R</th>
+                  <th scope="col" className="px-4 py-2.5 first:pl-0 last:pr-0 font-medium">Outcome</th>
+                  <th scope="col" className="px-4 py-2.5 first:pl-0 last:pr-0 text-right font-medium">P/L</th>
+                  <th scope="col" className="px-4 py-2.5 first:pl-0 last:pr-0 text-right font-medium">R</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-200 dark:divide-subtle">
                 {EXAMPLES.map(([outcome, pl, r]) => (
                   <tr key={outcome}>
-                    <th scope="row" className="px-4 py-2.5 font-medium text-zinc-700 dark:text-zinc-300">
+                    <th scope="row" className="px-4 py-2.5 first:pl-0 last:pr-0 font-medium text-zinc-700 dark:text-zinc-300">
                       {outcome}
                     </th>
-                    <td className="px-4 py-2.5 text-right text-zinc-900 dark:text-zinc-100">{pl}</td>
+                    <td className="px-4 py-2.5 first:pl-0 last:pr-0 text-right text-zinc-900 dark:text-zinc-100">{pl}</td>
                     <td
-                      className={`px-4 py-2.5 text-right font-semibold ${r.startsWith("−") ? "text-loss" : "text-profit"}`}
+                      className={`px-4 py-2.5 first:pl-0 last:pr-0 text-right font-semibold ${r.startsWith("−") ? "text-loss" : "text-profit"}`}
                     >
                       {r}
                     </td>

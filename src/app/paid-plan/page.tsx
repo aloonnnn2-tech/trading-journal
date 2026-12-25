@@ -1,3 +1,5 @@
+import { MAIN_BUTTON } from "@/components/ui/choice";
+import { LedgerSection } from "@/components/ui/Ledger";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LandingHeader } from "@/components/landing/LandingHeader";
@@ -27,11 +29,8 @@ export default function PaidPlanPage() {
       <PublicViewBeacon path="/paid-plan" />
       <LandingHeader />
 
-      <section className="mx-auto w-full max-w-4xl px-6 pt-16 pb-10 sm:px-10">
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-primary">
-          The paid plan, in full
-        </p>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+      <section className="mx-auto w-full max-w-6xl px-6 pt-16 pb-10 sm:px-10">
+        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
           What you would be paying for
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -44,24 +43,19 @@ export default function PaidPlanPage() {
       </section>
 
       {PAID_GROUPS.map((group) => (
-        <section key={group.group} className="mx-auto w-full max-w-4xl px-6 pb-12 sm:px-10">
-          <div className="border-t border-zinc-200 pt-10 dark:border-subtle">
-            <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-              {group.group}
-            </h2>
-            <p className="mt-2 max-w-2xl text-zinc-600 dark:text-zinc-400">{group.blurb}</p>
-
-            <div className="mt-8 flex flex-col gap-8">
+        <section key={group.group} className="mx-auto w-full max-w-6xl px-6 pb-12 sm:px-10">
+          <LedgerSection title={group.group} description={group.blurb}>
+            <div className="flex flex-col gap-8">
               {group.features.map((f) => (
                 <article
                   key={f.name}
-                  className="rounded-xl border border-zinc-200 p-6 dark:border-subtle sm:p-7"
+                  className="border-t border-zinc-200 pt-6 first:border-0 first:pt-0 dark:border-subtle"
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
                       {f.name}
                     </h3>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                    <span className="text-sm text-zinc-500 dark:text-zinc-400">
                       Found under {f.where}
                     </span>
                   </div>
@@ -73,9 +67,9 @@ export default function PaidPlanPage() {
                   {/* A definition list rather than three more paragraphs: the
                       reader is scanning for one of these three answers, and
                       labelling them is what makes that possible. */}
-                  <dl className="mt-5 flex flex-col gap-4 border-t border-zinc-200 pt-5 dark:border-subtle">
+                  <dl className="mt-4 grid gap-x-10 gap-y-4 sm:grid-cols-2">
                     <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                      <dt className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         How it works
                       </dt>
                       <dd className="mt-1.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -83,7 +77,7 @@ export default function PaidPlanPage() {
                       </dd>
                     </div>
                     <div>
-                      <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-400 dark:text-zinc-500">
+                      <dt className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         How to use it
                       </dt>
                       <dd className="mt-1.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
@@ -94,12 +88,12 @@ export default function PaidPlanPage() {
                 </article>
               ))}
             </div>
-          </div>
+          </LedgerSection>
         </section>
       ))}
 
-      <section className="mx-auto w-full max-w-4xl px-6 pb-24 sm:px-10">
-        <div className="border-t border-zinc-200 pt-10 dark:border-subtle">
+      <section className="mx-auto w-full max-w-6xl px-6 pb-24 sm:px-10">
+        <div className="border-t-2 border-zinc-900 dark:border-zinc-100 pt-5">
           <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             What stays free
           </h2>
@@ -111,7 +105,7 @@ export default function PaidPlanPage() {
           </p>
           <Link
             href="/sign-up"
-            className="mt-6 inline-block rounded-lg bg-primary px-6 py-3 font-medium text-white transition hover:brightness-110 dark:text-zinc-950"
+            className={`mt-6 inline-block rounded-lg px-6 py-3 transition-colors ${MAIN_BUTTON}`}
           >
             Start journaling free
           </Link>

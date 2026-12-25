@@ -38,7 +38,7 @@ test.afterAll(async () => {
   await deleteTestUser(user.id);
 });
 
-/** Creates a trade and lands on its page. "+ Add trade" inserts a draft row
+/** Creates a trade and lands on its page. Add trade > Full form inserts a draft row
  *  immediately and navigates -- there is no intermediate dialog. */
 async function newTrade(page: import("@playwright/test").Page): Promise<string> {
   await page.goto("/trades");
@@ -53,7 +53,8 @@ async function newTrade(page: import("@playwright/test").Page): Promise<string> 
     .getByRole("button", { name: /explore on my own/i })
     .click({ timeout: 5_000 })
     .catch(() => {});
-  await page.getByRole("button", { name: /add trade/i }).first().click();
+  await page.getByRole("button", { name: "Add trade" }).click();
+  await page.getByRole("button", { name: "Full form" }).click();
   await page.waitForURL(/\/trades\/[0-9a-f-]{36}/, { timeout: 60_000 });
   await expect(page.getByText(/autosave on|saved/i).first()).toBeVisible({ timeout: 30_000 });
   return page.url();

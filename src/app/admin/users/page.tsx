@@ -4,12 +4,13 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { recordAudit } from "@/lib/admin/audit";
 import { getUserDirectory, isAdmin, type UserDirectoryRow } from "@/lib/tracking/admin-queries";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { AdminTabs } from "../admin-tabs";
 import { UsersTable } from "./users-table";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getHeardFromByUser, type HeardFromRow } from "@/lib/onboarding/heard-from-admin";
 import { tallyHeardFrom } from "@/lib/onboarding/heard-from";
+import { Num } from "@/components/ui/Num";
 
 export const metadata: Metadata = {
   title: "Users — Admin",
@@ -69,19 +70,19 @@ export default async function AdminUsersPage() {
       </div>
 
       {migrationMissing ? (
-        <Card hoverable={false} className="border-amber-500/40 text-sm text-zinc-700 dark:text-zinc-300">
+        <Panel className="border-amber-500/40 text-sm text-zinc-700 dark:text-zinc-300">
           This page needs migration <code className="font-mono">0043_admin_users.sql</code> applied
           in the Supabase SQL editor. Run <code className="font-mono">npm run migrations:status</code>{" "}
           to confirm.
-        </Card>
+        </Panel>
       ) : loadError ? (
-        <Card hoverable={false} className="border-red-500/40 text-sm text-zinc-700 dark:text-zinc-300">
+        <Panel className="border-red-500/40 text-sm text-zinc-700 dark:text-zinc-300">
           Couldn&apos;t load the directory. The database said:{" "}
           <code className="font-mono text-xs">{loadError}</code>
-        </Card>
+        </Panel>
       ) : (
         <>
-          <Card hoverable={false} className="flex flex-col gap-2">
+          <Panel className="flex flex-col gap-2">
             <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">How people heard about us</h2>
             {heardTally.length === 0 ? (
               <p className="text-sm text-zinc-500">No answers yet. New accounts are asked on their first sign-in.</p>
@@ -89,12 +90,12 @@ export default async function AdminUsersPage() {
               <p className="flex flex-wrap gap-2 text-sm">
                 {heardTally.map((t) => (
                   <span key={t.label} className="rounded-full bg-zinc-500/10 px-2.5 py-0.5 text-zinc-700 dark:text-zinc-300">
-                    {t.label} <span className="font-mono tabular-nums">{t.count}</span>
+                    {t.label} <span className=""><Num>{t.count}</Num></span>
                   </span>
                 ))}
               </p>
             )}
-          </Card>
+          </Panel>
           <UsersTable
             users={users}
             currentUserId={userId}

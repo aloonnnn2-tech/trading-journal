@@ -1,13 +1,14 @@
 "use client";
 
+import { Pane } from "@/components/ui/Pane";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, Square } from "lucide-react";
+import { Square } from "lucide-react";
 import { PROVIDER_LABELS, type AIProviderName, type StoredApiKey } from "@/lib/ai-keys/types";
 import { describeTier, tierPolicyFor } from "@/lib/ai-keys/tier";
 import type { Conversation } from "@/lib/chat/queries";
 import type { TurnView } from "@/lib/chat/fold";
-import { Card } from "@/components/ui/Card";
+import { Panel } from "@/components/ui/Panel";
 import { ProviderConsentCard } from "@/components/ai/provider-consent-card";
 import { SCREENSHOT_AI_PROVIDERS } from "@/lib/ocr/ai-providers";
 import { ModelPicker } from "./model-picker";
@@ -18,7 +19,7 @@ import { MessageList } from "./message-list";
 import { useChatStream } from "./use-chat-stream";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 
 // What the user agrees to before a provider sees anything. This replaces the
 // per-question wording: the chat persists conversations and lets the model
@@ -278,21 +279,19 @@ export function ChatShell({
   // ---- No keys yet: setup is the whole page ----------------------------
   if (keys.length === 0) {
     return (
-      <Card hoverable={false} className="mx-auto flex w-full max-w-3xl flex-col gap-4">
-        <div>
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Connect an AI provider</h2>
-          <p className="mt-1 text-sm text-zinc-500">
-            Questions run on your own API key, billed to your own provider account. Nothing is charged
-            by this app.
-          </p>
-        </div>
+      <Pane
+        title="Connect an AI provider"
+        description="Questions run on your own API key, billed to your own provider account. Nothing is charged by this app."
+      >
+        <div className="max-w-xl">
         <KeyForm
           onAdded={(created) => {
             setKeys((prev) => [...prev, created]);
             setSelectedKeyId(created.id);
           }}
         />
-      </Card>
+        </div>
+      </Pane>
     );
   }
 
@@ -300,7 +299,7 @@ export function ChatShell({
   const tierLine = provider ? describeTier(provider, PROVIDER_LABELS[provider]) : null;
 
   return (
-    <div className="flex flex-1 flex-col gap-4 md:flex-row md:gap-6">
+    <div className="flex flex-1 flex-col gap-4 px-4 pt-4 sm:px-5 md:flex-row md:gap-6">
       <ConversationList
         items={conversations}
         activeId={active?.id ?? null}
@@ -348,7 +347,7 @@ export function ChatShell({
 
         {/* Every key is switched off -- the state that disables Send. Say why. */}
         {usableKeys.length === 0 && (
-          <Card hoverable={false} className="flex flex-col items-start gap-2 border-amber-500/40">
+          <Panel className="flex flex-col items-start gap-2 border-l-2 border-amber-500 pl-3">
             <p className="text-sm text-zinc-700 dark:text-zinc-200">
               {keys.length === 1
                 ? `Your ${PROVIDER_LABELS[keys[0].provider]} key is switched off, so questions can't be sent.`
@@ -359,15 +358,15 @@ export function ChatShell({
             <button
               type="button"
               onClick={() => setManagingKeys(true)}
-              className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-white dark:text-zinc-950 hover:brightness-110"
+              className="rounded-lg bg-primary px-3.5 py-1.5 text-xs font-medium text-white dark:text-zinc-950 hover:brightness-110"
             >
               Turn a key back on, or add a new one
             </button>
-          </Card>
+          </Panel>
         )}
 
         {shownError && (
-          <Card hoverable={false} role="alert" className="flex items-start justify-between gap-3 border-red-500/40 text-sm text-loss">
+          <Panel role="alert" className="flex items-start justify-between gap-3 border-l-2 border-loss pl-3 text-sm text-loss">
             <span>{shownError}</span>
             <button
               type="button"
@@ -379,7 +378,7 @@ export function ChatShell({
             >
               Dismiss
             </button>
-          </Card>
+          </Panel>
         )}
 
         {managingKeys && (
@@ -403,7 +402,7 @@ export function ChatShell({
             mt-auto pushes it down while the conversation is still short. */}
         <form
           onSubmit={handleSubmit}
-          className="sticky bottom-[var(--tabbar-h)] z-10 mt-auto flex flex-col gap-2 border-t border-zinc-200 bg-zinc-50/95 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur dark:border-subtle dark:bg-zinc-950/95"
+          className="sticky bottom-[var(--tabbar-h)] z-10 mt-auto flex flex-col gap-2 border-t border-zinc-200 bg-background/95 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur dark:border-subtle"
         >
           <textarea
             rows={2}
@@ -429,7 +428,7 @@ export function ChatShell({
               <button
                 type="button"
                 onClick={chat.stop}
-                className="flex items-center gap-1.5 rounded-full border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                className="flex items-center gap-1.5 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
               >
                 <Square className="h-3 w-3" strokeWidth={2.5} />
                 Stop
@@ -439,9 +438,8 @@ export function ChatShell({
                 type="submit"
                 data-tour-id="ask-submit"
                 disabled={!question.trim() || !selected || creating}
-                className="flex items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110 disabled:opacity-50"
               >
-                <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />
                 {chat.turns.length > 0 ? "Send" : "Ask"}
               </button>
             )}
@@ -515,13 +513,13 @@ function EmptyState({ onPick }: { onPick: (question: string) => void }) {
   return (
     <div className="flex flex-col gap-3 py-2">
       <p className="text-sm text-zinc-500">Not sure where to start? Pick one and edit it before sending.</p>
-      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-x-8 sm:grid-cols-2 xl:grid-cols-4">
         {EXAMPLE_QUESTIONS.map((q) => (
           <button
             key={q}
             type="button"
             onClick={() => onPick(q)}
-            className="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left text-sm text-zinc-700 transition-colors hover:border-primary/50 hover:text-zinc-900 dark:border-subtle dark:bg-card dark:text-zinc-300 dark:hover:text-zinc-50"
+            className="border-t border-zinc-300 py-3 text-left text-sm text-zinc-700 transition-colors hover:border-zinc-900 hover:text-zinc-900 dark:border-zinc-700 dark:hover:border-zinc-100 dark:text-zinc-300 dark:hover:text-zinc-50"
           >
             {q}
           </button>

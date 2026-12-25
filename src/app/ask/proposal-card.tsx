@@ -35,12 +35,12 @@ export function ProposalCard({ proposal: initial }: { proposal: ProposalView }) 
   return (
     <div
       data-testid="proposal-card"
-      className="flex flex-col gap-2.5 rounded-xl border border-primary/30 bg-primary/5 p-3.5 dark:border-primary/25"
+      className="flex flex-col gap-2.5 rounded-lg border border-zinc-300 p-3.5 dark:border-zinc-700"
     >
       <p className="flex items-start gap-2 text-sm font-medium text-zinc-900 dark:text-zinc-50">
-        <PencilLine className="mt-0.5 h-4 w-4 shrink-0 text-primary" strokeWidth={2} />
+        <PencilLine className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" strokeWidth={2} />
         <span>
-          <span className="block text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500">
+          <span className="block text-xs font-semibold text-zinc-900 dark:text-zinc-50">
             Suggested change
           </span>
           {display.title}

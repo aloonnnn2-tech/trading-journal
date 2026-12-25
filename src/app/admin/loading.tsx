@@ -1,4 +1,4 @@
-import { SkeletonCard, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
+import { SkeletonSection, SkeletonHeading, SkeletonPage } from "@/components/route-skeleton";
 
 // Shown the moment someone clicks through to Admin, while the server builds
 // the page. Without it the old page sat there unchanged for up to a second on
@@ -8,8 +8,8 @@ export default function AdminLoading() {
   return (
     <SkeletonPage>
       <SkeletonHeading />
-      <SkeletonCard className="h-32" />
-      <SkeletonCard className="h-80" />
+      <SkeletonSection className="h-32" />
+      <SkeletonSection className="h-80" />
     </SkeletonPage>
   );
 }

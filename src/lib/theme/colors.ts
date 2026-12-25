@@ -26,5 +26,5 @@ export const TOOLTIP_STYLE: React.CSSProperties = {
   borderRadius: 10,
   fontSize: 12,
   color: "var(--foreground)",
-  boxShadow: "0 8px 24px -12px rgba(0,0,0,0.35)",
+  boxShadow: "0 4px 12px -6px rgba(0,0,0,0.3)",
 };
