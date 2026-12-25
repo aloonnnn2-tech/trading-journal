@@ -27,7 +27,6 @@ import { entryPriceLabels } from "@/lib/trades/order-labels";
 import { AiReadPanel } from "./ai-read-panel";
 import { ScreenshotBatch } from "./screenshot-batch";
 import { ScreenshotField } from "./screenshot-field";
-import { signalReviewWow } from "@/lib/reviews/signals";
 import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/http/upload-limits";
 import { newIdempotencyKey } from "@/lib/http/idempotency-key";
 import { failureMessage } from "@/lib/api/failure-message";
@@ -311,10 +310,6 @@ export function ScreenshotTradeDialog({
         await fetch(`/api/trades/${trade.id}/images`, { method: "POST", body: formData }).catch(() => {});
       }
 
-      // A screenshot just became a trade: a good moment to ask for a review
-      // (the card waits until this dialog is gone). Not for the sample: the
-      // user hasn't imported anything of their own yet.
-      if (!sample) signalReviewWow("wow_import");
       firstRun?.onCreated(sample ? "sample" : "screenshot");
       router.push(`/trades/${trade.id}`);
     } catch {

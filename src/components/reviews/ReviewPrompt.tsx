@@ -8,7 +8,6 @@ import { useDialog } from "@/lib/a11y/use-dialog";
 import { useAnalytics } from "@/lib/tracking/useAnalytics";
 import { isPromptPage } from "@/lib/reviews/prompt";
 import type { ReviewSource } from "@/lib/reviews/types";
-import { REVIEW_WOW_EVENT } from "@/lib/reviews/signals";
 import { StarInput } from "./StarInput";
 import { ReviewForm } from "./ReviewForm";
 
@@ -53,7 +52,7 @@ export function ReviewPrompt() {
     }).catch(() => {});
 
   // Shows the card once things are calm: checks every 2s for up to a minute,
-  // so a wow moment's card waits for the import dialog to close.
+  // so it waits for an open dialog to close.
   const showWhenCalm = useCallback(
     (why: ReviewSource) => {
       if (session(ASKED_KEY) || waiting.current !== null) return;
@@ -87,25 +86,12 @@ export function ReviewPrompt() {
       .catch(() => {});
   }, [pathname, showWhenCalm]);
 
-  // The "wow" moments: the screenshot import and the AI review announce
-  // themselves; the server still decides whether asking is allowed.
-  useEffect(() => {
-    const onWow = (e: Event) => {
-      const why = (e as CustomEvent<{ source?: ReviewSource }>).detail?.source;
-      if (!why || session(ASKED_KEY)) return;
-      fetch("/api/reviews/prompt")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((body: { mayAsk?: boolean } | null) => {
-          if (body?.mayAsk) showWhenCalm(why);
-        })
-        .catch(() => {});
-    };
-    window.addEventListener(REVIEW_WOW_EVENT, onWow);
-    return () => {
-      window.removeEventListener(REVIEW_WOW_EVENT, onWow);
+  useEffect(
+    () => () => {
       if (waiting.current !== null) window.clearTimeout(waiting.current);
-    };
-  }, [showWhenCalm]);
+    },
+    [],
+  );
 
   const close = () => {
     setSource(null);

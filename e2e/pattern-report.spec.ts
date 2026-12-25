@@ -69,6 +69,9 @@ test("opens at ten closed trades and names the setup, the mistake and the rules"
   await expect(report).toContainText("Early read");
   await expect(report).toContainText("Chased entry");
   await expect(report).toContainText("Not answered yet");
+  // The report is open, but this is still the day they signed up.
+  const ask = await page.request.get("/api/reviews/prompt");
+  expect(await ask.json()).toMatchObject({ trigger: null });
   if (remembers) {
     await expect(async () => {
       await page.goto("/dashboard");

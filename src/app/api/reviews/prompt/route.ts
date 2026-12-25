@@ -5,6 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getUserIdFromHeader } from "@/lib/supabase/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { getMyReview, getPromptState } from "@/lib/reviews/queries";
+import { getPatternReportSeenAt } from "@/lib/pattern-report/queries";
+import { getUserSettings } from "@/lib/settings/queries";
 import { mayAsk, reviewTrigger, snoozeUntil } from "@/lib/reviews/prompt";
 
 // Whether to ask this user for a review now (src/lib/reviews/prompt.ts),
@@ -29,30 +31,34 @@ export async function GET() {
   };
   if (!mayAsk(base)) return NextResponse.json({ trigger: null, mayAsk: false });
 
-  const [{ count: closedTrades }, { data: auth }] = await Promise.all([
-    supabase.from("trades").select("id", { count: "exact", head: true }).eq("status", "closed"),
+  const [settings, reportSeenAt, { data: auth }] = await Promise.all([
+    getUserSettings(supabase, userId),
+    getPatternReportSeenAt(supabase, userId),
     supabase.auth.getUser(),
   ]);
 
   // Visits live in analytics_sessions, which a user can't read (0013): the
   // service-role client, filtered to this user only -- the same as the data
   // download. Unknown counts as none, which can only delay an ask.
-  let visits = 0;
+  let sessionStarts: string[] = [];
   try {
-    const { count } = await createAdminClient()
+    const { data } = await createAdminClient()
       .from("analytics_sessions")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", userId);
-    visits = count ?? 0;
+      .select("started_at")
+      .eq("user_id", userId)
+      .order("started_at", { ascending: false })
+      .limit(1000);
+    sessionStarts = (data ?? []).map((r) => r.started_at as string).filter(Boolean);
   } catch {
-    visits = 0;
+    sessionStarts = [];
   }
 
   const trigger = reviewTrigger({
     ...base,
-    closedTrades: closedTrades ?? 0,
     accountCreatedAt: auth.user?.created_at ?? null,
-    visits,
+    reportSeenAt,
+    sessionStarts,
+    timezone: settings.timezone,
   });
   return NextResponse.json({ trigger, mayAsk: true });
 }

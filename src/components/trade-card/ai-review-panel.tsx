@@ -16,7 +16,6 @@ import type { ReviewThread as ReviewThreadData } from "@/lib/ai-reviews/thread-t
 import { ReviewThread } from "@/components/ai-review/review-thread";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
-import { signalReviewWow } from "@/lib/reviews/signals";
 import { NETWORK_FAILURE } from "@/lib/api/failure-message";
 // The AI Trade Review entry point, rendered as a sibling of the trade card
 // rather than inside it. TradeCard is a 900-line form with its own autosave
@@ -120,7 +119,6 @@ export function AiReviewPanel({
     // A regenerated review starts a fresh discussion (the route cleared it).
     setThread((t) => ({ ...t, messages: [], versions: [] }));
     setViewing(null);
-    signalReviewWow("wow_ai_review");
     // Freshly generated against the trade as it is right now.
     setStale(false);
     // Regenerating swaps the card's prose for new prose, which on its own is

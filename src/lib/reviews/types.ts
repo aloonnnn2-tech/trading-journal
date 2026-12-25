@@ -1,10 +1,22 @@
 // A review of Trading Lenz itself (migration 0064). One per account.
 
 /** Where the review was asked for; kept so Alon can see which moments work. */
-export const REVIEW_SOURCES = ["closed_trades", "wow_import", "wow_ai_review", "two_weeks", "homepage", "account_menu"] as const;
+export const REVIEW_SOURCES = [
+  "pattern_report",
+  "third_day",
+  "homepage",
+  "account_menu",
+  // Asked for until December 2026. Kept: stored reviews carry them.
+  "closed_trades",
+  "wow_import",
+  "wow_ai_review",
+  "two_weeks",
+] as const;
 export type ReviewSource = (typeof REVIEW_SOURCES)[number];
 
 export const SOURCE_LABELS: Record<ReviewSource, string> = {
+  pattern_report: "After the first pattern report",
+  third_day: "On their third active day",
   closed_trades: "After 5 closed trades",
   wow_import: "After a screenshot import",
   wow_ai_review: "After an AI review",
