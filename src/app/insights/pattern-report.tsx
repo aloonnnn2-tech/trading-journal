@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ReportProgress } from "@/components/report-progress";
 import { Num } from "@/components/ui/Num";
 import { Pane, PaneBody } from "@/components/ui/Pane";
 import { countOf } from "@/lib/format/count";
@@ -14,7 +15,6 @@ import {
   type SetupFinding,
 } from "@/lib/pattern-report/report";
 import { getPatternReport, getPatternReportSeenAt } from "@/lib/pattern-report/queries";
-import { REPORT_TRADES } from "@/lib/trades/backfill";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { ReportSeen } from "./report-seen";
 
@@ -156,12 +156,7 @@ export function PatternReportView({ report, firstTime = false }: { report: Repor
   if (!report.unlocked) {
     return (
       <PaneBody data-tour-id="pattern-report">
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Your first pattern report opens at {REPORT_TRADES} closed trades. You have {report.closedTrades}.{" "}
-          <Link href="/trades" className={LINK}>
-            Go to your trades
-          </Link>
-        </p>
+        <ReportProgress progress={{ stage: "counting", closed: report.closedTrades, open: 0, hasDemo: false }} />
       </PaneBody>
     );
   }

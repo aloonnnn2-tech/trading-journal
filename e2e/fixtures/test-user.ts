@@ -209,6 +209,12 @@ export async function getUserTickers(id: string): Promise<string[]> {
   return (data ?? []).map((r) => r.ticker as string).sort();
 }
 
+/** Whether migration 0084 is applied to the DEV project. */
+export async function seenColumnExists(): Promise<boolean> {
+  const { error } = await admin.from("user_settings").select("pattern_report_seen_at").limit(1);
+  return !error;
+}
+
 export interface StoredTrade {
   ticker: string;
   status: string;

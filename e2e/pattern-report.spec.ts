@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { createTestUser, deleteTestUser, signIn, type TestUser } from "./fixtures/test-user";
+import { createTestUser, deleteTestUser, seenColumnExists, signIn, type TestUser } from "./fixtures/test-user";
 
 /** The free pattern report: closed at 9 closed trades, open at 10, for a free account. */
 
@@ -42,11 +42,25 @@ test("opens at ten closed trades and names the setup, the mistake and the rules"
     }),
   ]);
 
-  await page.goto("/insights");
-  await expect(page.getByText(/opens at 10 closed trades. You have 9/)).toBeVisible({ timeout: 30_000 });
+  // The same count everywhere until the report opens.
+  for (const path of ["/insights", "/trades", "/dashboard"]) {
+    await page.goto(path);
+    await expect(page.getByText("9 of 10 closed trades logged. 1 to go for your first pattern report.")).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("progressbar", { name: /pattern report/ })).toHaveAttribute("aria-valuenow", "9");
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/progress${path.replace("/", "-")}.png` });
+  }
+  await expect(page.getByText("1 open trade will count once it closes.")).toBeVisible();
 
   await addTrade(page, {});
-  await page.reload();
+  await page.goto("/dashboard");
+  await expect(page.getByText(/of 10 closed trades logged/)).toBeHidden();
+  // The link stays until the report is opened. Remembering that needs 0084.
+  const remembers = await seenColumnExists();
+  if (remembers) await page.getByText("Your pattern report is ready.").getByRole("link", { name: "Open it" }).click();
+  else {
+    test.info().annotations.push({ type: "skipped check", description: "0084 not applied: ready link" });
+    await page.goto("/insights");
+  }
   const report = page.locator('[data-shot="patterns"]');
   await expect(report).toContainText("Best setup", { timeout: 30_000 });
   await expect(report).toContainText("Breakout");
@@ -55,6 +69,14 @@ test("opens at ten closed trades and names the setup, the mistake and the rules"
   await expect(report).toContainText("Early read");
   await expect(report).toContainText("Chased entry");
   await expect(report).toContainText("Not answered yet");
+  if (remembers) {
+    await expect(async () => {
+      await page.goto("/dashboard");
+      await expect(page.getByText("Your pattern report is ready.")).toBeHidden({ timeout: 3_000 });
+      await expect(page.getByText("Key figures")).toBeAttached({ timeout: 3_000 });
+    }).toPass({ timeout: 30_000 });
+    await page.goto("/insights");
+  }
   // The full ranking stays a paid feature.
   await expect(page.getByText("Available on the paid plan").first()).toBeVisible();
 

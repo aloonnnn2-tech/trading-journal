@@ -27,6 +27,10 @@ import { ScreenshotTradeButton } from "./screenshot-trade-button";
 import { TradeFilters } from "./trade-filters";
 import { TradeList } from "./trade-list";
 import { SummaryStrip } from "./summary-strip";
+import { ReportProgress } from "@/components/report-progress";
+import { MissingExitDateNotice } from "@/components/missing-exit-date-notice";
+import { getReportProgress } from "@/lib/pattern-report/progress";
+import { getClosedMissingExitDate } from "@/lib/trades/missing-exit-date";
 import { ImportFirstTrade } from "./import-first-trade";
 import { Menu, MENU_ITEM } from "@/components/ui/Menu";
 import { Num } from "@/components/ui/Num";
@@ -85,7 +89,7 @@ export default async function TradesPage({
     customField: params.fieldKey && params.fieldValue ? { key: params.fieldKey, value: params.fieldValue } : undefined,
   };
 
-  const [{ trades, total }, summaryTrades, counts, folders, strategies, tradeStrategyLinks, emotions, markets, fieldDefs, account] =
+  const [{ trades, total }, summaryTrades, counts, folders, strategies, tradeStrategyLinks, emotions, markets, fieldDefs, account, reportProgress, missingExitDate] =
     await Promise.all([
       listTradesPage(supabase, { ...filters, sortBy, sortDir, page, pageSize: PAGE_SIZE }),
       // Every closed trade matching the filters, across all pages (4B).
@@ -98,6 +102,8 @@ export default async function TradesPage({
       listDistinctMarkets(supabase),
       listFieldDefinitions(supabase, "trade"),
       getAccountBalance(supabase),
+      getReportProgress(supabase, userId),
+      getClosedMissingExitDate(supabase),
     ]);
   const accountBalance = account.hasTransactions ? account.balance : null;
 
@@ -156,6 +162,13 @@ export default async function TradesPage({
       {counts.all === 0 && (
         <PaneBody>
           <ImportFirstTrade accountBalance={accountBalance} />
+        </PaneBody>
+      )}
+      {counts.all > 0 && reportProgress && (
+        <PaneBody className="flex flex-col gap-4">
+          <ReportProgress progress={reportProgress} />
+          {/* Only here while counting: these trades would, with a date. */}
+          {reportProgress.stage === "counting" && <MissingExitDateNotice missing={missingExitDate} />}
         </PaneBody>
       )}
 

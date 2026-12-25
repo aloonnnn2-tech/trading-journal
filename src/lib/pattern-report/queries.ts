@@ -108,8 +108,12 @@ export async function getPatternReport(supabase: SupabaseClient, userId: string)
   );
 }
 
-/** When the user first opened an unlocked report; null when not yet, or 0084 is missing. */
-export async function getPatternReportSeenAt(supabase: SupabaseClient, userId: string): Promise<string | null> {
+/** When the user first opened an unlocked report; null when not yet; undefined
+ *  when it can't be known (0084 isn't applied, or the read failed). */
+export async function getPatternReportSeenAt(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<string | null | undefined> {
   const { data, error } = await supabase
     .from("user_settings")
     .select("pattern_report_seen_at")
@@ -117,7 +121,7 @@ export async function getPatternReportSeenAt(supabase: SupabaseClient, userId: s
     .maybeSingle();
   if (error) {
     if (!isMissingColumnError(error)) log.warn("pattern_report.seen_read_failed", { error });
-    return null;
+    return undefined;
   }
   return (data?.pattern_report_seen_at as string | null | undefined) ?? null;
 }

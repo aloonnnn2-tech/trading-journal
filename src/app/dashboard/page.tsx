@@ -24,6 +24,8 @@ import { ImportFirstTrade } from "@/app/trades/import-first-trade";
 import { TrackPageView } from "@/components/track-page-view";
 import { formatMoney } from "@/lib/format/money";
 import { getClosedMissingExitDate } from "@/lib/trades/missing-exit-date";
+import { ReportProgress } from "@/components/report-progress";
+import { getReportProgress } from "@/lib/pattern-report/progress";
 import { MissingExitDateNotice } from "@/components/missing-exit-date-notice";
 
 /** The performance chart covers this many of the newest closed trades. */
@@ -44,7 +46,7 @@ export default async function DashboardPage() {
   // the instant settings resolve while the row lists are still in
   // flight. Previously it queued behind all of them.
   const settingsPromise = getUserSettings(supabase, userId);
-  const [settings, recentTrades, performanceSeries, accountTransactions, streakTrades, stats, missingExitDate] =
+  const [settings, recentTrades, performanceSeries, accountTransactions, streakTrades, stats, missingExitDate, reportProgress] =
     await Promise.all([
       settingsPromise,
       getRecentTrades(supabase, 8),
@@ -53,6 +55,7 @@ export default async function DashboardPage() {
       listTradesForStreak(supabase),
       settingsPromise.then((s) => getDashboardStats(supabase, s.timezone)),
       getClosedMissingExitDate(supabase),
+      getReportProgress(supabase, userId),
     ]);
 
   const { year: localYear, month: localMonth } = localDateParts(now, settings.timezone);
@@ -102,6 +105,8 @@ export default async function DashboardPage() {
           {counts.all === 0 && (
             <ImportFirstTrade accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />
           )}
+          {/* An empty journal has the banner above instead. */}
+          {counts.all > 0 && reportProgress && <ReportProgress progress={reportProgress} />}
           {/* A closed trade that no dated figure can include, explained. */}
           <MissingExitDateNotice missing={missingExitDate} />
         </div>
