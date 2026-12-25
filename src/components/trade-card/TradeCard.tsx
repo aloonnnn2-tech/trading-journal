@@ -409,7 +409,9 @@ export function TradeCard({
   }
 
   return (
-    <div className="panes flex flex-col">
+    // Leaving a field saves what was typed in it now, not when the autosave
+    // timer runs out. With nothing waiting to be saved, flushNow does nothing.
+    <div className="panes flex flex-col" onBlur={() => void flushNow()}>
       {fill && <FillPricePrompt key={`${trade.id}-${fill.assumed}`} question={fill} onAnswer={answerFill} />}
       {autoExecutionMessage && (
         <div className="panel flex items-center gap-2 text-sm text-zinc-900 dark:text-zinc-100">
