@@ -1,3 +1,4 @@
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
@@ -185,7 +186,7 @@ export function FreeToolHero({
 }
 
 export const PRIMARY_BUTTON =
-  "inline-block rounded-lg bg-primary px-6 py-3 text-center font-medium text-white transition hover:bg-primary-hover dark:text-zinc-950";
+  `inline-block rounded-lg px-6 py-3 text-center transition-colors ${MAIN_BUTTON}`;
 
 export const SECONDARY_BUTTON =
   "inline-block rounded-lg border border-zinc-300 px-6 py-3 text-center font-medium text-zinc-900 transition hover:bg-zinc-100 dark:border-subtle dark:text-zinc-50 dark:hover:bg-white/5";

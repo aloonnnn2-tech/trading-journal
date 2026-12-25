@@ -2,10 +2,10 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
-import { TOOLBAR_MAIN } from "@/components/ui/choice";
+import { MAIN_BUTTON } from "@/components/ui/choice";
 
 const TRIGGER = {
-  primary: TOOLBAR_MAIN,
+  primary: MAIN_BUTTON,
   secondary:
     "border border-zinc-300 text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-200 dark:hover:border-zinc-500",
 };

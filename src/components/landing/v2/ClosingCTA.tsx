@@ -1,3 +1,4 @@
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import Link from "next/link";
 
 export function ClosingCTA() {
@@ -14,7 +15,7 @@ export function ClosingCTA() {
         </div>
         <Link
           href="/sign-up"
-          className="shrink-0 rounded-lg bg-primary px-6 py-3 font-medium text-white hover:bg-primary-hover dark:text-zinc-950"
+          className={`shrink-0 rounded-lg px-6 py-3 ${MAIN_BUTTON}`}
         >
           Start journaling free
         </Link>

@@ -1,3 +1,4 @@
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import Link from "next/link";
 import { Check } from "lucide-react";
 import { WaitlistForm } from "@/components/landing/WaitlistForm";
@@ -31,7 +32,7 @@ export function PricingTeaser() {
           </ul>
           <Link
             href="/sign-up"
-            className="mt-9 block rounded-lg bg-primary px-6 py-3 text-center font-medium text-white hover:bg-primary-hover dark:text-zinc-950 sm:inline-block"
+            className={`mt-9 block rounded-lg px-6 py-3 text-center sm:inline-block ${MAIN_BUTTON}`}
           >
             Start journaling free
           </Link>

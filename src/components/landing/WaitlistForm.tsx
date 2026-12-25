@@ -1,5 +1,6 @@
 "use client";
 
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { HONEYPOT_FIELD, MAX_EMAIL_LENGTH, type WaitlistSource } from "@/lib/waitlist/constants";
@@ -142,10 +143,10 @@ export function WaitlistForm({
           disabled={submitting}
           className={
             hero
-              ? "shrink-0 rounded-lg bg-primary px-6 py-3.5 text-base font-medium text-white hover:bg-primary-hover disabled:opacity-60 dark:text-zinc-950"
+              ? `shrink-0 rounded-lg px-6 py-3.5 text-base disabled:opacity-60 ${MAIN_BUTTON}`
               : secondary
                 ? "shrink-0 rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-900 hover:border-zinc-500 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-100 dark:hover:border-zinc-500"
-                : "shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-60 dark:text-zinc-950"
+                : `shrink-0 rounded-lg px-4 py-2 text-sm disabled:opacity-60 ${MAIN_BUTTON}`
           }
         >
           {submitting ? "Joining…" : hero ? "Tell me when it launches" : "Join the waitlist"}

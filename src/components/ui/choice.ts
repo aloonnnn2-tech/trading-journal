@@ -1,8 +1,8 @@
 /**
- * The page's main button, on its toolbar (Quick trade, Add trade): black on
- * light, white on dark, the same height as the quiet buttons beside it.
+ * The main button: Quick trade and Add trade in the app, and the call to
+ * action on public pages. Black on light, white on dark.
  */
-export const TOOLBAR_MAIN =
+export const MAIN_BUTTON =
   "bg-zinc-900 font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-300";
 
 // Two ways to show "this one is picked", used everywhere. Neither is blue:

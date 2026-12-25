@@ -1,3 +1,4 @@
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import { LedgerSection } from "@/components/ui/Ledger";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -104,7 +105,7 @@ export default function PaidPlanPage() {
           </p>
           <Link
             href="/sign-up"
-            className="mt-6 inline-block rounded-lg bg-primary px-6 py-3 font-medium text-white transition hover:brightness-110 dark:text-zinc-950"
+            className={`mt-6 inline-block rounded-lg px-6 py-3 transition-colors ${MAIN_BUTTON}`}
           >
             Start journaling free
           </Link>

@@ -1,3 +1,4 @@
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import Link from "next/link";
 import { HeroPanel } from "@/components/landing/v2/HeroPanel";
 
@@ -19,7 +20,7 @@ export function Hero() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/sign-up"
-              className="rounded-lg bg-primary px-6 py-3 font-medium text-white hover:bg-primary-hover dark:text-zinc-950"
+              className={`rounded-lg px-6 py-3 ${MAIN_BUTTON}`}
             >
               Log your first trade free
             </Link>

@@ -1,5 +1,6 @@
 "use client";
 
+import { MAIN_BUTTON } from "@/components/ui/choice";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
@@ -71,7 +72,7 @@ export function LandingHeader() {
         </Link>
         <Link
           href="/sign-up"
-          className="whitespace-nowrap rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:bg-primary-hover"
+          className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm ${MAIN_BUTTON}`}
         >
           Start journaling free
         </Link>
