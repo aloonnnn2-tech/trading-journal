@@ -73,5 +73,6 @@ export const coreFieldsSchema = z
     commission: nullableFiniteNumber,
     entry_date: nullableDate,
     exit_date: nullableDate,
+    rules_followed: z.boolean().nullable(),
   })
   .partial();

@@ -208,3 +208,22 @@ export async function getUserTickers(id: string): Promise<string[]> {
   if (error) throw new Error(`could not read trades: ${error.message}`);
   return (data ?? []).map((r) => r.ticker as string).sort();
 }
+
+export interface StoredTrade {
+  ticker: string;
+  status: string;
+  result: string;
+  dollar_pl: number | null;
+  r_multiple: number | null;
+  custom_fields: Record<string, unknown>;
+  /** Missing until migration 0084 is applied. */
+  rules_followed?: boolean | null;
+  trade_strategies: { strategy_id: string; strategies: { name: string } }[];
+}
+
+/** The account's trades as stored, with their setups, read with the service role. */
+export async function getTrades(id: string): Promise<StoredTrade[]> {
+  const { data, error } = await admin.from("trades").select("*, trade_strategies(strategy_id, strategies(name))").eq("user_id", id);
+  if (error) throw new Error(`could not read trades: ${error.message}`);
+  return (data ?? []) as unknown as StoredTrade[];
+}

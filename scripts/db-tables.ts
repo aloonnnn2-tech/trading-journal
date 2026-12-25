@@ -67,6 +67,8 @@ export const TABLES = [
   // anywhere readable. See .github/workflows/backup.yml, which encrypts.
   "user_api_keys",
   "goals",
+  // The after-close reviews (0084). Depends only on auth.users.
+  "daily_reviews",
   // Your review of Trading Lenz (0064). Depends only on auth.users.
   "app_reviews",
   "analytics_sessions",

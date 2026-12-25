@@ -32,6 +32,7 @@ const NUMERIC_CORE_FIELDS = new Set([
   "risk_percent",
   "commission",
 ]);
+const BOOLEAN_CORE_FIELDS = new Set(["rules_followed"]);
 const DATE_CORE_FIELDS = new Set(["entry_date", "exit_date"]);
 const ENUM_CORE_FIELDS: Record<string, string[]> = {
   status: ["pending", "open", "closed", "expired"],
@@ -77,6 +78,13 @@ function parseCoreValue(field: string, raw: string): { value: unknown; error: st
     return Number.isNaN(date.getTime())
       ? { value: null, error: `invalid date for ${field}: "${raw}"` }
       : { value: date.toISOString(), error: null };
+  }
+
+  if (BOOLEAN_CORE_FIELDS.has(field)) {
+    const lower = trimmed.toLowerCase();
+    if (["yes", "y", "true", "1"].includes(lower)) return { value: true, error: null };
+    if (["no", "n", "false", "0"].includes(lower)) return { value: false, error: null };
+    return { value: null, error: `invalid value for ${field}: "${raw}"` };
   }
 
   if (field in ENUM_CORE_FIELDS) {

@@ -892,9 +892,10 @@ export function TourOverlay() {
     return (
       <ScreenshotTradeDialog
         open
-        onClose={() => endFirstRun("skipped")}
+        // Only reached after a list was saved, which has ended first run.
+        onClose={() => {}}
         firstRun={{
-          onCreated: (_id, path) => endFirstRun(path),
+          onCreated: (path) => endFirstRun(path),
           onTypeInstead: typeInstead,
           onSkip: () => endFirstRun("skipped"),
         }}

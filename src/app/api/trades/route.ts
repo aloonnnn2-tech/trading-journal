@@ -4,6 +4,8 @@ import { getUserIdFromHeader } from "@/lib/supabase/auth";
 import { createBlankTrade, deleteTrade, updateTrade } from "@/lib/trades/queries";
 import { coreFieldsSchema } from "@/lib/trades/schema";
 import { pickEditableCore } from "@/lib/trades/pick-core";
+import { buildCustomFieldsSchema } from "@/lib/fields/schema";
+import { listFieldDefinitions } from "@/lib/fields/definitions";
 import { logEvent, SERVER_SESSION_ID } from "@/lib/tracking/log";
 import { enforceTradeCreateLimits } from "@/lib/trades/create-limits";
 import { rowLimitResponse } from "@/lib/limits";
@@ -20,10 +22,11 @@ export async function POST(request: Request) {
   const limited = await enforceTradeCreateLimits(userId);
   if (limited) return limited;
 
-  // Optional body: { core } -- the details Quick trade and the screenshot
-  // importer collected. Saved here, in the same request, rather than by a
+  // Optional body: { core, customFields } -- the details Quick trade and the
+  // screenshot importer collected. Saved here, in the same request, rather than by a
   // second PATCH from the page that could fail and leave a blank trade.
   let core: ReturnType<typeof pickEditableCore> = {};
+  let customFields: Record<string, unknown> | undefined;
   const text = await request.text();
   if (text.trim()) {
     let body: unknown;
@@ -35,6 +38,14 @@ export async function POST(request: Request) {
     const parsed = coreFieldsSchema.safeParse(pickEditableCore((body as { core?: unknown } | null)?.core));
     if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     core = parsed.data;
+
+    const custom = (body as { customFields?: unknown } | null)?.customFields;
+    if (custom != null) {
+      const definitions = await listFieldDefinitions(await createClient(), "trade");
+      const parsedCustom = buildCustomFieldsSchema(definitions).safeParse(custom);
+      if (!parsedCustom.success) return NextResponse.json({ error: parsedCustom.error.flatten() }, { status: 400 });
+      customFields = parsedCustom.data;
+    }
   }
 
   // A repeat of the same click (Idempotency-Key) gets the first answer
@@ -51,9 +62,9 @@ export async function POST(request: Request) {
       if (limited) return limited;
       throw err;
     }
-    if (Object.keys(core).length > 0) {
+    if (Object.keys(core).length > 0 || customFields) {
       try {
-        trade = await updateTrade(supabase, trade.id, { core });
+        trade = await updateTrade(supabase, trade.id, { core, customFields });
       } catch (err) {
         // All or nothing: a trade whose details didn't save is removed, so
         // a retry doesn't leave a blank one behind.

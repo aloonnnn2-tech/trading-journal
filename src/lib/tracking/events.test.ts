@@ -27,6 +27,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   review_submitted: { rating: 5, allowPublic: true, source: "wow_import" },
   tour_skipped: { tour: "basics", atStep: 2 },
   first_trade: { path: "sample", seconds: 48 },
+  backfill_finished: { trades: 10, closed: 9, seconds: 240 },
   dashboard_viewed: {},
   analytics_panel_viewed: {},
   settings_viewed: {},

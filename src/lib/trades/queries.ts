@@ -246,15 +246,22 @@ async function writeMergedTrade(
     basePayload.result = settleClosedResult(derived.dollar_pl, chosenResult);
   }
 
-  const { data, error } = await supabase
-    .from("trades")
-    .update({ ...basePayload, commission, commission_manual: commissionManual })
-    .eq("id", id)
-    // Only if nobody wrote since `existing` was read; otherwise no row
-    // matches, data is null, and updateTrade merges again.
-    .eq("updated_at", existing.updated_at)
-    .select()
-    .maybeSingle();
+  const write = () =>
+    supabase
+      .from("trades")
+      .update({ ...basePayload, commission, commission_manual: commissionManual })
+      .eq("id", id)
+      // Only if nobody wrote since `existing` was read; otherwise no row
+      // matches, data is null, and updateTrade merges again.
+      .eq("updated_at", existing.updated_at)
+      .select()
+      .maybeSingle();
+  let { data, error } = await write();
+  // 0084 not applied yet: save everything else rather than refuse the edit.
+  if (error && isMissingColumn(error) && "rules_followed" in basePayload) {
+    delete basePayload.rules_followed;
+    ({ data, error } = await write());
+  }
 
   if (!error) return (data as Trade | null) ?? null;
 
@@ -338,6 +345,8 @@ export async function duplicateTrade(supabase: SupabaseClient, id: string): Prom
       // A copy is the user's own trade, even of a demo one, so it survives
       // the switch to their own journal (0082).
       ...(Object.prototype.hasOwnProperty.call(rest, "is_demo") ? { is_demo: false } : {}),
+      // Whether the rules were followed is about the original (0084).
+      ...(Object.prototype.hasOwnProperty.call(rest, "rules_followed") ? { rules_followed: null } : {}),
       // Nor the sales (0079), when the column exists to carry any.
       ...(Object.prototype.hasOwnProperty.call(rest, "partial_exits") ? { partial_exits: [] } : {}),
       dollar_pl: null,

@@ -653,6 +653,23 @@ export function TradeCard({
                 )}
               </Field>
             )}
+            {/* Undefined until 0084 is applied: nowhere to save the answer. */}
+            {!isInvestment && trade.status === "closed" && trade.rules_followed !== undefined && (
+              <Field
+                label="Followed your rules?"
+                tooltip="Your own answer. If you have saved rules the app can check, their result counts instead."
+              >
+                <select
+                  className={inputClass}
+                  value={trade.rules_followed === null ? "" : trade.rules_followed ? "yes" : "no"}
+                  onChange={(e) => updateCoreField("rules_followed", e.target.value === "" ? null : e.target.value === "yes")}
+                >
+                  <option value="">Not answered</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </Field>
+            )}
           </div>
           {!isInvestment && (
             <div className="shrink-0 text-right max-sm:order-first max-sm:w-full max-sm:text-left">

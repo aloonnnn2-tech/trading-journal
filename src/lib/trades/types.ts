@@ -82,6 +82,10 @@ export interface Trade {
   entry_date: string | null;
   exit_date: string | null;
 
+  /** The user's own answer to "Followed your rules?". Null: not answered.
+   *  Absent until migration 0084 is applied. */
+  rules_followed?: boolean | null;
+
   /** Broker fees attributed to this trade: the entry-side fee once open,
    *  plus the exit-side fee once closed. dollar_pl is stored net of this. */
   commission: number | null;
@@ -157,6 +161,7 @@ export const EDITABLE_CORE_FIELDS = [
   "commission",
   "entry_date",
   "exit_date",
+  "rules_followed",
 ] as const;
 // partial_exits is deliberately not here: sales go through their own route
 // (/api/trades/[id]/partial-exits), which validates the whole list against

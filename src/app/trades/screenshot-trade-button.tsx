@@ -6,101 +6,37 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import exampleTradeScreenshot from "../../../public/example-trade-screenshot.png";
 import { ALLOWED_IMAGE_TYPES } from "@/lib/images/queries";
-import type { OcrCoreField, ParseResult } from "@/lib/ocr/types";
-import { shouldAutofill } from "@/lib/ocr/types";
-import { ConfidenceBadge } from "@/components/ocr/ConfidenceBadge";
+import type { ParseResult } from "@/lib/ocr/types";
 import { BodyPortal } from "@/components/ui/BodyPortal";
 import { MENU_ITEM } from "@/components/ui/Menu";
 import { FormError } from "@/components/form-error";
 import { useDialog } from "@/lib/a11y/use-dialog";
-import { deriveBatchedMoneyFields } from "@/lib/trades/derive-inputs";
-import type { EditableCoreField, Trade } from "@/lib/trades/types";
+import { MAX_BATCH } from "@/lib/trades/backfill";
+import {
+  buildCore,
+  detectedValues,
+  fieldDef,
+  missingRequired,
+  MORE,
+  PRIMARY,
+  type FieldDef,
+  type FormValues,
+} from "@/lib/trades/screenshot-form";
+import type { Trade } from "@/lib/trades/types";
 import { entryPriceLabels } from "@/lib/trades/order-labels";
 import { AiReadPanel } from "./ai-read-panel";
+import { ScreenshotBatch } from "./screenshot-batch";
+import { ScreenshotField } from "./screenshot-field";
 import { signalReviewWow } from "@/lib/reviews/signals";
 import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/http/upload-limits";
 import { newIdempotencyKey } from "@/lib/http/idempotency-key";
 import { failureMessage } from "@/lib/api/failure-message";
 
-const inputClass =
-  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
-const labelClass = "mb-1 flex items-center text-xs font-medium text-zinc-500";
-
-type Step = "pick" | "scanning" | "review";
-type FieldType = "text" | "number" | "date" | "direction" | "status" | "order_type" | "time_in_force";
-
-interface FieldDef {
-  key: OcrCoreField;
-  label: string;
-  type: FieldType;
-}
-
-// Order Type sits with Direction and Status: it used to be folded away under
-// "Show N more detected fields", so a type the reader DID capture went
-// unseen -- and it now decides the "at what price did it fill?" question.
-const PRIMARY: FieldDef[] = [
-  { key: "ticker", label: "Ticker", type: "text" },
-  { key: "direction", label: "Direction", type: "direction" },
-  { key: "order_type", label: "Order Type", type: "order_type" },
-  { key: "status", label: "Status", type: "status" },
-  { key: "entry_price", label: "Entry Price", type: "number" },
-  { key: "exit_price", label: "Exit Price", type: "number" },
-  { key: "stop_loss", label: "Stop Loss", type: "number" },
-  { key: "take_profit", label: "Take Profit", type: "number" },
-  { key: "shares", label: "Number of Shares", type: "number" },
-];
-
-const MORE: FieldDef[] = [
-  { key: "company_name", label: "Company Name", type: "text" },
-  { key: "asset_type", label: "Asset Type", type: "text" },
-  { key: "market", label: "Market", type: "text" },
-  { key: "position_size", label: "Position Size", type: "number" },
-  { key: "dollar_amount", label: "Dollar Amount", type: "number" },
-  { key: "risk_amount", label: "Risk Amount", type: "number" },
-  { key: "risk_percent", label: "Risk %", type: "number" },
-  { key: "entry_date", label: "Entry Date", type: "date" },
-  { key: "exit_date", label: "Exit Date", type: "date" },
-  { key: "limit_price", label: "Limit Price (stop-limit)", type: "number" },
-  { key: "time_in_force", label: "Time in Force", type: "time_in_force" },
-];
-
-// Without these the trade can't be saved honestly, and nothing may stand in
-// for them: an unread direction used to default to "long" and status to
-// "open", so a short trade saved as long without a word on screen.
-const REQUIRED: OcrCoreField[] = ["ticker", "direction", "status"];
-
-const ORDER_TYPE_OPTIONS: [string, string][] = [
-  ["market", "Market"],
-  ["limit", "Limit"],
-  ["stop", "Stop"],
-  ["stop_limit", "Stop limit"],
-  ["trailing_stop", "Trailing stop"],
-  ["other", "Other"],
-];
-
-const NUMERIC_KEYS = new Set<OcrCoreField>([
-  "entry_price",
-  "exit_price",
-  "stop_loss",
-  "take_profit",
-  "shares",
-  "position_size",
-  "dollar_amount",
-  "risk_amount",
-  "risk_percent",
-  "limit_price",
-]);
-const DATE_KEYS = new Set<OcrCoreField>(["entry_date", "exit_date"]);
+type Step = "pick" | "scanning" | "review" | "batch";
 
 /** The entries that hold something, so a sample's defaults only fill blanks. */
 function dropBlank(values: Record<string, string>): Record<string, string> {
   return Object.fromEntries(Object.entries(values).filter(([, v]) => v !== ""));
-}
-
-function toInput(key: OcrCoreField, value: unknown): string {
-  if (value == null) return "";
-  if (DATE_KEYS.has(key)) return String(value).slice(0, 10);
-  return String(value);
 }
 
 /** `label` for the empty-journal banner (4D); the header keeps the default. */
@@ -134,12 +70,13 @@ export function ScreenshotTradeButton({
 }
 
 /**
- * A new account's first screen (onboarding, 2026-11-19): the same dialog, as
- * "Log your first trade", with a sample screenshot to try and a way out to
- * typing it or skipping. Every path ends with the caller told what happened.
+ * A new account's first screen: the same dialog, asking for the last 10
+ * closed trades at once (Dec 2026; it asked for one trade before), with a
+ * sample screenshot to try and a way out to typing one or skipping. Every
+ * path ends with the caller told what happened.
  */
 export interface FirstRunHandlers {
-  onCreated: (tradeId: string, path: "screenshot" | "sample") => void;
+  onCreated: (path: "screenshot" | "sample") => void;
   onTypeInstead: () => void;
   onSkip: () => void;
 }
@@ -163,10 +100,13 @@ export function ScreenshotTradeDialog({
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [result, setResult] = useState<ParseResult | null>(null);
-  const [values, setValues] = useState<Record<string, string>>({});
+  const [values, setValues] = useState<FormValues>({});
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const createBusy = useRef(false);
+  // Several screenshots at once: the list takes over from here.
+  const [batch, setBatch] = useState<File[]>([]);
+  const [batchSaving, setBatchSaving] = useState(false);
   const [showRaw, setShowRaw] = useState(false);
   const [showMore, setShowMore] = useState(false);
   const [showExample, setShowExample] = useState(false);
@@ -186,10 +126,15 @@ export function ScreenshotTradeDialog({
     setShowExample(false);
     setCopied(false);
     setSample(false);
+    setBatch([]);
+    setBatchSaving(false);
   }
 
   function close() {
     if (submitting || step === "scanning") return;
+    // A list of read screenshots is work: a stray tap or Escape doesn't throw
+    // it away. "Start over" does.
+    if (step === "batch") return;
     // First run: leaving the review goes back to the first screen. Leaving
     // the first screen itself takes the "Skip for now" button -- a stray tap
     // on the backdrop or Escape must not end onboarding for good.
@@ -229,34 +174,53 @@ export function ScreenshotTradeDialog({
     onClose: close,
     // Matches the guard `close()` already applies -- a scan or a submit in
     // flight shouldn't be abandonable with a keystroke.
-    closeOnEscape: !submitting && step !== "scanning",
+    closeOnEscape: !submitting && !batchSaving && step !== "scanning" && step !== "batch",
   });
 
   function set(key: string, value: string) {
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
-  // Fills only what was read beside its own label with confidence. Nothing
-  // is assumed: no default direction or status, and an exit price no longer
-  // flips the status to Closed (it can be a target, not a fill). Everything
-  // else is a suggestion the user accepts, or left blank for them.
-  function applyDetected(parsed: ParseResult) {
-    const next: Record<string, string> = {};
-    for (const key of [...PRIMARY, ...MORE].map((f) => f.key)) {
-      const f = parsed.core[key];
-      if (shouldAutofill(f)) next[key] = toInput(key, f!.value);
+  const applyDetected = (parsed: ParseResult) => setValues(detectedValues(parsed));
+
+  function problemWith(selected: File): string | null {
+    if (!ALLOWED_IMAGE_TYPES.has(selected.type)) return "Unsupported image type. Use JPEG, PNG, WebP, or GIF.";
+    if (selected.size > MAX_UPLOAD_BYTES) return UPLOAD_TOO_LARGE;
+    return null;
+  }
+
+  /** What was dropped, picked or pasted. First run always gets the list, which
+   *  asks for the setup and the rules; elsewhere one picture gets the form. */
+  function handleFiles(selected: File[]) {
+    if (selected.length === 0) return;
+    if (!firstRun && selected.length === 1) {
+      void handleFile(selected[0]);
+      return;
     }
-    setValues(next);
+    setError(null);
+    const usable = selected.filter((f) => problemWith(f) === null);
+    if (usable.length === 0) {
+      setError(problemWith(selected[0]));
+      return;
+    }
+    const left = selected.length - usable.length;
+    setError(
+      [
+        left > 0 && `${left} of the files ${left === 1 ? "isn't" : "aren't"} an image we can read (JPEG, PNG, WebP or GIF, up to 4 MB) and ${left === 1 ? "was" : "were"} left out.`,
+        usable.length > MAX_BATCH && `That's more than ${MAX_BATCH}. The first ${MAX_BATCH} are here; add the rest after these are saved.`,
+      ]
+        .filter(Boolean)
+        .join(" ") || null,
+    );
+    setBatch(usable.slice(0, MAX_BATCH));
+    setStep("batch");
   }
 
   async function handleFile(selected: File, isSample = false) {
     setError(null);
-    if (!ALLOWED_IMAGE_TYPES.has(selected.type)) {
-      setError("Unsupported image type. Use JPEG, PNG, WebP, or GIF.");
-      return;
-    }
-    if (selected.size > MAX_UPLOAD_BYTES) {
-      setError(UPLOAD_TOO_LARGE);
+    const problem = problemWith(selected);
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -302,9 +266,11 @@ export function ScreenshotTradeDialog({
   useEffect(() => {
     if (!open || step !== "pick") return;
     function onPaste(e: ClipboardEvent) {
-      const item = Array.from(e.clipboardData?.items ?? []).find((i) => i.type.startsWith("image/"));
-      const pasted = item?.getAsFile();
-      if (pasted) handleFile(pasted);
+      const pasted = Array.from(e.clipboardData?.items ?? [])
+        .filter((i) => i.type.startsWith("image/"))
+        .map((i) => i.getAsFile())
+        .filter((f): f is File => f !== null);
+      handleFiles(pasted);
     }
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
@@ -319,50 +285,9 @@ export function ScreenshotTradeDialog({
     setSubmitting(true);
     setError(null);
     try {
-      // REQUIRED fields are checked before this can run (the button is
-      // disabled until they are filled), so nothing here falls back to a
-      // default value.
-      const core: Record<string, unknown> = {
-        ticker: values.ticker,
-        direction: values.direction,
-        status: values.status,
-      };
-      for (const { key } of [...PRIMARY, ...MORE]) {
-        if (key === "ticker" || key === "direction" || key === "status") continue;
-        const raw = values[key];
-        if (raw === undefined || raw === "") continue;
-        core[key] = NUMERIC_KEYS.has(key) ? Number(raw) : raw;
-      }
-      // "Other" keeps the words the screenshot used ("Market on open").
-      if (core.order_type === "other" && result?.core.order_type?.raw) {
-        core.order_type_other = result.core.order_type.raw.slice(0, 64);
-      }
-
-      // A screenshot showing Entry/Stop/Shares but no explicit Risk Amount
-      // (most order tickets don't print one) used to save with Risk Amount
-      // blank and no R Multiple, despite every input needed to compute it
-      // having just been detected -- this runs the same derivation the
-      // trade page itself uses for a normal one-field-at-a-time edit.
-      const moneyEdits = (
-        [
-          ["entry_price", core.entry_price],
-          ["stop_loss", core.stop_loss],
-          ["shares", core.shares],
-          ["dollar_amount", core.dollar_amount],
-        ] as [EditableCoreField, unknown][]
-      ).filter(([, value]) => value != null);
-      const derivedMoney = deriveBatchedMoneyFields(
-        moneyEdits,
-        { entry_price: null, shares: null, dollar_amount: null, stop_loss: null, risk_amount: null },
-        accountBalance,
-      );
-      // Only fills in what the review form didn't already provide --
-      // deriveBatchedMoneyFields' own explicitKeys guard only covers the
-      // four fields fed into it above, not e.g. a risk_amount the user
-      // typed by hand in the review form, which must still win.
-      for (const [field, value] of Object.entries(derivedMoney)) {
-        if (!(field in core)) core[field] = value;
-      }
+      // Required fields are checked before this can run (the button is
+      // disabled until they are filled), so nothing falls back to a default.
+      const core = buildCore(values, accountBalance, result?.core.order_type?.raw);
 
       // One request with the details: a create followed by a separate PATCH
       // left a blank trade behind whenever the PATCH failed. The server now
@@ -390,7 +315,7 @@ export function ScreenshotTradeDialog({
       // (the card waits until this dialog is gone). Not for the sample: the
       // user hasn't imported anything of their own yet.
       if (!sample) signalReviewWow("wow_import");
-      firstRun?.onCreated(trade.id, sample ? "sample" : "screenshot");
+      firstRun?.onCreated(sample ? "sample" : "screenshot");
       router.push(`/trades/${trade.id}`);
     } catch {
       setError("Failed to create the trade. Check your connection and try again.");
@@ -399,105 +324,11 @@ export function ScreenshotTradeDialog({
     }
   }
 
-  // The hover text names where the value came from and the exact text the
-  // reader saw, so a wrong number can be traced to what was on screen.
-  function badge(key: OcrCoreField) {
-    const f = result?.core?.[key];
-    if (!f) return null;
-    const source = f.raw ? `${f.source} · read "${f.raw}"` : f.source;
-    return <ConfidenceBadge confidence={f.confidence} source={source} />;
-  }
+  const missing = missingRequired(values);
 
-  // Read, but not certain enough to fill in by itself -- found by a pattern,
-  // an ambiguous word ("Sell", "Filled"), or a greyed-out box. Offered with
-  // its reason; it lands in the form only if the user clicks it.
-  function suggestion(key: OcrCoreField) {
-    const f = result?.core?.[key];
-    if (!f || shouldAutofill(f)) return null;
-    if (values[key]) return null;
-    const shown = key === "order_type" ? ORDER_TYPE_OPTIONS.find(([v]) => v === f.value)?.[1] ?? String(f.value) : String(f.value);
-    return (
-      <button
-        type="button"
-        onClick={() => set(key, toInput(key, f.value))}
-        title={f.raw ? `Read "${f.raw}"` : undefined}
-        className="mt-1 block text-left text-[11px] text-amber-600 hover:underline dark:text-amber-400"
-      >
-        Maybe {shown}? ({f.source}). Use it
-      </button>
-    );
-  }
-
-  const missing = REQUIRED.filter((k) => !values[k]);
-
-  function renderField({ key, label, type }: FieldDef) {
-    // One id per field, tying the <label> to the control it names. The label
-    // used to wrap neither the input nor an htmlFor, so every field in this
-    // dialog -- the whole point of the screenshot flow -- reached a screen
-    // reader as an unlabelled edit box.
-    //
-    // The confidence badge is a <button>, so it sits outside the <label>
-    // rather than inside it: a control nested in a label steals the label's
-    // click, and clicking "Use it?" would also focus the field behind it.
-    const controlId = `${fieldId}-${key}`;
-    return (
-      <div key={key}>
-        <div className={labelClass}>
-          <label htmlFor={controlId}>{label}</label>
-          {badge(key)}
-          {REQUIRED.includes(key) && !values[key] && (
-            <span className="ml-1.5 rounded bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:text-amber-400">
-              needs your input
-            </span>
-          )}
-        </div>
-        {type === "direction" ? (
-          <select id={controlId} className={inputClass} value={values.direction ?? ""} onChange={(e) => set("direction", e.target.value)}>
-            <option value="" disabled>
-              Choose…
-            </option>
-            <option value="long">Long</option>
-            <option value="short">Short</option>
-          </select>
-        ) : type === "status" ? (
-          <select id={controlId} className={inputClass} value={values.status ?? ""} onChange={(e) => set("status", e.target.value)}>
-            <option value="" disabled>
-              Choose…
-            </option>
-            <option value="pending">Pending</option>
-            <option value="open">Open</option>
-            <option value="closed">Closed</option>
-          </select>
-        ) : type === "order_type" ? (
-          <select id={controlId} className={inputClass} value={values.order_type ?? ""} onChange={(e) => set("order_type", e.target.value)}>
-            <option value="">Not shown / unknown</option>
-            {ORDER_TYPE_OPTIONS.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        ) : type === "time_in_force" ? (
-          <select id={controlId} className={inputClass} value={values.time_in_force ?? ""} onChange={(e) => set("time_in_force", e.target.value)}>
-            <option value="">Not shown / unknown</option>
-            <option value="gtc">Good till cancelled</option>
-            <option value="day">Day</option>
-          </select>
-        ) : (
-          <input
-            id={controlId}
-            type={type === "number" ? "number" : type === "date" ? "date" : "text"}
-            step={type === "number" ? "any" : undefined}
-            placeholder={type === "number" ? "0.00" : type === "text" ? "" : undefined}
-            className={inputClass}
-            value={values[key] ?? ""}
-            onChange={(e) => set(key, key === "ticker" ? e.target.value.toUpperCase() : e.target.value)}
-          />
-        )}
-        {suggestion(key)}
-      </div>
-    );
-  }
+  const renderField = (field: FieldDef) => (
+    <ScreenshotField key={field.key} field={field} id={`${fieldId}-${field.key}`} values={values} result={result} onChange={set} />
+  );
 
   // The order's own prices, named for its type with the trade page's names
   // ("Stop Price (trigger)", "Limit Price"). A stop-limit has two, so its
@@ -532,7 +363,7 @@ export function ScreenshotTradeDialog({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 12, scale: 0.98 }}
               transition={{ duration: 0.15 }}
-              className="dialog-panel max-h-[92vh] w-full max-w-md overflow-y-auto rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-6"
+              className={`dialog-panel max-h-[92vh] w-full ${step === "batch" ? "max-w-3xl" : "max-w-md"} overflow-y-auto rounded-xl border border-zinc-200 dark:border-subtle bg-white dark:bg-card p-6`}
               onClick={(e) => e.stopPropagation()}
               ref={dialogRef}
               role="dialog"
@@ -544,22 +375,28 @@ export function ScreenshotTradeDialog({
                 id={`${fieldId}-title`}
                 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50"
               >
-                {firstRun ? (sample ? "Your sample trade" : "Log your first trade") : "Trade from Screenshot"}
+                {sample
+                  ? "Your sample trade"
+                  : step === "batch"
+                    ? "Check your trades"
+                    : firstRun
+                      ? "Drop screenshots of your last 10 closed trades"
+                      : "Trade from Screenshot"}
               </h2>
               {firstRun && sample ? (
                 <p className="mb-4 text-sm text-zinc-500">
                   Read from an example order ticket, the way yours will be. Check it, then create it. It&apos;s a normal
                   trade you can delete any time.
                 </p>
-              ) : firstRun ? (
+              ) : step === "batch" ? null : firstRun ? (
                 // How to do it, in three plain steps, right after "How did you
                 // hear about us?" (Alon, 2026-11-19): a new user should know
                 // what to do before being asked to do it.
                 <ol className="mb-4 flex flex-col gap-2.5 text-sm text-zinc-600 dark:text-zinc-300">
                   {[
-                    ["Take a screenshot", "of the trade in your broker's app: the order ticket, the fill, or the open position."],
-                    ["Drop it in the box below.", "The app reads the ticker, price, size, stop and target for you."],
-                    ["Check the details and tap Create trade.", "That's it, it's in your journal."],
+                    ["Take a screenshot of each trade", "in your broker's app, one trade per picture. Have fewer than 10? Use what you have."],
+                    ["Drop them all in the box below.", "The app reads the ticker, prices and size for you."],
+                    ["Check the list and save.", "At 10 closed trades you get your first pattern report, free."],
                   ].map(([lead, rest], i) => (
                     <li key={lead} className="flex gap-3">
                       <span
@@ -587,23 +424,25 @@ export function ScreenshotTradeDialog({
                   <div
                     onDrop={(e) => {
                       e.preventDefault();
-                      const dropped = e.dataTransfer.files[0];
-                      if (dropped) handleFile(dropped);
+                      handleFiles(Array.from(e.dataTransfer.files));
                     }}
                     onDragOver={(e) => e.preventDefault()}
                     onClick={() => fileInputRef.current?.click()}
                     className="flex cursor-pointer items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 dark:border-zinc-700 px-4 py-10 text-sm text-zinc-500 transition-colors hover:border-primary hover:text-primary"
                   >
-                    Click, paste, or drag a screenshot here
+                    {firstRun ? "Click, paste, or drag your screenshots here" : "Click, paste, or drag screenshots here"}
                   </div>
                   <input
                     ref={fileInputRef}
                     type="file"
+                    multiple
                     accept="image/jpeg,image/png,image/webp,image/gif"
                     className="hidden"
                     onChange={(e) => {
-                      const selected = e.target.files?.[0];
-                      if (selected) handleFile(selected);
+                      const selected = Array.from(e.target.files ?? []);
+                      // So picking the same files again still counts as a change.
+                      e.target.value = "";
+                      handleFiles(selected);
                     }}
                   />
 
@@ -613,12 +452,12 @@ export function ScreenshotTradeDialog({
                         type="button"
                         onClick={trySample}
                         disabled={loadingSample}
-                        className="w-full rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white hover:brightness-110 disabled:opacity-60 dark:text-zinc-950"
+                        className="w-full rounded-lg border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-700 hover:border-zinc-500 disabled:opacity-60 dark:border-zinc-700 dark:text-zinc-200"
                       >
                         {loadingSample ? "Loading the sample…" : "No screenshot handy? Try a sample trade"}
                       </button>
                       <p className="text-center text-xs text-zinc-500">
-                        Or type it in yourself: a ticker, long or short, and a price is all it needs.
+                        Or type a trade in yourself: a ticker, long or short, and a price is all it needs.
                       </p>
                       <div className="flex items-center justify-between pt-1 text-sm">
                         <button
@@ -669,6 +508,22 @@ export function ScreenshotTradeDialog({
                     )}
                   </div>
                 </>
+              )}
+
+              {step === "batch" && (
+                <ScreenshotBatch
+                  files={batch}
+                  accountBalance={accountBalance}
+                  onBusyChange={setBatchSaving}
+                  onBack={reset}
+                  onDone={() => {
+                    firstRun?.onCreated("screenshot");
+                    reset();
+                    onClose();
+                    router.push("/trades");
+                    router.refresh();
+                  }}
+                />
               )}
 
               {step === "scanning" && (
@@ -810,7 +665,7 @@ export function ScreenshotTradeDialog({
 
                   {missing.length > 0 && (
                     <p className="text-right text-[11px] text-amber-700 dark:text-amber-400">
-                      Fill in {missing.map((k) => [...PRIMARY, ...MORE].find((f) => f.key === k)?.label ?? k).join(", ")} to
+                      Fill in {missing.map((k) => fieldDef(k).label).join(", ")} to
                       create the trade.
                     </p>
                   )}

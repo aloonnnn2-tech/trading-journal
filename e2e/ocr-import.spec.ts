@@ -79,7 +79,7 @@ async function openScreenshotImport(page: import("@playwright/test").Page) {
     .click({ timeout: 5_000 })
     .catch(() => {});
   await page.getByRole("button", { name: "Add trade" }).click();
-  await page.getByRole("button", { name: /from screenshot/i }).click();
+  await page.getByRole("button", { name: "From screenshot", exact: true }).click();
   await page.locator('input[type="file"]').setInputFiles(FIXTURE);
 }
 

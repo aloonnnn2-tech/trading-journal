@@ -57,6 +57,14 @@ export const EXPORT_SECTIONS: ExportSection[] = [
       throw err;
     }),
   },
+  {
+    // Read leniently: the table arrives with 0084, applied by hand.
+    name: "daily_reviews",
+    rows: (ctx) => own("daily_reviews")(ctx).catch((err: unknown) => {
+      if (isMissingTableError(err)) return [];
+      throw err;
+    }),
+  },
   { name: "folders", rows: own("folders") },
   { name: "trade_folders", rows: own("trade_folders", "*", "trade_id") },
   { name: "custom_fields", rows: own("field_definitions") },
@@ -200,6 +208,7 @@ export const EXPORTED_TABLES = [
   "folders",
   "trade_folders",
   "field_definitions",
+  "daily_reviews",
   "goals",
   "app_reviews",
   "account_transactions",

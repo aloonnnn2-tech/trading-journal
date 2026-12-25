@@ -15,14 +15,14 @@ export function ImportFirstTrade({ accountBalance }: { accountBalance: number | 
     >
       <div>
         <h2 id="import-first-trade" className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-          Import your first trade
+          Bring in your last 10 closed trades
         </h2>
         <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
-          Your journal is empty. Everything in the app fills in from here.
+          Drop all the screenshots at once. Ten closed trades unlock your first pattern report.
         </p>
       </div>
       <div className="flex flex-wrap items-start gap-2">
-        <ScreenshotTradeButton accountBalance={accountBalance} label="From a screenshot" />
+        <ScreenshotTradeButton accountBalance={accountBalance} label="From screenshots" />
         <Link
           href="/trades/import"
           className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-200"

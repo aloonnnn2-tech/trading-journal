@@ -263,6 +263,19 @@ export const CLIENT_EVENTS = {
         ? `Skipped logging a first trade (after ${num(p.seconds) ?? "?"}s)`
         : `Logged their **first trade** ${firstTradeWords(p.path)} in ${num(p.seconds) ?? "?"}s`,
   },
+  backfill_finished: {
+    category: "trades",
+    countLabel: "Screenshot batches saved",
+    props: z
+      .object({
+        trades: z.number().int().min(1).max(20),
+        closed: z.number().int().min(0).max(20),
+        seconds: z.number().int().min(0).max(86_400),
+      })
+      .strict(),
+    sentence: (p) =>
+      `Imported **${num(p.trades) ?? "?"}** trades from screenshots at once (${num(p.closed) ?? "?"} closed) in ${num(p.seconds) ?? "?"}s`,
+  },
   tour_skipped: {
     category: "tour",
     countLabel: "Tours skipped",

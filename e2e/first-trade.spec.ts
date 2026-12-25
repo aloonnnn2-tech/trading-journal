@@ -5,9 +5,10 @@ import { createTestUser, deleteTestUser, getUserTickers, signIn, type TestUser }
  * First run (Alon, 2026-11-19), in this order:
  *   1. "Welcome to Trading Lenz", with the demo-data question on the same card;
  *   2. "How did you hear about us?";
- *   3. "Log your first trade" -- the screenshot import, with a sample to try,
- *      Quick trade for typing it, and a skip -- in place of the tour, which
- *      stays in the menu.
+ *   3. "Drop screenshots of your last 10 closed trades" (Dec 2026; it asked
+ *      for one trade before) -- the screenshot import, with a sample to try,
+ *      Quick trade for typing one, and a skip -- in place of the tour, which
+ *      stays in the menu. The import itself: backfill.spec.ts.
  * Choosing demo data skips step 3: switching to your own journal later
  * deletes every trade in the account, so a first trade logged there would go.
  *
@@ -30,7 +31,7 @@ test.afterAll(async () => {
 
 const welcome = (page: Page) => page.getByRole("dialog", { name: "Welcome to Trading Lenz" });
 const heardFrom = (page: Page) => page.getByRole("dialog", { name: "How did you hear about us?" });
-const firstTrade = (page: Page) => page.getByRole("dialog", { name: "Log your first trade" });
+const firstTrade = (page: Page) => page.getByRole("dialog", { name: "Drop screenshots of your last 10 closed trades" });
 
 /** Welcome (start empty) and the question, the way a new user meets them. */
 async function throughWelcome(page: Page, heard: string) {
@@ -55,10 +56,10 @@ test("welcome, then the question, then the sample trade: logged in under two min
 
   // Then the first trade, not the tour -- explained in three steps first.
   await expect(firstTrade(page)).toBeVisible({ timeout: 15_000 });
-  await expect(firstTrade(page)).toContainText("Take a screenshot");
-  await expect(firstTrade(page)).toContainText("Drop it in the box below.");
-  await expect(firstTrade(page)).toContainText("Check the details and tap Create trade.");
-  await expect(firstTrade(page).getByText("Click, paste, or drag a screenshot here")).toBeVisible();
+  await expect(firstTrade(page)).toContainText("Take a screenshot of each trade");
+  await expect(firstTrade(page)).toContainText("Drop them all in the box below.");
+  await expect(firstTrade(page)).toContainText("Check the list and save.");
+  await expect(firstTrade(page).getByText("Click, paste, or drag your screenshots here")).toBeVisible();
   await expect(page.getByRole("region", { name: "Guided tour" })).toHaveCount(0);
 
   await firstTrade(page).getByRole("button", { name: /try a sample trade/i }).click();
