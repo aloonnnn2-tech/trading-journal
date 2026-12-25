@@ -11,6 +11,10 @@ import { computeAttentionStreak } from "@/lib/trades/streak";
 import { getUserSettings } from "@/lib/settings/queries";
 import { localDateParts } from "@/lib/dates/local-day";
 import type { Trade } from "@/lib/trades/types";
+import { cookies } from "next/headers";
+import { getDailyReviewState, listReviewedDays } from "@/lib/daily-review/queries";
+import { closedSentence, DISMISS_COOKIE, reviewNow, reviewQuestion, reviewSession } from "@/lib/daily-review/session";
+import { DailyReview } from "./daily-review";
 import { PerformanceChart } from "./performance-chart";
 import { MonthlyCalendar } from "./monthly-calendar";
 import { DashboardGrid } from "./dashboard-grid";
@@ -45,8 +49,10 @@ export default async function DashboardPage() {
   // batch either: it is chained onto the settings read alone, so it starts
   // the instant settings resolve while the row lists are still in
   // flight. Previously it queued behind all of them.
+  const session = reviewSession(reviewNow());
+  const reviewHidden = session !== null && (await cookies()).get(DISMISS_COOKIE)?.value === session.date;
   const settingsPromise = getUserSettings(supabase, userId);
-  const [settings, recentTrades, performanceSeries, accountTransactions, streakTrades, stats, missingExitDate, reportProgress] =
+  const [settings, recentTrades, performanceSeries, accountTransactions, streakTrades, stats, missingExitDate, reportProgress, reviewedDays, dailyReview] =
     await Promise.all([
       settingsPromise,
       getRecentTrades(supabase, 8),
@@ -56,11 +62,13 @@ export default async function DashboardPage() {
       settingsPromise.then((s) => getDashboardStats(supabase, s.timezone)),
       getClosedMissingExitDate(supabase),
       getReportProgress(supabase, userId),
+      listReviewedDays(supabase),
+      session && !reviewHidden ? getDailyReviewState(supabase, session.date) : null,
     ]);
 
   const { year: localYear, month: localMonth } = localDateParts(now, settings.timezone);
   const { counts, todayPL, monthlyPL, accountBalance } = stats;
-  const attentionStreak = computeAttentionStreak(streakTrades, settings.hidden_core_fields, settings.timezone, now);
+  const attentionStreak = computeAttentionStreak(streakTrades, settings.hidden_core_fields, settings.timezone, now, reviewedDays);
 
   const dateLabel = now.toLocaleDateString(undefined, {
     weekday: "long",
@@ -106,6 +114,17 @@ export default async function DashboardPage() {
             <ImportFirstTrade accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />
           )}
           {/* An empty journal has the banner above instead. */}
+          {counts.all > 0 && session && dailyReview && (
+            <DailyReview
+              key={session.date}
+              date={session.date}
+              question={reviewQuestion(session, reviewNow(), settings.timezone)}
+              closed={closedSentence(session, settings.timezone)}
+              done={dailyReview.done}
+              hasTrades={dailyReview.hasTrades}
+              accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null}
+            />
+          )}
           {counts.all > 0 && reportProgress && <ReportProgress progress={reportProgress} />}
           {/* A closed trade that no dated figure can include, explained. */}
           <MissingExitDateNotice missing={missingExitDate} />
@@ -131,7 +150,7 @@ export default async function DashboardPage() {
 }
 
 const STREAK_TIP =
-  "Needs-attention streak: consecutive days with at least one trade that has every required field filled in. A day with no trades, or with only incomplete ones, breaks the streak.";
+  "Days in a row you kept your journal: a trade with every required field filled in, or an after-close review. A reviewed day without a trade counts the same. Weekends and US market holidays don't break it.";
 
 function RecentTradesList({ trades }: { trades: Trade[] }) {
   if (trades.length === 0) {

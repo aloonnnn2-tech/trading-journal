@@ -33,6 +33,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   analytics_panel_viewed: {},
   settings_viewed: {},
   commissions_viewed: {},
+  daily_review_completed: { traded: false, noted: true },
   trade_created: { tradeId: "t1" },
   trade_edited: { tradeId: "t1" },
   trade_deleted: { tradeId: "t1" },

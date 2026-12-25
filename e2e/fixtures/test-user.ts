@@ -233,3 +233,15 @@ export async function getTrades(id: string): Promise<StoredTrade[]> {
   if (error) throw new Error(`could not read trades: ${error.message}`);
   return (data ?? []) as unknown as StoredTrade[];
 }
+
+/** Whether migration 0084's daily_reviews is applied to the DEV project. */
+export async function dailyReviewsTableExists(): Promise<boolean> {
+  const { error } = await admin.from("daily_reviews").select("id").limit(1);
+  return !error;
+}
+
+export async function getDailyReviews(id: string): Promise<{ review_date: string; traded: boolean; note: string | null }[]> {
+  const { data, error } = await admin.from("daily_reviews").select("review_date, traded, note").eq("user_id", id);
+  if (error) throw new Error(`could not read daily reviews: ${error.message}`);
+  return data ?? [];
+}

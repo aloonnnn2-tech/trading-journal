@@ -131,6 +131,13 @@ async function seedJournal(a: SupabaseClient, userId: string, tag: string): Prom
     target_direction: "at_least",
     period: "month",
   });
+  must(
+    "daily review",
+    await a
+      .from("daily_reviews")
+      .insert({ user_id: userId, review_date: "2026-12-24", traded: false, note: `${marker} watched` })
+      .select("id"),
+  );
   const transactionId = await one("transaction", "account_transactions", { amount: 1000, note: `${marker} deposit` });
   const monthlyCostId = await one("monthly cost", "monthly_costs", { name: `${marker} cost`, amount: 10 });
 

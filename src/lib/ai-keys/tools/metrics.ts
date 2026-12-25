@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getAnalyticsSummary } from "@/lib/analytics/queries";
 import { getDashboardStats } from "@/lib/dashboard/queries";
+import { listReviewedDays } from "@/lib/daily-review/queries";
 import { listTradesForStreak } from "@/lib/trades/queries";
 import { computeAttentionStreak } from "@/lib/trades/streak";
 import type { EditableCoreField } from "@/lib/trades/types";
@@ -54,12 +55,13 @@ async function valueOf(ctx: ToolContext, metric: MetricEntry, trade?: z.infer<ty
     case "dashboard":
       return pick((await getDashboardStats(ctx.supabase, ctx.timezone)) as unknown as Record<string, unknown>, source.fields);
     case "attention_streak": {
-      const [trades, settings] = await Promise.all([
+      const [trades, reviewed, settings] = await Promise.all([
         listTradesForStreak(ctx.supabase),
+        listReviewedDays(ctx.supabase),
         ctx.supabase.from("user_settings").select("hidden_core_fields").maybeSingle(),
       ]);
       const hidden = ((settings.data as { hidden_core_fields?: EditableCoreField[] } | null)?.hidden_core_fields ?? []) as EditableCoreField[];
-      return { days: computeAttentionStreak(trades, hidden, ctx.timezone, new Date()) };
+      return { days: computeAttentionStreak(trades, hidden, ctx.timezone, new Date(), reviewed) };
     }
     case "trade": {
       if (!trade || (!trade.id && !trade.ticker)) {

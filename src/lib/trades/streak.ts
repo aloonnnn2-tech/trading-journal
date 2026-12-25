@@ -1,5 +1,6 @@
 import { getMissingFields } from "./missing-fields";
 import { localDateParts } from "@/lib/dates/local-day";
+import { isMarketDay } from "@/lib/daily-review/session";
 import type { EditableCoreField, Trade } from "./types";
 
 // The minimal per-trade shape the streak calc reads -- same fields
@@ -42,21 +43,20 @@ function previousDay(p: DayParts): DayParts {
 }
 
 /**
- * "Needs attention" streak: consecutive local calendar days with at least
- * one trade (by created_at) that currently has zero missing required
- * fields per getMissingFields() -- i.e. the checklist showed "0 to fill"
- * for that day.
+ * "Needs attention" streak: consecutive days kept up, by local calendar day.
+ * A day counts with at least one trade (by created_at) that currently has
+ * zero missing required fields per getMissingFields(), or with an after-close
+ * review (`reviewedDays`) -- whether or not there was a trade that day.
  *
- * Streak-reset rule (unspecified upstream, stated here per the brief): a
- * day with zero trades, or a day where every trade still has something
- * missing, breaks the streak -- the spec is "days with at least one fully
- * filled trade," and an empty day trivially fails that. Today itself is
- * never treated as a *break* while it's still in progress, though: if
- * today hasn't produced a qualifying trade yet, the count simply starts
- * from yesterday rather than resetting to zero (Duolingo-style -- a
- * streak dies at the end of an unqualifying day, not the moment one
- * starts), so the badge doesn't read "streak broken" first thing in the
- * morning before the user has logged anything.
+ * It rewards looking back, never trading: a day without a trade is as good
+ * as one with, once reviewed, and a day the market is shut asks for nothing.
+ * So weekends and market holidays are passed over (they neither break the
+ * streak nor add to it) unless something was logged on them. Any other day
+ * with neither breaks it.
+ *
+ * Today is never treated as a *break* while it's still in progress: if it
+ * hasn't counted yet, the streak simply starts from yesterday, so the badge
+ * doesn't read "streak broken" first thing in the morning.
  *
  * Because "qualifies" is evaluated against each trade's *current* field
  * state (no historical snapshot table -- this stays client-derivable, per
@@ -69,6 +69,7 @@ export function computeAttentionStreak(
   hiddenCoreFields: EditableCoreField[],
   timezone: string | null,
   now: Date = new Date(),
+  reviewedDays: ReadonlySet<string> = new Set(),
 ): number {
   const byDay = new Map<string, StreakTrade[]>();
   for (const trade of trades) {
@@ -77,6 +78,7 @@ export function computeAttentionStreak(
   }
 
   const qualifies = (key: string): boolean => {
+    if (reviewedDays.has(key)) return true;
     const dayTrades = byDay.get(key);
     if (!dayTrades || dayTrades.length === 0) return false;
     return dayTrades.some(
@@ -89,8 +91,10 @@ export function computeAttentionStreak(
   if (qualifies(dayKeyOf(cursor))) streak = 1;
 
   cursor = previousDay(cursor);
-  while (qualifies(dayKeyOf(cursor))) {
-    streak += 1;
+  for (;;) {
+    const key = dayKeyOf(cursor);
+    if (qualifies(key)) streak += 1;
+    else if (isMarketDay(key)) break;
     cursor = previousDay(cursor);
   }
 

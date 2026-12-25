@@ -35,6 +35,7 @@ const OWNED: [table: string, key: string, id: (u: TestUser) => string][] = [
   ["field_definitions", "id", (u) => u.journal.fieldId],
   ["commission_rules", "id", (u) => u.journal.commissionRuleId],
   ["goals", "id", (u) => u.journal.goalId],
+  ["daily_reviews", "user_id", (u) => u.id],
   ["account_transactions", "id", (u) => u.journal.transactionId],
   ["monthly_costs", "id", (u) => u.journal.monthlyCostId],
   ["ai_conversations", "id", (u) => u.journal.conversationId],

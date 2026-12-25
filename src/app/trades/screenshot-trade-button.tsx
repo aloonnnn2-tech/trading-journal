@@ -85,11 +85,15 @@ export function ScreenshotTradeDialog({
   onClose,
   accountBalance = null,
   firstRun,
+  onSaved,
 }: {
   open: boolean;
   onClose: () => void;
   accountBalance?: number | null;
   firstRun?: FirstRunHandlers;
+  /** Called once the trades are saved, in place of opening them: the caller
+   *  has something of its own to finish on the page it is on. */
+  onSaved?: () => void;
 }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("pick");
@@ -311,6 +315,14 @@ export function ScreenshotTradeDialog({
       }
 
       firstRun?.onCreated(sample ? "sample" : "screenshot");
+      if (onSaved) {
+        reset();
+        createBusy.current = false;
+        setSubmitting(false);
+        onClose();
+        onSaved();
+        return;
+      }
       router.push(`/trades/${trade.id}`);
     } catch {
       setError("Failed to create the trade. Check your connection and try again.");
@@ -515,6 +527,7 @@ export function ScreenshotTradeDialog({
                     firstRun?.onCreated("screenshot");
                     reset();
                     onClose();
+                    if (onSaved) return onSaved();
                     router.push("/trades");
                     router.refresh();
                   }}

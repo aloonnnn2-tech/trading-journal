@@ -65,6 +65,7 @@ const JSON_ROUTES: JsonRoute[] = [
   { path: "field-definitions", method: "POST", load: () => import("@/app/api/field-definitions/route") },
   { path: "field-definitions/[id]", method: "PATCH", load: () => import("@/app/api/field-definitions/[id]/route"), params: (u) => ({ id: u.journal.fieldId }) },
   { path: "folders", method: "POST", load: () => import("@/app/api/folders/route") },
+  { path: "daily-reviews", method: "POST", load: () => import("@/app/api/daily-reviews/route") },
   { path: "goals", method: "POST", load: () => import("@/app/api/goals/route") },
   { path: "goals/[id]", method: "PATCH", load: () => import("@/app/api/goals/[id]/route"), params: (u) => ({ id: u.journal.goalId }) },
   { path: "monthly-costs", method: "POST", load: () => import("@/app/api/monthly-costs/route") },

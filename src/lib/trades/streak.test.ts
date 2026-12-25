@@ -56,9 +56,9 @@ describe("computeAttentionStreak", () => {
     expect(computeAttentionStreak(trades, [], TZ, new Date(iso(2026, 7, 28, 9)))).toBe(2);
   });
 
-  it("breaks on a day with no trades", () => {
-    const trades = [complete("a", iso(2026, 7, 24)), complete("b", iso(2026, 7, 27)), complete("c", iso(2026, 7, 28))];
-    expect(computeAttentionStreak(trades, [], TZ, new Date(iso(2026, 7, 28, 15)))).toBe(2);
+  it("breaks on a market day with no trades and no review", () => {
+    const trades = [complete("a", iso(2026, 7, 27)), complete("b", iso(2026, 7, 29)), complete("c", iso(2026, 7, 30))];
+    expect(computeAttentionStreak(trades, [], TZ, new Date(iso(2026, 7, 30, 15)))).toBe(2);
   });
 
   it("counts a day where at least one trade is complete", () => {
@@ -87,5 +87,31 @@ describe("computeAttentionStreak", () => {
     const trades = [complete("a", "2026-07-02T00:30:00Z")];
     const asOf = new Date("2026-07-02T02:00:00Z");
     expect(computeAttentionStreak(trades, [], "America/New_York", asOf)).toBe(1);
+  });
+});
+
+describe("reviews and days the market is shut", () => {
+  // 2026-12-21 is a Monday; the 25th is a holiday, the 26th-27th a weekend.
+  const monday = new Date(iso(2026, 12, 28, 23));
+
+  it("a reviewed day without a trade keeps the streak and counts", () => {
+    const trades = [complete("a", iso(2026, 12, 21)), complete("b", iso(2026, 12, 23))];
+    const asOf = new Date(iso(2026, 12, 23, 23));
+    expect(computeAttentionStreak(trades, [], TZ, asOf)).toBe(1);
+    expect(computeAttentionStreak(trades, [], TZ, asOf, new Set(["2026-12-22"]))).toBe(3);
+  });
+
+  it("no trade at all is needed", () => {
+    expect(computeAttentionStreak([], [], TZ, monday, new Set(["2026-12-24", "2026-12-28"]))).toBe(2);
+  });
+
+  it("weekends and holidays are passed over, and count only when used", () => {
+    const thursday = complete("a", iso(2026, 12, 24));
+    expect(computeAttentionStreak([thursday], [], TZ, monday)).toBe(1);
+    expect(computeAttentionStreak([thursday, complete("b", iso(2026, 12, 26))], [], TZ, monday)).toBe(2);
+  });
+
+  it("an ordinary weekday with neither still ends it", () => {
+    expect(computeAttentionStreak([complete("a", iso(2026, 12, 22))], [], TZ, monday)).toBe(0);
   });
 });

@@ -314,6 +314,12 @@ export const SERVER_EVENTS = {
     sentence: (p) =>
       `Rated Trading Lenz **${"★".repeat(num(p.rating) ?? 0) || "?"}**` + (p.allowPublic === true ? " (may be shown publicly)" : ""),
   },
+  daily_review_completed: {
+    category: "trades",
+    countLabel: "After-close reviews",
+    props: z.object({ traded: z.boolean(), noted: z.boolean() }).strict(),
+    sentence: (p) => `Finished an **after-close review** (${p.traded === true ? "traded" : "no trade"})`,
+  },
   trade_created: {
     category: "trades",
     countLabel: "Trades created",
