@@ -7,6 +7,7 @@ import { listFieldDefinitions, listFieldDefinitionsForStrategies } from "@/lib/f
 import { coreFieldsSchema } from "@/lib/trades/schema";
 import { deleteTrade, getTrade, PartialExitsError, TradeConflictError, updateTrade } from "@/lib/trades/queries";
 import { pickEditableCore } from "@/lib/trades/pick-core";
+import { tradeChanged } from "@/lib/trades/changed";
 import { firstIssueMessage, refusalBody } from "@/lib/trades/save-refusal";
 import { logEvent, SERVER_SESSION_ID } from "@/lib/tracking/log";
 import { enforceRateLimit } from "@/lib/rate-limit";
@@ -160,7 +161,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const code = (err as { code?: string }).code;
     return NextResponse.json({ error: "Failed to update trade", code: code ?? null }, { status: 400 });
   }
-  void logEvent(userId, SERVER_SESSION_ID, "trade_edited", { tradeId: id });
+  // An autosave that wrote back what was already there is not an edit.
+  if (tradeChanged(existing, updated)) {
+    void logEvent(userId, SERVER_SESSION_ID, "trade_edited", { tradeId: id });
+  }
   return NextResponse.json(updated);
 }
 

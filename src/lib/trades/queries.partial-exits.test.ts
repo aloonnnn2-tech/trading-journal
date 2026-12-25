@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { PartialExitsError, updateTrade } from "./queries";
+import { createBlankTrade, PartialExitsError, updateTrade } from "./queries";
 import type { PartialExit, Trade } from "./types";
 
 // A trades table of one row whose conditional write (.eq("updated_at"))
@@ -170,5 +170,64 @@ describe("updateTrade with partial sells", () => {
     const db = fakeSupabase(openTrade({ entry_date: "2026-10-22T00:00:00.000Z", partial_exits: [sale()] }));
     const saved = await updateTrade(db.client, "trade-1", { core: { stop_loss: 48 } });
     expect(saved.stop_loss).toBe(48);
+  });
+});
+
+// The bug behind 22 undone choices (2026-12): with no share count there is no
+// P/L, and every autosave of any other field reset the result to break-even.
+describe("updateTrade and the result of a closed trade", () => {
+  const closed = (over: Partial<Trade> = {}) =>
+    openTrade({ status: "closed", result: "break_even", exit_price: 55, shares: null, ...over });
+
+  it("keeps the user's choice through later saves of other fields", async () => {
+    const db = fakeSupabase(closed());
+    await updateTrade(db.client, "trade-1", { core: { result: "loss" } });
+    expect(db.current().result).toBe("loss");
+    await updateTrade(db.client, "trade-1", { core: { time_in_force: "day" } });
+    await updateTrade(db.client, "trade-1", { customFields: { notes: "x" } });
+    expect(db.current().result).toBe("loss");
+  });
+
+  it("the P/L takes over once shares are filled in, and a sent result can't override it", async () => {
+    const db = fakeSupabase(closed({ result: "loss" }));
+    await updateTrade(db.client, "trade-1", { core: { shares: 10 } });
+    expect(db.current()).toMatchObject({ dollar_pl: 50, result: "win" });
+    await updateTrade(db.client, "trade-1", { core: { result: "loss" } });
+    expect(db.current().result).toBe("win");
+  });
+
+  it("clearing the shares keeps the last result", async () => {
+    const db = fakeSupabase(closed({ shares: 10, dollar_pl: 50, result: "win" }));
+    await updateTrade(db.client, "trade-1", { core: { shares: null } });
+    expect(db.current()).toMatchObject({ dollar_pl: null, result: "win" });
+  });
+
+  it("closing with nothing picked and no P/L is break-even, not open", async () => {
+    const db = fakeSupabase(openTrade({ shares: null }));
+    await updateTrade(db.client, "trade-1", { core: { status: "closed" } });
+    expect(db.current().result).toBe("break_even");
+  });
+
+  it("leaves the result of an open trade alone", async () => {
+    const db = fakeSupabase(openTrade({ result: "open" }));
+    await updateTrade(db.client, "trade-1", { core: { stop_loss: 44 } });
+    expect(db.current().result).toBe("open");
+  });
+});
+
+describe("createBlankTrade", () => {
+  it("leaves position size blank", async () => {
+    let inserted: Record<string, unknown> = {};
+    const client = {
+      from: () => ({
+        insert: (row: Record<string, unknown>) => {
+          inserted = row;
+          return { select: () => ({ single: async () => ({ data: row, error: null }) }) };
+        },
+      }),
+    } as unknown as SupabaseClient;
+    const trade = await createBlankTrade(client, "user-1");
+    expect(inserted.user_id).toBe("user-1");
+    expect(trade.position_size ?? null).toBeNull();
   });
 });

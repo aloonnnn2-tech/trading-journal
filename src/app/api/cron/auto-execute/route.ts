@@ -15,7 +15,7 @@ import {
   type AutoExecutableTrade,
 } from "@/lib/trades/auto-execute";
 import { computeDerivedFields } from "@/lib/trades/compute";
-import { resultForClosedTrade } from "@/lib/trades/result";
+import { settleClosedResult } from "@/lib/trades/result";
 import { listCommissionRules } from "@/lib/commissions/queries";
 import { resolveCommission } from "@/lib/commissions/calculate";
 import type { Trade, TradeCoreFields } from "@/lib/trades/types";
@@ -40,6 +40,7 @@ interface WatchedTrade extends AutoExecutableTrade {
   ticker: string;
   asset_type: string | null;
   market: string | null;
+  result: Trade["result"];
   exit_price: number | null;
   shares: number | null;
   dollar_amount: number | null;
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
   // already treats as "unspecified" and fills on a bracket, exactly as it did
   // before this feature existed.
   const LEGACY_COLUMNS =
-    "id, user_id, mode, ticker, asset_type, market, status, direction, entry_price, exit_price, stop_loss, take_profit, shares, dollar_amount, risk_amount, entry_date, commission, commission_manual";
+    "id, user_id, mode, ticker, asset_type, market, status, result, direction, entry_price, exit_price, stop_loss, take_profit, shares, dollar_amount, risk_amount, entry_date, commission, commission_manual";
   const ORDER_COLUMNS = `${LEGACY_COLUMNS}, order_type, limit_price, time_in_force, created_at`;
   // The fee chosen on a trade (0056). Without it a background fill or close
   // was re-priced by automatic matching, silently replacing the user's choice.
@@ -349,11 +350,11 @@ export async function POST(request: Request) {
         // Result is derived from the commission-net dollar_pl computed just
         // above, not assumed from which level was touched -- a thin
         // take-profit margin can still net a loss once commission lands.
-        // resultForClosedTrade (not resultFromPL) matters here: nothing
+        // settleClosedResult (not resultFromPL) matters here: nothing
         // requires a watched trade to carry a share count, so dollar_pl can
-        // come back null, and only the closed-trade variant records that as
-        // break-even instead of the contradictory "closed" + "open" pair.
-        const result = merged.status !== "closed" ? undefined : resultForClosedTrade(derived.dollar_pl);
+        // come back null. It then keeps a result the user already picked, and
+        // otherwise records break-even instead of a "closed" + "open" pair.
+        const result = merged.status !== "closed" ? undefined : settleClosedResult(derived.dollar_pl, merged.result);
 
         if (!dryRun) {
           const { error: updateError } = await supabase

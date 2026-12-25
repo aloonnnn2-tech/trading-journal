@@ -4,7 +4,6 @@ import { getUserIdFromHeader } from "@/lib/supabase/auth";
 import { createBlankTrade, deleteTrade, updateTrade } from "@/lib/trades/queries";
 import { coreFieldsSchema } from "@/lib/trades/schema";
 import { pickEditableCore } from "@/lib/trades/pick-core";
-import { getAccountBalance } from "@/lib/account/queries";
 import { logEvent, SERVER_SESSION_ID } from "@/lib/tracking/log";
 import { enforceTradeCreateLimits } from "@/lib/trades/create-limits";
 import { rowLimitResponse } from "@/lib/limits";
@@ -43,20 +42,9 @@ export async function POST(request: Request) {
   return withIdempotency(request, userId, "trades.create", async () => {
     const supabase = await createClient();
 
-    // Position size auto-fills from the cash actually free to trade with --
-    // total balance minus whatever's already committed to open positions --
-    // so it never suggests sizing a new trade with money that's tied up
-    // elsewhere. It's an ordinary editable field, so this is just a starting
-    // point.
-    const account = await getAccountBalance(supabase);
-    const positionSize =
-      account.hasTransactions && account.availableCash > 0
-        ? Math.round(account.availableCash * 100) / 100
-        : null;
-
     let trade;
     try {
-      trade = await createBlankTrade(supabase, userId, positionSize);
+      trade = await createBlankTrade(supabase, userId);
     } catch (err) {
       // 0067's cap on trades per account: say so instead of a bare 500.
       const limited = rowLimitResponse(err);

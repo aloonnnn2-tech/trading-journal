@@ -5,7 +5,7 @@ import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { listCommissionRules } from "@/lib/commissions/queries";
 import { resolveCommission } from "@/lib/commissions/calculate";
 import { computeDerivedFields } from "@/lib/trades/compute";
-import { resultForClosedTrade } from "@/lib/trades/result";
+import { settleClosedResult } from "@/lib/trades/result";
 import type { Trade, TradeCoreFields } from "@/lib/trades/types";
 import { logEvent, SERVER_SESSION_ID } from "@/lib/tracking/log";
 import { safeFailureMessage } from "@/lib/api/server-error";
@@ -39,7 +39,7 @@ export async function POST() {
     // The narrow column list means the client infers a shape narrower than
     // Trade -- fetch untyped and cast once, same as the other call sites.
     const BASE =
-      "id, mode, asset_type, market, status, direction, entry_price, exit_price, stop_loss, take_profit, shares, risk_amount, commission, commission_manual, order_type";
+      "id, mode, asset_type, market, status, result, direction, entry_price, exit_price, stop_loss, take_profit, shares, risk_amount, commission, commission_manual, order_type";
     const load = (columns: string) =>
       fetchAllRows<Record<string, unknown>>((from, to) =>
         // A runtime column list: the client can't type it, so it is cast once here.
@@ -113,10 +113,10 @@ export async function POST() {
         // becomes a loss once a fee applies. Without this, dollar_pl updates
         // but the Win/Loss badge doesn't, so a recalculated trade can show a
         // result that contradicts its own (now correct) P/L. Left untouched
-        // for anything not closed -- resultForClosedTrade's job is deciding
+        // for anything not closed -- settleClosedResult's job is deciding
         // a *finished* trade's outcome, not overwriting "open"/"pending".
         const resultPatch =
-          trade.status === "closed" ? { result: resultForClosedTrade(derived.dollar_pl) } : {};
+          trade.status === "closed" ? { result: settleClosedResult(derived.dollar_pl, trade.result) } : {};
 
         const { error: updateError } = await supabase
           .from("trades")
