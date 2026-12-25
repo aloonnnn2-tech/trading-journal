@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BarChart3, FileUp, LayoutDashboard, LifeBuoy, List, Menu, Moon, Plus, Sun, UserCircle, X } from "lucide-react";
+import { TOOLBAR_MAIN } from "@/components/ui/choice";
 import { useTheme } from "next-themes";
 import { PUBLIC_PATHS } from "@/lib/public-paths";
 import { NAV_GROUPS, PRIMARY_LINKS, navLinkTourId } from "@/lib/nav/links";
@@ -72,7 +73,7 @@ export function MobileTabBar() {
               data-tour-id="nav-add"
               aria-haspopup="dialog"
               onClick={() => setSheet("add")}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-white shadow-sm active:scale-95 dark:text-zinc-950"
+              className={`flex h-11 w-11 items-center justify-center rounded-full shadow-sm active:scale-95 ${TOOLBAR_MAIN}`}
             >
               <Plus className="h-6 w-6" strokeWidth={2.25} />
             </button>

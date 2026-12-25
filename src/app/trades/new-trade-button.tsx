@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BodyPortal } from "@/components/ui/BodyPortal";
+import { Plus } from "lucide-react";
 import { MENU_ITEM } from "@/components/ui/Menu";
+import { TOOLBAR_MAIN } from "@/components/ui/choice";
 import { FormError } from "@/components/form-error";
 import { failureMessage } from "@/lib/api/failure-message";
 import { useDialog } from "@/lib/a11y/use-dialog";
@@ -334,9 +336,10 @@ export function QuickTradeButton({
         className={
           asMenuItem
             ? MENU_ITEM
-            : "rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:brightness-110 dark:text-zinc-950"
+            : `flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg py-2 pl-3 pr-4 text-sm transition-colors ${TOOLBAR_MAIN}`
         }
       >
+        {!asMenuItem && <Plus aria-hidden className="h-4 w-4" />}
         Quick trade
       </button>
 
