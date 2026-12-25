@@ -164,8 +164,8 @@ export default async function TradeDetailPage({
 
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col">
-      {/* The entry itself on the left; what the app makes of it on the right. */}
-      <div className="pane-row grid min-w-0 flex-1 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
+      {/* One sheet: the entry first, then what the app makes of it. */}
+      <div className="panes flex min-w-0 flex-1 flex-col">
       <div className="min-w-0">
       <Link href="/trades" className="flex h-10 items-center border-b border-subtle px-4 text-[13px] text-zinc-500 hover:text-zinc-900 sm:px-5 dark:hover:text-zinc-100">
         ← Back to Trades
@@ -185,7 +185,6 @@ export default async function TradeDetailPage({
         accountBalance={account.hasTransactions ? account.balance : null}
       />
       </div>
-      <div className="panes flex min-w-0 flex-col">
       {/* Suggestions stay expanded: they are about this trade specifically and
           disappear once dealt with, so they are never permanent clutter.
           The four panels below are reference material. */}
@@ -242,7 +241,6 @@ export default async function TradeDetailPage({
       <section>
         <TradeHistoryPanel key={`trade-history-${id}`} tradeId={id} />
       </section>
-      </div>
       </div>
     </div>
   );

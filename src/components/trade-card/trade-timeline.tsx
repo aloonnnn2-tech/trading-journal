@@ -33,18 +33,19 @@ export function TradeTimeline({ replay }: { replay: Replay }) {
   return (
     <Pane title="Timeline">
 
-      <ol className="flex flex-col">
+      {/* Down the page on a phone, across it once there is room. */}
+      <ol className="flex flex-col lg:flex-row lg:flex-wrap lg:gap-x-10">
         {replay.events.map((event, i) => (
           <li key={`${event.kind}-${event.at}-${i}`} className="flex gap-3">
             {/* The rail: a dot per event, with a line joining all but the last. */}
             <div className="flex flex-col items-center">
               <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${DOT[event.kind]}`} />
               {i < replay.events.length - 1 && (
-                <span className="w-px flex-1 bg-zinc-200 dark:bg-subtle" />
+                <span className="w-px flex-1 bg-zinc-200 lg:hidden dark:bg-subtle" />
               )}
             </div>
 
-            <div className="flex-1 pb-4">
+            <div className="flex-1 pb-4 lg:pb-1">
               <p className="text-sm text-zinc-900 dark:text-zinc-100">
                 {event.label}
                 {event.from !== undefined && event.to !== undefined && (

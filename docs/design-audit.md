@@ -58,6 +58,7 @@ Where this section and anything below disagree, this section wins. The rule abov
   - No calendar strip above the pages: Alon had it taken off (25 Dec 2026). The month's calendar is on the Dashboard.
   - A 48px toolbar (`Page`): page name, its views, its buttons.
   - Then panes (`Pane`, `PaneRow`) that touch each other, split by hairlines, each with a thin title bar. Put panes side by side when they are short; never a title in the margin with text beside it.
+  - One trade is one sheet from top to bottom: its fields, chart and prices, then what the app makes of it (Alon, 25 Dec 2026: "merge the 2 sides into 1").
   - Explanations wait behind an (i) in the title bar (`HelpTip`) instead of sitting on the page as text. A result (a score, a count, "kept 4 of 5") is never put there. Lists of comparable things are tables, one line each.
   - Fields are quiet filled cells (`.field`), with a border only on hover and focus.
   - `LedgerSection` is for public pages only.

@@ -8,10 +8,8 @@ export default function TradeLoading() {
     <SkeletonPage>
       <SkeletonBar className="h-4 w-24" />
       <SkeletonSection className="h-40" />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <SkeletonSection className="h-72" />
-        <SkeletonSection className="h-72" />
-      </div>
+      <SkeletonSection className="h-96" />
+      <SkeletonSection className="h-40" />
     </SkeletonPage>
   );
 }

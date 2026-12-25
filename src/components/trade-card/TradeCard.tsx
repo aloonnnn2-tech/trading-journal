@@ -509,7 +509,7 @@ export function TradeCard({
           {/* Two columns even on a phone: one field per row made the form four
               screens long. The P/L block moves above the fields there (below),
               instead of taking the right 40% of every row. */}
-          <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-6">
             <Field label="Ticker" fieldKey="ticker">
               <input
                 type="text"
@@ -991,7 +991,7 @@ export function TradeCard({
 
       {!isInvestment && (
         <Pane title="Entry information">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 xl:grid-cols-5">
             {!isHidden("entry_price") && (
               <NumberField
                 fieldKey="entry_price"
