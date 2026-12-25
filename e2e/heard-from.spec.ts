@@ -3,7 +3,7 @@ import { createTestUser, deleteTestUser, getUserMetadata, signIn, type TestUser 
 
 /**
  * "How did you hear about us?" (Alon, 2026-11-19): asked right after the
- * welcome card, before "Log your first trade" (first-trade.spec.ts has the
+ * welcome card, before the first import (first-trade.spec.ts has the
  * whole order). Saved on the account, never asked again.
  */
 
@@ -22,7 +22,7 @@ const welcome = (page: import("@playwright/test").Page) => page.getByRole("dialo
 const question = (page: import("@playwright/test").Page) =>
   page.getByRole("dialog", { name: "How did you hear about us?" });
 const firstTrade = (page: import("@playwright/test").Page) =>
-  page.getByRole("dialog", { name: "Log your first trade" });
+  page.getByRole("dialog", { name: "Drop screenshots of your last 10 closed trades" });
 
 test("asked after the welcome, answered with one tap, saved, and not asked again", async ({ page }) => {
   await signIn(page, fresh);
