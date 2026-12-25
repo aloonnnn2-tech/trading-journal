@@ -18,6 +18,7 @@ import {
   signalTradeCreated,
 } from "@/lib/tour/signals";
 import { deriveBatchedMoneyFields } from "@/lib/trades/derive-inputs";
+import { deriveLotMoney, findInstrument, lotInstrument, positionValue, rememberedContractSize } from "@/lib/trades/lots";
 import type { EditableCoreField } from "@/lib/trades/types";
 import { newIdempotencyKey } from "@/lib/http/idempotency-key";
 import { localToday } from "@/lib/trades/local-today";
@@ -156,12 +157,21 @@ export function QuickTradeButton({
     setExitDate("");
   }
 
+  // Forex, gold and silver: the size box takes lots (src/lib/trades/lots.ts),
+  // and the dollar amount follows from it instead of driving it.
+  const instrument = lotInstrument(ticker);
+  const isCrypto = findInstrument(ticker)?.kind === "crypto";
+  const contractSize = instrument && open ? (rememberedContractSize(ticker) ?? instrument.contractSize) : 1;
+  const lotUnits =
+    instrument && Number(shares) > 0 ? Math.round(Number(shares) * contractSize * 1e8) / 1e8 : null;
+  const lotValue = instrument && Number(entryPrice) > 0 ? positionValue(ticker, Number(entryPrice), lotUnits) : null;
+
   // Shares, dollar amount, and entry price are linked (amount = shares × price).
   // Editing any one of them recalculates whichever of the other two is derivable.
   function handleEntryPriceChange(value: string) {
     setEntryPrice(value);
     const price = Number(value);
-    if (value === "" || Number.isNaN(price) || price === 0) return;
+    if (instrument || value === "" || Number.isNaN(price) || price === 0) return;
     if (shares !== "" && !Number.isNaN(Number(shares))) {
       setDollarAmount((Number(shares) * price).toFixed(2));
     } else if (dollarAmount !== "" && !Number.isNaN(Number(dollarAmount))) {
@@ -173,7 +183,7 @@ export function QuickTradeButton({
     setShares(value);
     const sharesNum = Number(value);
     const price = Number(entryPrice);
-    if (value === "" || Number.isNaN(sharesNum) || entryPrice === "" || Number.isNaN(price)) return;
+    if (instrument || value === "" || Number.isNaN(sharesNum) || entryPrice === "" || Number.isNaN(price)) return;
     setDollarAmount((sharesNum * price).toFixed(2));
   }
 
@@ -219,8 +229,9 @@ export function QuickTradeButton({
           entry_price: entryPriceNum,
           stop_loss: stopLossNum,
           take_profit: takeProfit === "" ? null : Number(takeProfit),
-          shares: sharesNum,
-          dollar_amount: dollarAmountNum,
+          ...(instrument
+            ? { lots: sharesNum, contract_size: contractSize }
+            : { shares: sharesNum, dollar_amount: dollarAmountNum }),
           // A pending order has not entered yet; its entry date is the fill.
           ...(status !== "pending" && entryDate !== "" ? { entry_date: entryDate } : {}),
           ...(closing ? { exit_price: Number(exitPrice), exit_date: exitDate } : {}),
@@ -232,6 +243,12 @@ export function QuickTradeButton({
         // Entry/Stop/Shares all filled in saved with Risk Amount blank and
         // no R Multiple, despite every input needed to compute it having
         // just been typed.
+        if (instrument) {
+          const blank = {
+            ticker, entry_price: null, stop_loss: null, shares: null, dollar_amount: null, risk_amount: null, risk_percent: null,
+          };
+          Object.assign(core, deriveLotMoney(blank, core, accountBalance));
+        }
         const edits: [EditableCoreField, unknown][] = (
           [
             ["entry_price", entryPriceNum],
@@ -245,7 +262,7 @@ export function QuickTradeButton({
           { entry_price: null, shares: null, dollar_amount: null, stop_loss: null, risk_amount: null },
           accountBalance,
         );
-        Object.assign(core, derived);
+        if (!instrument) Object.assign(core, derived);
       }
 
       // One request, details included: it used to be a create and then a
@@ -434,7 +451,9 @@ export function QuickTradeButton({
                     />
                   </div>
                   <div>
-                    <label className={labelClass} htmlFor={`${fieldId}-shares`}>Number of Shares</label>
+                    <label className={labelClass} htmlFor={`${fieldId}-shares`}>
+                      {instrument ? "Lots" : isCrypto ? "Coins (lots)" : "Number of Shares"}
+                    </label>
                     <input
                       id={`${fieldId}-shares`}
                       type="number"
@@ -447,6 +466,13 @@ export function QuickTradeButton({
                     />
                   </div>
                 </div>
+                {instrument ? (
+                  <p className="text-xs text-zinc-500" data-testid="quick-lot-units">
+                    {lotUnits != null
+                      ? `= ${lotUnits.toLocaleString("en-US", { maximumFractionDigits: 8 })} ${instrument.unit === "oz" ? "oz" : instrument.base}${lotValue != null ? `, worth $${lotValue.toLocaleString("en-US")}` : ""}`
+                      : `1 lot = ${contractSize.toLocaleString("en-US")} ${instrument.unit === "oz" ? "oz" : instrument.base}`}
+                  </p>
+                ) : (
                 <div>
                   <label className={labelClass} htmlFor={`${fieldId}-amount`}>Dollar Amount</label>
                   <input
@@ -459,6 +485,7 @@ export function QuickTradeButton({
                     onChange={(e) => handleDollarAmountChange(e.target.value)}
                   />
                 </div>
+                )}
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={labelClass} htmlFor={`${fieldId}-stop`}>Stop Loss</label>

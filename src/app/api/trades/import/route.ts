@@ -174,6 +174,8 @@ async function runImport(request: Request): Promise<Response> {
           entry_price: (result.core.entry_price as number) ?? null,
           exit_price: (result.core.exit_price as number) ?? null,
           shares: (result.core.shares as number) ?? null,
+          ticker: (result.core.ticker as string) ?? null,
+          lots: (result.core.lots as number) ?? null,
           order_type: (result.core.order_type as string) ?? null,
         });
 

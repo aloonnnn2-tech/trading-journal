@@ -5,6 +5,7 @@ import { getUserIdFromHeader } from "@/lib/supabase/auth";
 import { withIdempotency } from "@/lib/http/idempotency";
 import { deriveStatusAndResult, withDerivedFields } from "@/lib/trades/import";
 import { EDITABLE_CORE_FIELDS } from "@/lib/trades/types";
+import { settleLots } from "@/lib/trades/lots";
 import { logEvent, SERVER_SESSION_ID } from "@/lib/tracking/log";
 import { listCommissionRules } from "@/lib/commissions/queries";
 import { resolveCommission } from "@/lib/commissions/calculate";
@@ -107,6 +108,7 @@ async function runImport(request: Request): Promise<Response> {
     for (const key of EDITABLE_CORE_FIELDS) {
       if (row[key] !== undefined) core[key] = row[key];
     }
+    if (core.lots != null) Object.assign(core, settleLots({}, core));
     // A JSON export round-trip carries the commission it was exported with,
     // so it's preserved verbatim (and pinned) rather than re-priced against
     // whatever rules happen to exist now -- re-importing your own backup
@@ -127,6 +129,8 @@ async function runImport(request: Request): Promise<Response> {
         entry_price: (core.entry_price as number) ?? null,
         exit_price: (core.exit_price as number) ?? null,
         shares: (core.shares as number) ?? null,
+        ticker: (core.ticker as string) ?? null,
+        lots: (core.lots as number) ?? null,
         order_type: (core.order_type as string) ?? null,
       });
     }

@@ -16,6 +16,7 @@ import { useDialog } from "@/lib/a11y/use-dialog";
 import { deriveBatchedMoneyFields } from "@/lib/trades/derive-inputs";
 import type { EditableCoreField, Trade } from "@/lib/trades/types";
 import { entryPriceLabels } from "@/lib/trades/order-labels";
+import { deriveLotMoney, lotInstrument, lotsFromScan, rememberedContractSize } from "@/lib/trades/lots";
 import { AiReadPanel } from "./ai-read-panel";
 import { signalReviewWow } from "@/lib/reviews/signals";
 import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/http/upload-limits";
@@ -343,6 +344,19 @@ export function ScreenshotTradeDialog({
       // blank and no R Multiple, despite every input needed to compute it
       // having just been detected -- this runs the same derivation the
       // trade page itself uses for a normal one-field-at-a-time edit.
+      // MetaTrader and most forex apps print lots: 0.50 of EURUSD is 50,000
+      // units, not half a unit (src/lib/trades/lots.ts).
+      const lots = typeof core.shares === "number" ? lotsFromScan(values.ticker, core.shares) : null;
+      if (lots != null) {
+        delete core.shares;
+        delete core.dollar_amount;
+        core.lots = lots;
+        core.contract_size = rememberedContractSize(values.ticker) ?? lotInstrument(values.ticker)?.contractSize;
+        const blank = {
+          ticker: values.ticker, entry_price: null, stop_loss: null, shares: null, dollar_amount: null, risk_amount: null, risk_percent: null,
+        };
+        Object.assign(core, deriveLotMoney(blank, core, accountBalance));
+      }
       const moneyEdits = (
         [
           ["entry_price", core.entry_price],
@@ -430,7 +444,10 @@ export function ScreenshotTradeDialog({
 
   const missing = REQUIRED.filter((k) => !values[k]);
 
-  function renderField({ key, label, type }: FieldDef) {
+  function renderField({ key, label: plainLabel, type }: FieldDef) {
+    // Read as lots for forex, gold and silver, unless it's plainly units.
+    const asLots = key === "shares" && lotInstrument(values.ticker) != null && !(Number(values.shares) >= 1000);
+    const label = asLots ? "Lots" : plainLabel;
     // One id per field, tying the <label> to the control it names. The label
     // used to wrap neither the input nor an htmlFor, so every field in this
     // dialog -- the whole point of the screenshot flow -- reached a screen

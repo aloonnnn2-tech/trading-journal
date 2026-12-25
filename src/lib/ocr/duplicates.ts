@@ -1,3 +1,4 @@
+import { lotInstrument, lotsFromScan } from "@/lib/trades/lots";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { ParseResult } from "./types";
 
@@ -23,7 +24,12 @@ export async function findPossibleDuplicates(
   const entry = result.core.entry_price?.value;
   const shares = result.core.shares?.value;
   if (typeof entry === "number") query = query.eq("entry_price", entry);
-  if (typeof shares === "number") query = query.eq("shares", shares);
+  if (typeof shares === "number") {
+    // Stored as units: "0.50" of EURUSD was saved as 50,000.
+    const lots = lotsFromScan(ticker, shares);
+    const units = lots != null ? lots * (lotInstrument(ticker)?.contractSize ?? 1) : shares;
+    query = units === shares ? query.eq("shares", shares) : query.in("shares", [shares, Math.round(units * 1e8) / 1e8]);
+  }
   // Ticker alone matches every trade in that symbol -- not a duplicate.
   if (typeof entry !== "number" && typeof shares !== "number") return [];
 

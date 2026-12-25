@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { computeDerivedFields } from "./compute";
+import { settleLots } from "./lots";
 import { settleClosedResult } from "./result";
 import type { EditableCoreField, PartialExit, Trade, TradeCoreFields } from "./types";
 import { partialExitsProblem, readPartialExits, sortSales } from "./partial-exits";
@@ -100,7 +101,7 @@ export class PartialExitsError extends Error {
 }
 
 // Edits that can make existing sales impossible, so they are checked again.
-const SALE_SENSITIVE_FIELDS = ["mode", "status", "entry_price", "shares", "entry_date", "exit_date"] as const;
+const SALE_SENSITIVE_FIELDS = ["mode", "status", "entry_price", "shares", "lots", "contract_size", "ticker", "entry_date", "exit_date"] as const;
 
 export async function updateTrade(
   supabase: SupabaseClient,
@@ -143,13 +144,27 @@ export async function updateTrade(
   }
 }
 
+/** The edited fields with lots, contract size and units kept in step. Before
+ *  migration 0084 the row has no lots, so they are left out and units alone
+ *  are saved. */
+function withLots(existing: Trade, core: Partial<Record<EditableCoreField, unknown>> | undefined) {
+  if (!core) return core;
+  const settled = { ...core, ...settleLots(existing, core) };
+  if (!Object.prototype.hasOwnProperty.call(existing, "lots")) {
+    delete settled.lots;
+    delete settled.contract_size;
+  }
+  return settled;
+}
+
 /** One merge-and-write against `existing`; null when the row moved since it was read. */
 async function writeMergedTrade(
   supabase: SupabaseClient,
   id: string,
   existing: Trade,
-  changes: Parameters<typeof updateTrade>[2],
+  requested: Parameters<typeof updateTrade>[2],
 ): Promise<Trade | null> {
+  const changes = { ...requested, core: withLots(existing, requested.core) };
 
   const currentSales = readPartialExits(existing.partial_exits);
   const nextSales = changes.partialExits ? sortSales(changes.partialExits(currentSales)) : currentSales;
@@ -212,6 +227,8 @@ async function writeMergedTrade(
       entry_price: merged.entry_price,
       exit_price: merged.exit_price,
       shares: merged.shares,
+      ticker: merged.ticker,
+      lots: merged.lots,
       order_type: merged.order_type,
       commission_rule_id: merged.commission_rule_id ?? null,
       partial_exits: merged.partial_exits,

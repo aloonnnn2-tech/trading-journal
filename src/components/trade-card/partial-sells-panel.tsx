@@ -10,6 +10,7 @@ import { InfoTip } from "@/components/ui/InfoTip";
 import { sideFee } from "@/lib/commissions/calculate";
 import type { CommissionRule } from "@/lib/commissions/types";
 import { formatMoney } from "@/lib/format/money";
+import { pricedInUsd } from "@/lib/trades/lots";
 import {
   PARTIAL_EXIT_REASONS,
   partialExitReasonLabel,
@@ -66,8 +67,14 @@ export function PartialSellsPanel({
   const verb = short ? "Buy back" : "Sell";
   const held = trade.shares != null ? Math.abs(trade.shares) : null;
   const remaining = summary.remainingShares;
+  // Sized in lots: a sale is still entered in units, and its fee is per lot.
+  const perLot = trade.lots && trade.shares ? Math.abs(trade.shares / trade.lots) : 1;
+  const noun = trade.lots != null ? "units" : "shares";
   const canSell =
-    trade.status === "open" && trade.entry_price != null && held != null && held > 0 && remaining != null && remaining > 0;
+    trade.status === "open" &&
+    // A yen or pound sale would need its own exchange rate (partial-exits.ts).
+    (trade.lots == null || pricedInUsd(trade.ticker)) &&
+    trade.entry_price != null && held != null && held > 0 && remaining != null && remaining > 0;
 
   const [draft, setDraft] = useState<Draft | null>(null);
   const [saving, setSaving] = useState(false);
@@ -113,7 +120,7 @@ export function PartialSellsPanel({
     draft && draft.fee.trim() !== ""
       ? Number(draft.fee)
       : commissionRule && Number.isFinite(shares) && Number.isFinite(price) && shares > 0 && price > 0
-        ? sideFee(commissionRule, "exit", price, shares, trade.direction, trade.order_type)
+        ? sideFee(commissionRule, "exit", price * perLot, shares / perLot, trade.direction, trade.order_type)
         : null;
   const draftPl =
     trade.entry_price != null && Number.isFinite(shares) && Number.isFinite(price) && shares > 0 && price > 0
@@ -146,11 +153,11 @@ export function PartialSellsPanel({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!draft) return;
-    if (!Number.isFinite(shares) || shares <= 0) return setError("Enter how many shares.");
+    if (!Number.isFinite(shares) || shares <= 0) return setError(`Enter how many ${noun}.`);
     if (!Number.isFinite(price) || price <= 0) return setError("Enter the price.");
     if (!draft.date || Number.isNaN(new Date(draft.date).getTime())) return setError("Enter the date.");
     if (available != null && round(shares) > available) {
-      return setError(`You hold ${fmtShares(available)} shares.`);
+      return setError(`You hold ${fmtShares(available)} ${noun}.`);
     }
     const fee = draft.fee.trim() === "" ? null : Number(draft.fee);
     if (fee != null && (!Number.isFinite(fee) || fee < 0)) return setError("The fee can't be negative.");
@@ -217,14 +224,14 @@ export function PartialSellsPanel({
           <p className="text-sm text-zinc-500">
             {canSell
               ? `Took some off before earnings, or to cut risk? ${verb} part and keep the rest.`
-              : "Add the entry price and number of shares to log a partial sale."}
+              : "Add the entry price and size to log a partial sale."}
           </p>
         )
       )}
 
       {held != null && summary.soldShares >= held && (
         <p className="mb-3 text-sm text-loss">
-          The sales add up to {fmtShares(summary.soldShares)} shares, but the trade has {fmtShares(held)}. Raise the number of shares or remove a sale.
+          The sales add up to {fmtShares(summary.soldShares)} {noun}, but the trade has {fmtShares(held)}. Raise the size or remove a sale.
         </p>
       )}
 
@@ -232,7 +239,7 @@ export function PartialSellsPanel({
         <ul className="mb-3 divide-y divide-zinc-200 dark:divide-zinc-800 rounded-lg border border-zinc-200 dark:border-zinc-800">
           {summary.sales.map((sale) => {
             const fee =
-              sale.fee ?? (commissionRule ? sideFee(commissionRule, "exit", sale.price, sale.shares, trade.direction, trade.order_type) : null);
+              sale.fee ?? (commissionRule ? sideFee(commissionRule, "exit", sale.price * perLot, sale.shares / perLot, trade.direction, trade.order_type) : null);
             const pl = trade.entry_price != null ? salePl(sale, trade.entry_price, trade.direction) - (fee ?? 0) : null;
             return (
               <li key={sale.id} className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
@@ -302,7 +309,7 @@ export function PartialSellsPanel({
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             <div>
               <label className={labelClass} htmlFor={`${formId}-shares`}>
-                Shares{available != null ? ` (of ${fmtShares(available)})` : ""}
+                {trade.lots != null ? "Units" : "Shares"}{available != null ? ` (of ${fmtShares(available)})` : ""}
               </label>
               <input
                 id={`${formId}-shares`}
