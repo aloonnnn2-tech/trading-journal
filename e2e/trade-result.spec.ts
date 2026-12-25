@@ -60,8 +60,8 @@ test("a picked result survives later edits, then follows the P/L", async ({ page
   await page.reload();
   await expect(select).toHaveValue("win", { timeout: 30_000 });
 
-  // Two shares short, up 4: a loss of 8, whatever was picked before.
-  const priced = await saving(page, () => page.locator('[data-trade-field="shares"] input').fill("2"));
+  // 0.02 lots of gold is 2 oz. Short, up 4: a loss of 8, whatever was picked.
+  const priced = await saving(page, () => page.locator('[data-trade-field="shares"] input').fill("0.02"));
   expect(priced).toMatchObject({ dollar_pl: -8, result: "loss" });
   await expect(page.getByTestId("calculated-result")).toHaveText("Loss");
   await expect(select).toHaveCount(0);
