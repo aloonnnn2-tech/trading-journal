@@ -1,4 +1,4 @@
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { Num } from "@/components/ui/Num";
 import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
@@ -24,12 +24,16 @@ const SOURCE_LABELS: Record<MistakeSource, string> = {
   tagged: "You tagged it",
 };
 
+// One line per mistake from `sm` up, under one header; on a phone the two
+// figures sit below the name with their own labels.
+const GRID = "sm:grid sm:grid-cols-[minmax(0,1fr)_10rem_10rem_6rem] sm:items-baseline sm:gap-x-4";
+
 function MistakeRow({ summary }: { summary: MistakeSummary }) {
   const { withMistake, withoutMistake, expectancyGap } = summary;
 
   return (
-    <div className="border-t border-zinc-200 py-3 first:border-t-0 first:pt-0 dark:border-subtle">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <div className={`${GRID} border-t border-zinc-200 py-2.5 dark:border-subtle`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-2 sm:contents">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
             {summary.label}
@@ -43,7 +47,7 @@ function MistakeRow({ summary }: { summary: MistakeSummary }) {
             </span>
           ))}
         </div>
-        <span className="text-sm text-zinc-600 dark:text-zinc-400">
+        <span className="text-sm text-zinc-600 dark:text-zinc-400 sm:order-last sm:text-right">
           {withMistake.trades} trade{withMistake.trades === 1 ? "" : "s"}
         </span>
       </div>
@@ -52,15 +56,15 @@ function MistakeRow({ summary }: { summary: MistakeSummary }) {
         // Withheld, and said so. A gap computed from four trades looks exactly
         // as authoritative as one from four hundred unless the absence is
         // explained.
-        <p className="mt-1.5 text-xs text-zinc-500">
+        <p className="mt-1.5 text-xs text-zinc-500 sm:col-span-2 sm:mt-0">
           Not enough trades on both sides to compare performance yet. Needs at least{" "}
           {MIN_COMPARISON_SAMPLE} with an R multiple in each group.
         </p>
       ) : (
-        <div className="mt-1.5 grid grid-cols-2 gap-x-8">
+        <div className="mt-1.5 grid grid-cols-2 gap-x-8 sm:contents">
           <div>
-            <p className="text-xs text-zinc-500">With this mistake</p>
-            <p className="mt-0.5 text-sm text-zinc-800 dark:text-zinc-200">
+            <p className="text-xs text-zinc-500 sm:hidden">With this mistake</p>
+            <p className="mt-0.5 text-sm text-zinc-800 sm:mt-0 dark:text-zinc-200">
               <Num signed>{formatR(withMistake.expectancy)}</Num>
               <span className="ml-2 text-xs text-zinc-500">
                 over {withMistake.withR} trade{withMistake.withR === 1 ? "" : "s"}
@@ -68,10 +72,10 @@ function MistakeRow({ summary }: { summary: MistakeSummary }) {
             </p>
           </div>
           <div>
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-500 sm:hidden">
               Every other trade
             </p>
-            <p className="mt-0.5 text-sm text-zinc-800 dark:text-zinc-200">
+            <p className="mt-0.5 text-sm text-zinc-800 sm:mt-0 dark:text-zinc-200">
               <Num signed>{formatR(withoutMistake.expectancy)}</Num>
               <span className="ml-2 text-xs text-zinc-500">
                 over {countOf(withoutMistake.withR, "trade")}
@@ -94,7 +98,7 @@ export function MistakeTracker({
   nothingTagged: boolean;
 }) {
   return (
-    <LedgerSection
+    <Pane
       title="Mistakes"
       description={
         tradesAnalysed === 0 ? (
@@ -124,6 +128,12 @@ export function MistakeTracker({
         </Panel>
       ) : (
         <Panel className="flex flex-col">
+          <div className={`${GRID} hidden pb-2 text-xs text-zinc-500`}>
+            <span>Mistake</span>
+            <span>With this mistake</span>
+            <span>Every other trade</span>
+            <span className="text-right">Trades</span>
+          </div>
           <ShowMoreOnPhone count={summaries.length} noun="mistakes" className="flex flex-col">
             {summaries.map((summary) => (
               <MistakeRow key={summary.label} summary={summary} />
@@ -144,6 +154,6 @@ export function MistakeTracker({
           </p>
         </Panel>
       )}
-    </LedgerSection>
+    </Pane>
   );
 }

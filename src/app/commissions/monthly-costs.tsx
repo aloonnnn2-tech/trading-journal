@@ -1,6 +1,6 @@
 "use client";
 
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plus } from "lucide-react";
@@ -118,7 +118,7 @@ export function MonthlyCosts({ initial, takenCounts }: { initial: MonthlyCost[] 
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-2 text-sm text-zinc-800 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-100"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 px-3 py-1 text-[13px] text-zinc-800 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-100"
           >
             <Plus className="h-4 w-4" /> Add a monthly cost
           </button>
@@ -253,8 +253,8 @@ export function MonthlyCosts({ initial, takenCounts }: { initial: MonthlyCost[] 
 
 function Section({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <LedgerSection title="Monthly costs" action={action}>
+    <Pane title="Monthly costs" action={action}>
       <div className="flex max-w-3xl flex-col gap-3">{children}</div>
-    </LedgerSection>
+    </Pane>
   );
 }

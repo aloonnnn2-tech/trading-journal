@@ -23,7 +23,7 @@ import type { EntryTemplate, OverallRule, OverallRuleKind, RuleDirection } from 
 // review only, and the form says so.
 
 const inputClass =
-  "rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+  "border px-2 py-1.5 text-sm text-zinc-900 outline-none dark:text-zinc-100 field rounded-md";
 
 const KINDS: { value: OverallRuleKind; label: string; hint: string }[] = [
   { value: "ma_exit", label: "Moving-average exit", hint: "Checked against real daily closes while the trade was open." },

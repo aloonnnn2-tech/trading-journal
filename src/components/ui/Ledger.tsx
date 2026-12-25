@@ -2,16 +2,16 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { Num } from "@/components/ui/Num";
 
-// The layout of /analytics: a printed statement, not a wall of cards. (The
-// Dashboard borrows HeadlineFigure and Fact.) A black band carries the headline figures; under it, sections are
-// split by a heavy rule, with nothing boxed.
+// StatementBand, HeadlineFigure, Fact and LedgerRow are used inside the app.
+// LedgerSection (a heavy rule, the title in the margin) is for the public pages
+// only; the app's pages are made of panes (Pane.tsx).
 
 /** Full-width black band at the top of a page. Black in light mode too: the
  *  `dark` class gives everything inside the dark theme's own colours. */
 export function StatementBand({ children }: { children: ReactNode }) {
   return (
-    <div className="dark border-b border-subtle bg-zinc-950 text-zinc-100">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:gap-10 sm:px-8 sm:py-10">{children}</div>
+    <div className="dark bg-zinc-950 text-zinc-100">
+      <div className="flex w-full flex-col gap-6 px-4 py-5 sm:px-5">{children}</div>
     </div>
   );
 }
@@ -33,7 +33,7 @@ export function HeadlineFigure({ children, signed = false }: { children: string;
 
 const FACT_SIZE = {
   md: "text-xl",
-  lg: "text-2xl sm:text-4xl",
+  lg: "text-2xl sm:text-3xl",
 } as const;
 
 /** A label over a figure. */

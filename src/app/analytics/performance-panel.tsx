@@ -1,5 +1,6 @@
 "use client";
 
+import { Pane } from "@/components/ui/Pane";
 import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import {
@@ -12,7 +13,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Fact, LedgerSection } from "@/components/ui/Ledger";
+import { Fact } from "@/components/ui/Ledger";
 import type { EquityCurve } from "@/lib/equity/build";
 import { TICK, TOOLTIP_STYLE } from "@/lib/theme/colors";
 import { formatMoney } from "@/lib/format/money";
@@ -28,11 +29,11 @@ import { SeePlansButton } from "@/components/plans/SeePlansButton";
 export function PerformancePanel({ curve }: { curve: EquityCurve }) {
   if (curve.points.length === 0) {
     return (
-      <LedgerSection title="Performance vs account growth">
+      <Pane title="Performance vs account growth">
         <p className="text-sm text-zinc-500">
           No closed trades or cash movements yet.
         </p>
-      </LedgerSection>
+      </Pane>
     );
   }
 
@@ -42,7 +43,7 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
     curve.finalEquity !== 0 ? curve.finalPL / curve.finalEquity : null;
 
   return (
-    <LedgerSection
+    <Pane
       title="Performance vs account growth"
       description={<>
           Your balance grows from deposits as well as from trading. Cumulative R is the same
@@ -156,20 +157,20 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
           </p>
         )}
       </div>
-    </LedgerSection>
+    </Pane>
   );
 }
 
 /** What free users see in place of the panel. */
 export function PerformanceUpsell() {
   return (
-    <LedgerSection title="Performance vs account growth">
+    <Pane title="Performance vs account growth">
       <p className="text-sm text-zinc-500">
         Separate what your account did from what your trading did: balance, deposits, profit and
         cumulative R side by side, with drawdown measured so a withdrawal never looks like a
         losing streak. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
-    </LedgerSection>
+    </Pane>
   );
 }

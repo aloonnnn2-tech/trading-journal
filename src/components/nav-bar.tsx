@@ -5,14 +5,33 @@ import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useAccountThemeToggle } from "@/components/preferences/preferences-provider";
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Sun, Moon, HelpCircle, UserCircle, ShieldCheck, ChevronDown } from "lucide-react";
+import {
+  BarChart3,
+  ClipboardCheck,
+  FileText,
+  Flag,
+  HeartPulse,
+  HelpCircle,
+  LayoutDashboard,
+  Layers,
+  List,
+  MessageSquare,
+  Moon,
+  Percent,
+  ScanSearch,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
+  UserCircle,
+  type LucideIcon,
+} from "lucide-react";
 import { authApi } from "@/lib/auth/client-api";
 import { endSession } from "@/lib/tracking/useAnalytics";
 import { BrandMark } from "@/components/brand-mark";
 import { PUBLIC_PATHS } from "@/lib/public-paths";
 import { startTour } from "@/components/tour/tour-overlay";
-import { ACCOUNT_MENU_GROUP, NAV_GROUPS, PRIMARY_LINKS, navGroupTourId, navLinkTourId, type NavLink } from "@/lib/nav/links";
+import { NAV_GROUPS, PRIMARY_LINKS, navLinkTourId, type NavLink } from "@/lib/nav/links";
 import { PendingLinkHint } from "@/components/nav/pending-link-hint";
 
 // The menu's links live in src/lib/nav/links.ts, shared with the guided tour.
@@ -76,32 +95,46 @@ function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(href + "/");
 }
 
+const ICONS: Record<string, LucideIcon> = {
+  "/dashboard": LayoutDashboard,
+  "/trades": List,
+  "/strategies": Layers,
+  "/analytics": BarChart3,
+  "/insights": ScanSearch,
+  "/goals": Flag,
+  "/reports": FileText,
+  "/emotions": HeartPulse,
+  "/ask": MessageSquare,
+  "/reviews": ClipboardCheck,
+  "/fields": SlidersHorizontal,
+  "/commissions": Percent,
+  "/settings": Settings,
+};
+
+/** One line of the side menu. Between 640 and 1000px only its icon shows. */
 function NavItem({ link, active }: { link: NavLink; active: boolean }) {
+  const Icon = ICONS[link.href] ?? List;
   return (
     <Link
       href={link.href}
       data-tour-id={navLinkTourId(link.href)}
-      className={`relative shrink-0 px-3 py-3.5 text-[13px] transition-colors ${
+      aria-current={active ? "page" : undefined}
+      title={link.hint ? `${link.label}: ${link.hint}` : link.label}
+      className={`relative flex h-8 items-center justify-center gap-2.5 rounded-md px-2 text-[13px] nav:justify-start ${
         active
-          ? "font-medium text-zinc-900 dark:text-zinc-50"
-          : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+          ? "bg-zinc-200 font-medium text-zinc-900 dark:bg-zinc-800 dark:text-zinc-50"
+          : "text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-50"
       }`}
     >
-      {link.label}
-      <PendingLinkHint className="rounded-lg" />
-      {active && (
-        <motion.span
-          layoutId="nav-underline"
-          className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-primary"
-        />
-      )}
+      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+      <span className="sr-only nav:not-sr-only">{link.label}</span>
+      <PendingLinkHint className="rounded-md" />
     </Link>
   );
 }
 
 export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean; isPaid?: boolean }) {
   const pathname = usePathname();
-  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const { resolvedTheme } = useTheme();
   // Saves to the account too, so every browser signed in matches.
@@ -118,7 +151,6 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
     setLastPath(pathname);
-    setOpenGroup(null);
     setAccountOpen(false);
     setHelpOpen(false);
   }
@@ -132,7 +164,7 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
   // menu is actually open, so the app is not holding document-level handlers
   // for the 99% of the time nothing is expanded.
   useEffect(() => {
-    if (openGroup === null && !helpOpen && !accountOpen) return;
+    if (!helpOpen && !accountOpen) return;
 
     function onPointerDown(event: MouseEvent) {
       const target = event.target as HTMLElement | null;
@@ -140,13 +172,11 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
       // inside the same relative wrapper, so one check covers both and a
       // click on the button still toggles rather than double-firing.
       if (target?.closest("[data-nav-group]")) return;
-      setOpenGroup(null);
       setHelpOpen(false);
       setAccountOpen(false);
     }
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        setOpenGroup(null);
         setHelpOpen(false);
         setAccountOpen(false);
       }
@@ -158,7 +188,7 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [openGroup, helpOpen, accountOpen]);
+  }, [helpOpen, accountOpen]);
 
   useEffect(() => {
     if (PUBLIC_PATHS.includes(pathname)) return;
@@ -203,102 +233,37 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
   }
 
   return (
-    // print:hidden so a printed report is the document alone -- the nav is
-    // chrome, and it appears on every page, so hiding it here covers all of
-    // them rather than only /reports.
-    <header className="sticky top-0 z-40 border-b border-zinc-200 dark:border-subtle bg-white/85 dark:bg-background/85 backdrop-blur-md print:hidden">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 sm:flex-nowrap sm:px-8">
-        <Link
-          href="/dashboard"
-          className="order-1 flex shrink-0 items-center gap-2.5 py-3.5 font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
-        >
-          <BrandMark className="h-6 w-6" />
-          <span className="hidden sm:inline">Trading Lenz</span>
-        </Link>
-        {/* Below `sm` (phones) these links live in the bottom tab bar and
-            its More sheet (components/mobile/mobile-tab-bar.tsx) instead: here
-            they wrapped onto two rows and took ~155px off every screen. */}
-        <nav className="order-3 hidden w-full items-center gap-1 sm:order-2 sm:flex sm:w-auto sm:min-w-0 sm:flex-nowrap">
-          {PRIMARY_LINKS.map((link) => (
-            <NavItem key={link.href} link={link} active={isActive(pathname, link.href)} />
-          ))}
+    // A side menu from `sm` up (icons only until 1000px), a slim top bar on a
+    // phone, where the pages live in the bottom tab bar. globals.css reads
+    // data-app-nav to keep the page clear of it. print:hidden so a printed
+    // report is the document alone.
+    <header
+      data-app-nav
+      className="sticky top-0 z-40 flex items-center justify-between border-b border-subtle bg-background px-4 sm:fixed sm:inset-y-0 sm:left-0 sm:w-[var(--app-nav-w)] sm:flex-col sm:items-stretch sm:justify-start sm:border-b-0 sm:border-r sm:bg-band-raised sm:px-0 print:hidden"
+    >
+      <Link
+        href="/dashboard"
+        className="flex h-[3.25rem] shrink-0 items-center gap-2.5 text-sm font-semibold tracking-tight text-zinc-900 sm:justify-center nav:justify-start nav:px-4 dark:text-zinc-50"
+      >
+        <BrandMark className="h-6 w-6" />
+        <span className="sm:sr-only nav:not-sr-only">Trading Lenz</span>
+      </Link>
 
-          {NAV_GROUPS.map((group) => {
-            const activeChild = group.links.find((l) => isActive(pathname, l.href));
-            const open = openGroup === group.label;
-            return (
-              <div
-                key={group.label}
-                data-nav-group
-                // Setup folds into the account menu below 1000px: it is the
-                // least-used of the three groups and the one that collided.
-                className={`relative shrink-0 ${group.label === ACCOUNT_MENU_GROUP ? "hidden nav:block" : ""}`}
-              >
-                <button
-                  type="button"
-                  // Click, not hover: a hover menu opens itself when the
-                  // pointer merely crosses the bar on its way somewhere else,
-                  // and is unreachable by touch.
-                  onClick={() => setOpenGroup(open ? null : group.label)}
-                  // The tour points here when its next stop is inside this
-                  // menu (src/lib/tour/nav-target.ts).
-                  data-tour-id={navGroupTourId(group.label)}
-                  aria-expanded={open}
-                  aria-haspopup="true"
-                  className={`relative flex items-center gap-1 px-3 py-3.5 text-[13px] transition-colors ${
-                    activeChild
-                      ? "font-medium text-zinc-900 dark:text-zinc-50"
-                      : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-                  }`}
-                >
-                  {group.label}
-                  <ChevronDown
-                    className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`}
-                    strokeWidth={2}
-                  />
-                  {/* The underline follows the group when one of its pages is
-                      open, so the bar still says where you are even though the
-                      page itself is now one level down. */}
-                  {activeChild && (
-                    <motion.span
-                      layoutId="nav-underline"
-                      className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-primary"
-                    />
-                  )}
-                </button>
+      <nav className="hidden min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-2 py-2 [scrollbar-width:thin] sm:flex">
+        {PRIMARY_LINKS.map((link) => (
+          <NavItem key={link.href} link={link} active={isActive(pathname, link.href)} />
+        ))}
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} role="group" aria-label={group.label} className="mt-2 flex flex-col gap-0.5 border-t border-subtle pt-2 nav:mt-3 nav:border-t-0 nav:pt-0">
+            <p className="hidden px-2 pb-1 text-xs text-zinc-500 nav:block">{group.label}</p>
+            {group.links.map((link) => (
+              <NavItem key={link.href} link={link} active={isActive(pathname, link.href)} />
+            ))}
+          </div>
+        ))}
+      </nav>
 
-                {open && (
-                  <div className="absolute left-0 top-full z-50 mt-0.5 w-64 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-subtle dark:bg-card">
-                    {group.links.map((link) => (
-                      <Link
-                        key={link.href}
-                        href={link.href}
-                        data-tour-id={navLinkTourId(link.href)}
-                        // Another page: the menu stays open, this item
-                        // pulsing, until that page arrives (see lastPath
-                        // above). The page you are already on: no navigation
-                        // will come to close it, so close it here.
-                        onClick={() => link.href === pathname && setOpenGroup(null)}
-                        className={`relative block px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
-                          isActive(pathname, link.href)
-                            ? "text-zinc-900 dark:text-zinc-50"
-                            : "text-zinc-600 dark:text-zinc-400"
-                        }`}
-                      >
-                        <span className="block text-[13px] font-medium">{link.label}</span>
-                        {link.hint && (
-                          <span className="block text-[11px] text-zinc-500">{link.hint}</span>
-                        )}
-                        <PendingLinkHint className="rounded-md" />
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-        <div className="order-2 flex shrink-0 items-center gap-1 sm:order-3">
+      <div className="flex shrink-0 items-center gap-1 sm:flex-col sm:border-t sm:border-subtle sm:p-2 nav:flex-row">
           {/* Only rendered for an admin, so its presence is itself the
               "you have admin rights" signal, and it's the only way into
               /admin/analytics short of typing the URL. */}
@@ -306,14 +271,14 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
             <Link
               href="/admin/analytics"
               title="Admin analytics"
-              className={`flex h-8 items-center gap-1.5 rounded-lg px-2 text-[13px] ${
+              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
                 pathname.startsWith("/admin")
-                  ? "bg-zinc-100 text-zinc-900 dark:bg-white/10 dark:text-zinc-50"
-                  : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                  ? "bg-zinc-200 text-zinc-900 dark:bg-white/10 dark:text-zinc-50"
+                  : "text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               }`}
             >
               <ShieldCheck className="h-4 w-4" />
-              <span className="hidden sm:inline">Admin</span>
+              <span className="sr-only">Admin</span>
             </Link>
           )}
           {/* Two tours, not one. The signup walkthrough covers logging a
@@ -333,7 +298,7 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
               <HelpCircle className="h-4 w-4" />
             </button>
             {helpOpen && (
-              <div className="absolute right-0 top-full z-50 mt-0.5 w-72 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-subtle dark:bg-card">
+              <div className="absolute bottom-full left-0 z-50 mb-1 w-72 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-subtle dark:bg-card">
                 <TourButtons isPaid={isPaid} onPick={() => setHelpOpen(false)} />
               </div>
             )}
@@ -345,16 +310,10 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
           >
             {mounted && (resolvedTheme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />)}
           </button>
-          {/* The account icon was a bare link to /account. It is a menu now,
-              because below 1000px it is where Setup, the guided tours and
-              Sign out go -- the bar could not hold eleven items and was
-              running "Setup" through the help icon at 850px (issue 1 of
-              docs/design-audit.md). Above 1000px the menu holds only account
-              settings and sign-out, and everything else stays in the bar. */}
-          {/* nav-account: the tour points here for a Setup page below the
-              nav breakpoint (src/lib/tour/nav-target.ts). On the wrapper, as
-              the button itself already carries nav-help. */}
-          <div data-nav-group data-tour-id="nav-account" className="relative">
+          {/* The account menu. Between 640 and 1000px, and on a phone, it also
+              holds the guided tours. nav-account is on the wrapper because
+              the button already carries nav-help. */}
+          <div data-nav-group data-tour-id="nav-account" className="relative nav:order-first nav:mr-auto">
             <button
               type="button"
               onClick={() => setAccountOpen((open) => !open)}
@@ -369,16 +328,17 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
               data-tour-id="nav-help"
               aria-expanded={accountOpen}
               aria-haspopup="true"
-              className={`flex h-8 w-8 items-center justify-center rounded-lg ${
+              className={`flex h-8 w-8 items-center justify-center gap-2 rounded-lg nav:w-auto nav:px-2 ${
                 isActive(pathname, "/account")
                   ? "bg-zinc-100 text-zinc-900 dark:bg-white/10 dark:text-zinc-50"
                   : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
               }`}
             >
               <UserCircle className="h-4 w-4" />
+              <span className="hidden text-[13px] nav:inline">Account</span>
             </button>
             {accountOpen && (
-              <div className="absolute right-0 top-full z-50 mt-0.5 w-72 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-subtle dark:bg-card">
+              <div className="absolute right-0 top-full z-50 mt-0.5 w-72 sm:bottom-0 sm:left-full sm:right-auto sm:top-auto sm:ml-2 overflow-hidden rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-subtle dark:bg-card">
                 <Link
                   href="/account"
                   onClick={() => pathname === "/account" && setAccountOpen(false)}
@@ -420,27 +380,6 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
                     the server and the client render the same markup. */}
                 <div className="nav:hidden">
                   <div className="my-1 border-t border-zinc-200 dark:border-subtle" />
-                  {NAV_GROUPS.filter((g) => g.label === ACCOUNT_MENU_GROUP).flatMap((g) => g.links).map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      data-tour-id={navLinkTourId(link.href)}
-                      onClick={() => link.href === pathname && setAccountOpen(false)}
-                      className={`relative block px-3 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 ${
-                        isActive(pathname, link.href)
-                          ? "text-zinc-900 dark:text-zinc-50"
-                          : "text-zinc-600 dark:text-zinc-400"
-                      }`}
-                    >
-                      <span className="block text-[13px] font-medium">{link.label}</span>
-                      {link.hint && (
-                        <span className="block text-[11px] text-zinc-500">{link.hint}</span>
-                      )}
-                      <PendingLinkHint className="rounded-md" />
-                    </Link>
-                  ))}
-
-                  <div className="my-1 border-t border-zinc-200 dark:border-subtle" />
                   <p
                     className="px-3 pb-1 pt-1.5 text-xs text-zinc-400 dark:text-zinc-500"
                   >
@@ -459,16 +398,6 @@ export function NavBar({ isAdmin = false, isPaid = false }: { isAdmin?: boolean;
               </div>
             )}
           </div>
-          {/* Kept in the bar at full width, where there is room for a
-              one-click sign-out. Below the breakpoint it lives in the menu
-              above. */}
-          <button
-            onClick={handleSignOut}
-            className="hidden rounded-lg px-3 py-1.5 text-[13px] text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 nav:block dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
-          >
-            Sign out
-          </button>
-        </div>
       </div>
     </header>
   );

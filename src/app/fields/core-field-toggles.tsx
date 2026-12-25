@@ -31,7 +31,7 @@ export function CoreFieldToggles({ initialHidden }: { initialHidden: EditableCor
   }
 
   return (
-    <ul className="grid gap-x-12 sm:grid-cols-2">
+    <ul className="flex flex-col">
       {saveFailed && (
         <li role="status" className="text-xs text-loss">
           That change couldn&apos;t be saved. It&apos;ll revert on reload. Check your connection and try again.

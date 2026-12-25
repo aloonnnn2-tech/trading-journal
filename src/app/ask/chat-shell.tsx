@@ -1,6 +1,6 @@
 "use client";
 
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Square } from "lucide-react";
@@ -19,7 +19,7 @@ import { MessageList } from "./message-list";
 import { useChatStream } from "./use-chat-stream";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 
 // What the user agrees to before a provider sees anything. This replaces the
 // per-question wording: the chat persists conversations and lets the model
@@ -279,10 +279,9 @@ export function ChatShell({
   // ---- No keys yet: setup is the whole page ----------------------------
   if (keys.length === 0) {
     return (
-      <LedgerSection
+      <Pane
         title="Connect an AI provider"
-        description="            Questions run on your own API key, billed to your own provider account. Nothing is charged
-            by this app."
+        description="Questions run on your own API key, billed to your own provider account. Nothing is charged by this app."
       >
         <div className="max-w-xl">
         <KeyForm
@@ -292,7 +291,7 @@ export function ChatShell({
           }}
         />
         </div>
-      </LedgerSection>
+      </Pane>
     );
   }
 
@@ -300,7 +299,7 @@ export function ChatShell({
   const tierLine = provider ? describeTier(provider, PROVIDER_LABELS[provider]) : null;
 
   return (
-    <div className="flex flex-1 flex-col gap-4 md:flex-row md:gap-6">
+    <div className="flex flex-1 flex-col gap-4 px-4 pt-4 sm:px-5 md:flex-row md:gap-6">
       <ConversationList
         items={conversations}
         activeId={active?.id ?? null}

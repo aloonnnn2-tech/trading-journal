@@ -20,7 +20,7 @@ const FIELD_TYPES: { value: FieldType; label: string }[] = [
 ];
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 
 function choicesToString(field: FieldDefinition) {
   return (field.options.choices ?? []).join(", ");

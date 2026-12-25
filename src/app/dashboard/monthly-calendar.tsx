@@ -4,7 +4,7 @@ import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import type { DailyPL } from "@/lib/dashboard/queries";
 import { useMounted } from "@/lib/use-mounted";
-import { formatMoney } from "@/lib/format/money";
+import { formatDayAmount, formatMoney } from "@/lib/format/money";
 
 // Locale-free month names: `toLocaleDateString` renders under Node's locale
 // on the server and the browser's on the client, and the two need not agree.
@@ -12,13 +12,6 @@ const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ] as const;
-
-/** What fits in a day's square: whole dollars, or "$1.2K" from a thousand up.
- *  The exact figure is in the tooltip and under the grid when tapped. */
-function cellAmount(pl: number): string {
-  const whole = Math.round(pl);
-  return formatMoney(whole === 0 || Math.abs(whole) >= 1000 ? pl : whole, { sign: "always", compact: true });
-}
 
 // P/L heatmap calendar: wash opacity scales with the day's |P/L| relative to
 // the month's largest move, so big days read at a glance. The exact figure
@@ -105,7 +98,7 @@ export function MonthlyCalendar({
               </span>
               {pl !== undefined && (
                 <span className="tnum whitespace-nowrap font-mono text-[10px] font-medium tracking-tighter text-zinc-950 dark:text-white sm:text-[11px]">
-                  {cellAmount(pl)}
+                  {formatDayAmount(pl)}
                 </span>
               )}
             </button>

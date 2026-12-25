@@ -14,7 +14,7 @@ export function SummaryStrip({ figures }: { figures: SummaryFigure[] }) {
   return (
     <dl
       aria-label="Summary of the filtered closed trades"
-      className="grid grid-cols-2 gap-x-6 gap-y-4 py-2 sm:grid-cols-3 lg:grid-cols-6"
+      className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-6"
     >
       {figures.map((figure) => (
         <div key={figure.key} className="flex min-w-0 flex-col gap-0.5">

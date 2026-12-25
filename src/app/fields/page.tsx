@@ -1,5 +1,5 @@
 import { Page } from "@/components/ui/Page";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane, PaneRow } from "@/components/ui/Pane";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { listFieldDefinitions } from "@/lib/fields/definitions";
@@ -23,25 +23,27 @@ export default async function FieldsPage() {
 
   return (
     <Page title="Fields and folders" description="What each trade can record, and where you file it.">
-      <LedgerSection title="Built-in Fields" description={<>
+      <PaneRow columns="three" className="flex-1">
+      <Pane title="Built-in Fields" description={<>
           Show or hide the built-in trade fields (like Stop Loss) on the trade form.
           Hidden fields keep any data already saved in them.
         </>}>
           <CoreFieldToggles initialHidden={settings.hidden_core_fields} />
-      </LedgerSection>
+      </Pane>
 
-      <LedgerSection title="Custom Fields" description={<>
+      <Pane title="Custom Fields" description={<>
           Add, rename, retype, reorder, or remove your own custom fields. Removing one
           only hides it going forward. Data already saved under it is kept.
         </>}>
           <FieldManager entityType="trade" initialFields={tradeFields} />
-      </LedgerSection>
+      </Pane>
 
-      <LedgerSection title="Folders" description={<>
+      <Pane title="Folders" description={<>
           Custom folders (Swing Trades, Crypto, Options, etc.) you can assign trades to.
         </>}>
           <FolderManager initialFolders={folders} />
-      </LedgerSection>
+      </Pane>
+      </PaneRow>
     </Page>
   );
 }

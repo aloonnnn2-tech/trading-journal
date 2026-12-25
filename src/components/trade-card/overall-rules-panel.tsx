@@ -1,4 +1,4 @@
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import Link from "next/link";
 import { tally } from "@/lib/overall-rules/evaluate";
 import type { CheckOutcome, RuleCheck } from "@/lib/overall-rules/types";
@@ -30,8 +30,7 @@ export function OverallRulesPanel({
   const t = tally(checks);
 
   return (
-    <LedgerSection
-      quiet
+    <Pane
       data-shot="overall-rules"
       title="Your rules"
       description={
@@ -81,6 +80,6 @@ export function OverallRulesPanel({
           Rules that couldn&apos;t be checked, or didn&apos;t come up on this trade, don&apos;t count against you.
         </p>
       )}
-    </LedgerSection>
+    </Pane>
   );
 }

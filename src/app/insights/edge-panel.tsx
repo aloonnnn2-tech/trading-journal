@@ -1,4 +1,4 @@
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { Num } from "@/components/ui/Num";
 import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
@@ -102,7 +102,7 @@ export function EdgePanel({
     .slice(0, SHOWN_PER_SIDE);
 
   return (
-    <LedgerSection
+    <Pane
       title="Find My Edge"
       description={
         <>
@@ -166,14 +166,14 @@ export function EdgePanel({
           way.
         </p>
       )}
-    </LedgerSection>
+    </Pane>
   );
 }
 
 /** What free users see in place of the panel. */
 export function EdgeUpsell() {
   return (
-    <LedgerSection
+    <Pane
       title="Find My Edge"
       description={
         <>
@@ -189,6 +189,6 @@ export function EdgeUpsell() {
         </p>
         <SeePlansButton feature="edge" />
       </Panel>
-    </LedgerSection>
+    </Pane>
   );
 }

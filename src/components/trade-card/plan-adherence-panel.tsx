@@ -1,4 +1,4 @@
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import Link from "next/link";
 import { OPERATOR_LABELS } from "@/lib/plan-rules/subjects";
 import type { RuleEvaluation, StrategyAdherence } from "@/lib/plan-rules/types";
@@ -117,7 +117,7 @@ export function PlanAdherencePanel({
   hasStrategies: boolean;
 }) {
   return (
-    <LedgerSection quiet title="Plan adherence" data-shot="plan-adherence" data-tour-id="trade-plan-adherence">
+    <Pane title="Plan adherence" data-shot="plan-adherence" data-tour-id="trade-plan-adherence">
 
       {adherences.length === 0 ? (
         <p className="text-sm text-zinc-500">
@@ -140,6 +140,6 @@ export function PlanAdherencePanel({
           <AdherenceBlock key={adherence.strategyId} adherence={adherence} />
         ))
       )}
-    </LedgerSection>
+    </Pane>
   );
 }

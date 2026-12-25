@@ -1,5 +1,5 @@
 import { formatR as r } from "@/lib/format/figure";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { MIN_SEGMENT_TRADES } from "@/lib/segments/engine";
 import { VOL_WINDOW, type RegimeReport } from "@/lib/regime/queries";
 
@@ -21,21 +21,21 @@ function pct(value: number | null): string {
 export function RegimePanel({ report }: { report: RegimeReport }) {
   if (!report.available) {
     return (
-      <LedgerSection title="Market conditions">
+      <Pane title="Market conditions">
         {/* Said plainly rather than rendering an empty table, which would read
             as "you have no trades" instead of "we couldn't fetch the data". */}
         <p className="text-sm text-zinc-500">
           Couldn&apos;t fetch {report.benchmark} price history just now, so trades can&apos;t be
           matched to market conditions. Nothing is wrong with your journal. Try again later.
         </p>
-      </LedgerSection>
+      </Pane>
     );
   }
 
   const usable = report.segments.filter((s) => s.stats.trades >= MIN_SEGMENT_TRADES);
 
   return (
-    <LedgerSection
+    <Pane
       title="Market conditions"
       description={<>
           Your trades split by how volatile the market was when you closed them, measured on{" "}
@@ -108,19 +108,19 @@ export function RegimePanel({ report }: { report: RegimeReport }) {
           in your journal so far closed in the same one, so it would be a table with a single row.
         </p>
       </div>
-    </LedgerSection>
+    </Pane>
   );
 }
 
 /** What free users see in place of the panel. */
 export function RegimeUpsell() {
   return (
-    <LedgerSection title="Market conditions">
+    <Pane title="Market conditions">
       <p className="text-sm text-zinc-500">
         See whether you trade better in calm or volatile markets, measured against the S&amp;P and
         matched to the day you closed each trade. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
-    </LedgerSection>
+    </Pane>
   );
 }

@@ -41,7 +41,7 @@ import {
 import { PanelTitle } from "@/components/ui/PanelTitle";
 
 const inputClass =
-  "rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "border px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 
 // How often to re-poll while watching for an auto-execution trigger. The
 // server response is itself cached for 300s (see the candles route), so

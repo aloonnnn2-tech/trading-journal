@@ -1,4 +1,4 @@
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { formatR as r } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
@@ -147,7 +147,7 @@ function Scorecard({ card }: { card: StrategyScorecard }) {
 
 export function StrategyScorecards({ report }: { report: ScorecardReport }) {
   return (
-    <LedgerSection
+    <Pane
       title="Strategy scorecards"
       description={
         <>
@@ -179,14 +179,14 @@ export function StrategyScorecards({ report }: { report: ScorecardReport }) {
           . A scorecard needs at least {MIN_SEGMENT_TRADES} closed trades to be worth reading.
         </p>
       )}
-    </LedgerSection>
+    </Pane>
   );
 }
 
 /** What free users see in place of the scorecards. */
 export function ScorecardUpsell() {
   return (
-    <LedgerSection
+    <Pane
       title="Strategy scorecards"
       description={
         <>
@@ -201,6 +201,6 @@ export function ScorecardUpsell() {
         </p>
         <SeePlansButton feature="scorecards" />
       </Panel>
-    </LedgerSection>
+    </Pane>
   );
 }

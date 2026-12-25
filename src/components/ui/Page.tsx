@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
+import { DayTape } from "@/components/journal/day-tape";
+import { HelpTip } from "@/components/ui/HelpTip";
 
 /**
- * The frame every signed-in page sits in: the page's own background, one
- * width, one title style. Sections go straight inside it (LedgerSection, or
- * Panel for something without a title) -- never in boxes.
+ * The window every signed-in page is: your last trading days on top, a toolbar
+ * with the page's name and buttons, then panes that fill the rest edge to edge
+ * (Pane, PaneRow). Loose content goes in a PaneBody.
  */
 export function Page({
   title,
   description,
+  tabs,
   action,
   tourId,
   className = "",
@@ -15,7 +18,9 @@ export function Page({
 }: {
   title: ReactNode;
   description?: ReactNode;
-  /** The page's main button, on the title's line. */
+  /** Views of this page, on the toolbar beside its name. */
+  tabs?: ReactNode;
+  /** The page's main button, at the end of the toolbar. */
   action?: ReactNode;
   /** Marks the title for the guided tour. */
   tourId?: string;
@@ -23,9 +28,11 @@ export function Page({
   children?: ReactNode;
 }) {
   return (
-    <div className={`mx-auto flex w-full max-w-7xl flex-1 flex-col gap-10 px-4 py-6 sm:px-8 sm:py-8 ${className}`}>
-      <PageHeader title={title} description={description} action={action} tourId={tourId} />
-      {children}
+    <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
+      <DayTape />
+      <PageHeader title={title} description={description} tabs={tabs} action={action} tourId={tourId} />
+      {/* A line between panes, drawn once: under each but the last. */}
+      <div className="panes flex min-w-0 flex-1 flex-col">{children}</div>
     </div>
   );
 }
@@ -33,23 +40,24 @@ export function Page({
 export function PageHeader({
   title,
   description,
+  tabs,
   action,
   tourId,
 }: {
   title: ReactNode;
   description?: ReactNode;
+  tabs?: ReactNode;
   action?: ReactNode;
   tourId?: string;
 }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-x-8 gap-y-4 print:hidden">
-      <div data-tour-id={tourId}>
-        <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{title}</h1>
-        {description && (
-          <div className="mt-0.5 max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">{description}</div>
-        )}
+    <div className="z-20 flex min-h-12 shrink-0 flex-wrap items-center gap-x-6 border-b border-subtle bg-background px-4 sm:sticky sm:top-0 sm:px-5 print:hidden">
+      <div data-tour-id={tourId} className="flex h-12 items-center gap-1">
+        <h1 className="whitespace-nowrap text-[15px] font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{title}</h1>
+        {description && <HelpTip>{description}</HelpTip>}
       </div>
-      {action}
-    </header>
+      {tabs}
+      {action && <div className="ml-auto flex items-center gap-2 py-1.5">{action}</div>}
+    </div>
   );
 }

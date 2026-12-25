@@ -11,6 +11,9 @@ if (process.argv.includes("build")) {
 }
 
 const nextConfig: NextConfig = {
+  // Development only: Next's floating button sat on the side menu's Account
+  // button. Errors still open their overlay.
+  devIndicators: false,
   experimental: {
     // No persistent Turbopack cache for `next build`. Since 16.3 it is on by
     // default, and it stores a snapshot of the WHOLE build environment --

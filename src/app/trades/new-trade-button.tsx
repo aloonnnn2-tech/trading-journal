@@ -21,7 +21,7 @@ import { newIdempotencyKey } from "@/lib/http/idempotency-key";
 import { localToday } from "@/lib/trades/local-today";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 const labelClass = "mb-1 block text-xs font-medium text-zinc-500";
 
 /** `label` for the empty-journal banner (4D); the header keeps the default. */

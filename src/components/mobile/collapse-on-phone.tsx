@@ -31,7 +31,7 @@ export function CollapseOnPhone({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center justify-between rounded-lg border border-zinc-300 px-3 py-2.5 text-sm text-zinc-700 dark:border-zinc-700 dark:text-zinc-200 sm:hidden"
+        className="flex w-full items-center justify-between bg-band-raised px-4 py-3 text-left text-sm text-zinc-700 dark:text-zinc-200 sm:hidden"
       >
         <span>
           {label}

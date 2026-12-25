@@ -1,3 +1,4 @@
+import { PaneBody } from "@/components/ui/Pane";
 import { Page } from "@/components/ui/Page";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
@@ -22,10 +23,12 @@ export default async function ImportPage() {
       title="Import trades"
       description="Upload a CSV or Excel file from your broker, or re-import a journal you previously exported as JSON. Any broker that lets you export your trades works: you match its columns to ours on the next step, and nothing is saved until you confirm."
     >
+      <PaneBody>
       <ImportWizard
         tradeFieldDefinitions={tradeFieldDefinitions}
         investmentFieldDefinitions={investmentFieldDefinitions}
       />
+      </PaneBody>
     </Page>
   );
 }

@@ -1,5 +1,5 @@
 import { Page } from "@/components/ui/Page";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane, PaneRow } from "@/components/ui/Pane";
 import { Ticker } from "@/components/ui/Ticker";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
@@ -60,7 +60,8 @@ export default async function EmotionsPage() {
         </Panel>
       ) : (
         <>
-          <LedgerSection title="Results by emotion">
+          <PaneRow>
+          <Pane title="Results by emotion">
             <PhaseTabs byPhase={report.byPhase} />
             {report.byIntensity.length > 0 && (
               <div>
@@ -71,15 +72,16 @@ export default async function EmotionsPage() {
                 ))}
               </div>
             )}
-          </LedgerSection>
+          </Pane>
 
           <TiltCard tilt={report.tilt} />
+          </PaneRow>
           <MistakesCard mistakes={report.mistakes} />
           <OverTimeCard periods={report.periods} />
         </>
       )}
 
-      <LedgerSection title="Recent emotion history">
+      <Pane title="Recent emotion history">
         {history.length === 0 ? (
           <p className="text-sm text-zinc-500">No emotion entries yet.</p>
         ) : (
@@ -127,7 +129,7 @@ export default async function EmotionsPage() {
             </ShowMoreOnPhone>
           </div>
         )}
-      </LedgerSection>
+      </Pane>
     </Page>
   );
 }
@@ -162,7 +164,7 @@ function tiltVerdict(tilt: TiltGroup[]): string | null {
 
 function TiltCard({ tilt }: { tilt: EmotionReport["tilt"] }) {
   return (
-    <LedgerSection title="Trading after losses">
+    <Pane title="Trading after losses">
       {!tilt ? (
         <p className="text-sm text-zinc-500">No trades were opened straight after a loss yet, so there&apos;s nothing to compare.</p>
       ) : (
@@ -187,7 +189,7 @@ function TiltCard({ tilt }: { tilt: EmotionReport["tilt"] }) {
           </p>
         </>
       )}
-    </LedgerSection>
+    </Pane>
   );
 }
 
@@ -195,7 +197,7 @@ function MistakesCard({ mistakes }: { mistakes: EmotionReport["mistakes"] }) {
   if (!mistakes) return null;
   const rows = mistakes.rows;
   return (
-    <LedgerSection title="Emotions before mistakes">
+    <Pane title="Emotions before mistakes">
       <p className="text-sm text-zinc-600 dark:text-zinc-300">
         Overall, <Num>{pct(mistakes.overallRate)}</Num> of your closed trades broke a plan
         rule or carry a mistake. By how you felt going in:
@@ -228,14 +230,14 @@ function MistakesCard({ mistakes }: { mistakes: EmotionReport["mistakes"] }) {
           })}
         </ShowMoreOnPhone>
       )}
-    </LedgerSection>
+    </Pane>
   );
 }
 
 function OverTimeCard({ periods }: { periods: EmotionReport["periods"] }) {
   if (periods.rows.length === 0) return null;
   return (
-    <LedgerSection title="Emotions over time" description={<>By {periods.unit === "week" ? "week" : "month"}.</>}>
+    <Pane title="Emotions over time" description={<>By {periods.unit === "week" ? "week" : "month"}.</>}>
       <ShowMoreOnPhone count={periods.rows.length} noun={periods.unit === "week" ? "weeks" : "months"} className="flex flex-col">
         {[...periods.rows].reverse().map((p) => (
           <div
@@ -266,6 +268,6 @@ function OverTimeCard({ periods }: { periods: EmotionReport["periods"] }) {
           </div>
         ))}
       </ShowMoreOnPhone>
-    </LedgerSection>
+    </Pane>
   );
 }

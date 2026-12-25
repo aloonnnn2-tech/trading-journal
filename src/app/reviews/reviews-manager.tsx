@@ -1,7 +1,7 @@
 "use client";
 
 import { tabClass } from "@/components/ui/choice";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { countOf } from "@/lib/format/count";
 import { useCallback, useEffect, useState } from "react";
 import { FormError } from "@/components/form-error";
@@ -36,7 +36,7 @@ const KIND_LABELS: Record<PeriodKind, string> = {
 };
 
 const inputClass =
-  "rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-1.5 text-xs text-zinc-900 outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+  "border px-2 py-1.5 text-xs text-zinc-900 outline-none dark:text-zinc-100 field rounded-md";
 
 export function ReviewsManager({
   keys,
@@ -269,7 +269,7 @@ export function ReviewsManager({
 
   if (usableKeys.length === 0) {
     return (
-      <LedgerSection title="Connect an AI provider">
+      <Pane title="Connect an AI provider">
         <p className="max-w-2xl text-sm text-zinc-500">
           Reviews run on your own API key. Free options available. Add one on the{" "}
           <Link href="/ask" className="text-primary hover:underline">
@@ -277,7 +277,7 @@ export function ReviewsManager({
           </Link>{" "}
           to use AI Reviews. Nothing is charged by this app.
         </p>
-      </LedgerSection>
+      </Pane>
     );
   }
 
@@ -285,7 +285,7 @@ export function ReviewsManager({
   const canGenerate = preview !== null && preview.trades > 0 && !running;
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="panes flex flex-col">
       {pendingDisclosure && selected && (
         <ProviderConsentCard
           provider={selected.provider}

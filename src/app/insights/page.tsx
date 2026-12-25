@@ -1,3 +1,4 @@
+import { PaneRow } from "@/components/ui/Pane";
 import { Page } from "@/components/ui/Page";
 import { countOf } from "@/lib/format/count";
 import { createClient } from "@/lib/supabase/server";
@@ -46,9 +47,9 @@ export default async function InsightsPage() {
       {insights.length === 0 ? (
         <Panel className="text-sm text-zinc-500">Not enough closed trade data yet to detect any patterns.</Panel>
       ) : (
-        <div className={`grid gap-x-12 gap-y-10 ${insights.length > 1 ? "lg:grid-cols-2" : ""}`}>
+        <PaneRow>
           {insights.map((insight) => (
-            <Panel key={insight.id} className="border-t-2 border-zinc-900 pt-5 dark:border-zinc-100">
+            <Panel key={insight.id}>
               <div>
                 <div>
                   <p className="text-xl font-semibold leading-snug tracking-tight text-zinc-900 dark:text-zinc-50">
@@ -64,7 +65,7 @@ export default async function InsightsPage() {
               </div>
             </Panel>
           ))}
-        </div>
+        </PaneRow>
       )}
 
       {/* The deviation list above is the reason to open this page; these two

@@ -21,7 +21,7 @@ const CORE_FIELD_OPTIONS: { key: string; label: string }[] = [
 ];
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 
 // Matches the cap the .xlsx route enforces server-side (upload-limits.ts), so all
 // three formats behave the same way rather than one of them silently being

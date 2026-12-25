@@ -1,7 +1,8 @@
+import { Pane } from "@/components/ui/Pane";
 import { Ticker } from "@/components/ui/Ticker";
 import { countOf } from "@/lib/format/count";
 import Link from "next/link";
-import { Fact, LedgerSection } from "@/components/ui/Ledger";
+import { Fact } from "@/components/ui/Ledger";
 import { MIN_COMPARISON, OUTLIER_MULTIPLE, type Comparison } from "@/lib/risk/analyze";
 import type { FullRiskReport } from "@/lib/risk/queries";
 import { formatMoney } from "@/lib/format/money";
@@ -59,7 +60,7 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
 
   if (risk.n === 0) {
     return (
-      <LedgerSection title="Risk management">
+      <Pane title="Risk management">
         {/* Two sentences, because "none of your 0 closed trades" is what the
             one-size version said to every brand-new account -- true, and
             written by a computer. A new user needs to be told to log a trade,
@@ -78,12 +79,12 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
             </>
           )}
         </p>
-      </LedgerSection>
+      </Pane>
     );
   }
 
   return (
-    <LedgerSection
+    <Pane
       title="Risk management"
       description={<>
           How much you risked, how consistently, and whether it moved with circumstances.
@@ -218,20 +219,20 @@ export function RiskPanel({ report }: { report: FullRiskReport }) {
           </p>
         </div>
       )}
-    </LedgerSection>
+    </Pane>
   );
 }
 
 /** What free users see in place of the panel. */
 export function RiskUpsell() {
   return (
-    <LedgerSection title="Risk management">
+    <Pane title="Risk management">
       <p className="text-sm text-zinc-500">
         Your risk distribution, position-size consistency, whether you size up after losses or
         during drawdowns, and which trades were unusually large for you. Available on the paid
         plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
-    </LedgerSection>
+    </Pane>
   );
 }

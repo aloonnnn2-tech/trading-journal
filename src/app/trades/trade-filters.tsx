@@ -15,7 +15,7 @@ import {
 // bookmarked and Back works.
 
 const CONTROL =
-  "w-full min-w-0 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+  "w-full min-w-0 border px-3 py-1.5 text-sm text-zinc-900 outline-none dark:text-zinc-100 field rounded-md";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (

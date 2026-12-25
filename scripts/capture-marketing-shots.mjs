@@ -49,10 +49,10 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUP
 // Each entry: where to go, which element to clip to, and how much breathing
 // room to leave around it.
 const SHOTS = [
-  { route: "/insights",  shot: "edge",           file: "edge",      pad: 14, vw: WIDE },
-  { route: "/insights",  shot: "mistakes",       file: "mistakes",  pad: 14, rows: 3 },
-  { route: "/analytics", shot: "excursion",      file: "excursion", pad: 14, hide: "button", rows: 2 },
-  { route: "TRADE",      shot: "plan-adherence", file: "plan",      pad: 14 },
+  { route: "/insights",  shot: "edge",           file: "edge",      pad: 0, vw: WIDE },
+  { route: "/insights",  shot: "mistakes",       file: "mistakes",  pad: 0, rows: 7 },
+  { route: "/analytics", shot: "excursion",      file: "excursion", pad: 0, hide: "button", rows: 2 },
+  { route: "TRADE",      shot: "plan-adherence", file: "plan",      pad: 0 },
 ];
 
 // Whole pages for the homepage's "What's included" rows: 1200x750 at 2x, the
@@ -133,7 +133,7 @@ for (const theme of ["light", "dark"]) {
     await p.goto(BASE + route, { waitUntil: "load", timeout: 60000 });
     await p.waitForTimeout(2500);
     if (s.route === "STRATEGY") {
-      await p.getByText("Plan rules", { exact: false }).first().evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 84));
+      await p.getByText("Plan rules", { exact: false }).first().evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - 100));
       await p.waitForTimeout(400);
     }
     const file = theme === "dark" ? `${s.file}-dark` : s.file;
@@ -162,7 +162,10 @@ for (const s of wanted(SHOTS)) for (const theme of ["light", "dark"]) {
   // nav height subtracted instead.
   await p.evaluate(({ sel, pad }) => {
     const node = document.querySelector(`[data-shot="${sel}"]`);
-    const nav = document.querySelector("header")?.getBoundingClientRect().height ?? 0;
+    // From 640px up the nav is a side menu; what sticks to the top is the
+    // page's 48px toolbar.
+    const bar = document.querySelector("header")?.getBoundingClientRect();
+    const nav = !bar ? 0 : bar.width < innerWidth ? 48 : bar.height;
     const top = node.getBoundingClientRect().top + window.scrollY;
     window.scrollTo(0, Math.max(0, top - nav - pad - 8));
   }, { sel: s.shot, pad: s.pad });
@@ -175,7 +178,7 @@ for (const s of wanted(SHOTS)) for (const theme of ["light", "dark"]) {
     const cut = await p.evaluate(({ sel, rows }) => {
       const node = document.querySelector(`[data-shot="${sel}"]`);
       // Every row of these panels is a hairline-topped block with this padding.
-      const kids = [...node.querySelectorAll("div.border-t.py-3")];
+      const kids = [...node.querySelectorAll('div.border-t:is(.py-3, .py-2\\.5)')];
       const target = kids[Math.min(rows, kids.length) - 1];
       return target ? target.getBoundingClientRect().bottom : null;
     }, { sel: s.shot, rows: s.rows });

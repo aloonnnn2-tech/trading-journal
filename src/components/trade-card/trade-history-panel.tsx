@@ -56,10 +56,10 @@ export function TradeHistoryPanel({ tradeId }: { tradeId: string }) {
   }
 
   return (
-    <Panel className="border-t border-zinc-200 pt-5 dark:border-subtle">
+    <Panel className="px-4 py-3 sm:px-5">
       <button
         onClick={() => (open ? setOpen(false) : loadHistory())}
-        className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50"
+        className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-50"
       >
         Version history {open ? "▲" : "▼"}
       </button>

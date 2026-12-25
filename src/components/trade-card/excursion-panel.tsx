@@ -1,4 +1,4 @@
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { formatR as r, formatSigned } from "@/lib/format/figure";
 import Link from "next/link";
 import { captureRatio } from "@/lib/excursions/calculate";
@@ -53,7 +53,7 @@ export function TradeExcursionPanel({
 
   if (!excursion) {
     return (
-      <LedgerSection quiet title="Excursion">
+      <Pane title="Excursion">
         <p className="text-sm text-zinc-500">
           Not measured yet. Run <strong>Calculate</strong> in the MAE/MFE panel on{" "}
           <Link href="/analytics" className="text-primary hover:underline">
@@ -61,18 +61,18 @@ export function TradeExcursionPanel({
           </Link>{" "}
           to measure every closed trade at once.
         </p>
-      </LedgerSection>
+      </Pane>
     );
   }
 
   if (excursion.status !== "ok") {
     return (
-      <LedgerSection quiet title="Excursion">
+      <Pane title="Excursion">
         {/* Always a reason, never a bare "no data". */}
         <p className="text-sm text-zinc-500">
           {STATUS_EXPLANATIONS[excursion.status] ?? "This trade couldn't be measured."}
         </p>
-      </LedgerSection>
+      </Pane>
     );
   }
 
@@ -94,7 +94,7 @@ export function TradeExcursionPanel({
   const capture = realised === null ? null : captureRatio(realised, mfeMove);
 
   return (
-    <LedgerSection quiet title="Excursion">
+    <Pane title="Excursion">
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Figure
@@ -131,6 +131,6 @@ export function TradeExcursionPanel({
           </>
         )}
       </p>
-    </LedgerSection>
+    </Pane>
   );
 }

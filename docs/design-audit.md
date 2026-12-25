@@ -53,6 +53,14 @@ Where this section and anything below disagree, this section wins. The rule abov
 
 **App**
 - **Analytics is laid out like a printed statement** (24 Dec 2026, "go more extreme"), built from `components/ui/Ledger.tsx`. A full-width black band, black in light mode too, carries the headline figures. Under it, sections are split by a 2px rule with a large title. No cards, no rounded boxes, no washes under chart lines.
+- **The app is a window, not a web page** (25 Dec 2026: "every page looks like a website form ... it doesn't feel like it's part of the app", "it should feel like a trading journal, not a page with text"). This replaces the two entries below for signed-in pages:
+  - A side menu with every page in it (icons only from 640 to 1000px, the bottom tab bar on phones), and content that uses the full width. No centred column.
+  - **The day strip** on top of every page: the last four working weeks, each day coloured by its result. A day opens its trades. Its figures follow the same rule as the Dashboard calendar (`src/lib/journal/day-tape.ts`) and must always match it.
+  - A 48px toolbar (`Page`): page name, its views, its buttons.
+  - Then panes (`Pane`, `PaneRow`) that touch each other, split by hairlines, each with a thin title bar. Put panes side by side when they are short; never a title in the margin with text beside it.
+  - Explanations wait behind an (i) in the title bar (`HelpTip`) instead of sitting on the page as text. Lists of comparable things are tables, one line each.
+  - Fields are quiet filled cells (`.field`), with a border only on hover and focus.
+  - `LedgerSection` is for public pages only.
 - **The Dashboard is one sheet.** Key figures run across the top (net P/L, cash, counts, streak, Quick trade); the panels sit under them on the same background, held apart by space, with no boxes, panel colours or dividing lines. Alon picked this over the same sheet with the figures down the side (24 Dec 2026). Rejected before it: a statement layout ("too big, you can barely see anything", then "looks like a reports internet page") and a black account panel with joined, ruled panels ("I don't like the split").
 - The Dashboard has three panels only: performance, calendar, recent trades. Win rate, best/worst setup, recent notes and recent emotions were taken off it at Alon's request (24 Dec 2026).
 - **Every other page follows the same system** (24 Dec 2026, "do it for everything"), signed-in and public. `Page` gives the frame and title, `LedgerSection` a ruled section with its title in the margin (`quiet` for pages of many small ones), `Panel` is a plain unboxed block, and `choice.ts` styles tabs (underline) and form choices (ink outline). Only things that float over the page (menus, dialogs, prompts) keep a box. The homepage has no alternating bands: one sheet, a rule above each section.

@@ -1,5 +1,6 @@
+import { Pane } from "@/components/ui/Pane";
 import { formatSigned } from "@/lib/format/figure";
-import { Fact, LedgerSection } from "@/components/ui/Ledger";
+import { Fact } from "@/components/ui/Ledger";
 import { MIN_EPISODES_TO_COMPARE, type DrawdownEpisode, type DrawdownReport } from "@/lib/drawdown/episodes";
 import { formatMoney } from "@/lib/format/money";
 
@@ -48,12 +49,12 @@ function EpisodeRow({ episode }: { episode: DrawdownEpisode }) {
 export function DrawdownPanel({ report }: { report: DrawdownReport }) {
   if (report.episodes.length === 0) {
     return (
-      <LedgerSection title="Drawdown &amp; recovery">
+      <Pane title="Drawdown &amp; recovery">
         <p className="text-sm text-zinc-500">
           Your trading curve has never fallen below a previous peak, so there is nothing to
           report yet.
         </p>
-      </LedgerSection>
+      </Pane>
     );
   }
 
@@ -61,7 +62,7 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
   const shown = [...report.episodes].sort((a, b) => a.depth - b.depth).slice(0, 8);
 
   return (
-    <LedgerSection
+    <Pane
       title="Drawdown &amp; recovery"
       description={<>
           Every time your trading fell below a previous peak, how deep it went and how long it
@@ -152,19 +153,19 @@ export function DrawdownPanel({ report }: { report: DrawdownReport }) {
           above; a difference there is a pattern, not proof that drawdowns cause it.
         </p>
       </div>
-    </LedgerSection>
+    </Pane>
   );
 }
 
 /** What free users see in place of the panel. */
 export function DrawdownUpsell() {
   return (
-    <LedgerSection title="Drawdown &amp; recovery">
+    <Pane title="Drawdown &amp; recovery">
       <p className="text-sm text-zinc-500">
         Every drawdown you have had, how deep, how long, how many trades it took to climb back,
         and whether the one you are in now is normal for you. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
-    </LedgerSection>
+    </Pane>
   );
 }

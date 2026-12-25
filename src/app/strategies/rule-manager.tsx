@@ -36,7 +36,7 @@ interface SubjectOption extends SubjectDefinition {
 }
 
 const inputClass =
-  "rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+  "border px-2 py-1.5 text-sm text-zinc-900 outline-none dark:text-zinc-100 field rounded-md";
 
 function subjectId(option: { source: SubjectSource; key: string }): string {
   return `${option.source}:${option.key}`;

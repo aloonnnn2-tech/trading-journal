@@ -1,4 +1,4 @@
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import type { Replay, ReplayEvent } from "@/lib/replay/build";
 
 // The chronological record of one trade.
@@ -31,7 +31,7 @@ function when(iso: string): string {
 
 export function TradeTimeline({ replay }: { replay: Replay }) {
   return (
-    <LedgerSection quiet title="Timeline">
+    <Pane title="Timeline">
 
       <ol className="flex flex-col">
         {replay.events.map((event, i) => (
@@ -90,6 +90,6 @@ export function TradeTimeline({ replay }: { replay: Replay }) {
           to replay.
         </p>
       </div>
-    </LedgerSection>
+    </Pane>
   );
 }

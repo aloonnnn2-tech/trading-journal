@@ -1,7 +1,7 @@
 "use client";
 
 import { tabClass } from "@/components/ui/choice";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane, PaneBody, PaneRow } from "@/components/ui/Pane";
 import { tickerLabel } from "@/lib/trades/ticker-label";
 import { formatR as r } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
@@ -106,9 +106,9 @@ export function ReportView({
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className="panes flex flex-col">
       {/* Controls: on screen only. */}
-      <div className="flex flex-wrap items-end gap-x-5 gap-y-3 print:hidden">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-2 sm:px-5 print:hidden">
         {REPORT_PRESETS.filter((p) => p !== "custom").map((p) => (
           <button
             key={p}
@@ -130,14 +130,15 @@ export function ReportView({
       </div>
 
       {!report ? (
-        <p className="text-sm text-zinc-500">Pick a period to build a report.</p>
+        <p className="px-4 py-4 text-sm text-zinc-500 sm:px-5">Pick a period to build a report.</p>
       ) : report.tradesAnalysed === 0 ? (
-        <p className="text-sm text-zinc-500">
+        <p className="px-4 py-4 text-sm text-zinc-500 sm:px-5">
           No closed trades in {report.period.label}. A report of an empty period would be a page
           of dashes.
         </p>
       ) : (
-        <article className="flex flex-col gap-10">
+        <article className="panes flex flex-col">
+          <PaneBody className="flex flex-col gap-5 print:px-0">
           <header>
             <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 print:text-black">
               {report.period.label} Trading Report
@@ -159,8 +160,10 @@ export function ReportView({
             />
             <Headline signed label="Max drawdown" value={formatMoney(report.summary.maxDrawdown)} />
           </section>
+          </PaneBody>
 
-          <LedgerSection title="Strategies">
+          <PaneRow className="print:block">
+          <Pane title="Strategies">
               <div>
             {report.bestStrategy ? (
               <Row
@@ -184,9 +187,9 @@ export function ReportView({
               />
             )}
             </div>
-          </LedgerSection>
+          </Pane>
 
-          <LedgerSection title="Execution">
+          <Pane title="Execution">
               <div>
             <Row
               label="Most frequent mistake"
@@ -218,17 +221,17 @@ export function ReportView({
               value={`${report.summary.longestWinStreak} / ${report.summary.longestLossStreak}`}
             />
             </div>
-          </LedgerSection>
+          </Pane>
 
           {ruleAdherence && (
-            <LedgerSection title="Your rules">
+            <Pane title="Your rules">
               <div>
               <RuleAdherenceTable adherence={ruleAdherence} />
               </div>
-            </LedgerSection>
+            </Pane>
           )}
 
-          <LedgerSection title="Risk">
+          <Pane title="Risk">
               <div>
             <Row
               label="Median risk per trade"
@@ -245,9 +248,11 @@ export function ReportView({
               detail="more than 3× your median"
             />
             </div>
-          </LedgerSection>
+          </Pane>
 
-          <footer className="border-t border-zinc-200 pt-3 text-xs text-zinc-500 dark:border-subtle print:border-zinc-300">
+          </PaneRow>
+
+          <footer className="px-4 py-4 text-xs text-zinc-500 sm:px-5 print:px-0">
             {/* Every figure traces to a calculation elsewhere in the app --
                 the point of this report existing separately from the AI one. */}
             Generated {mounted ? formatDateTime(report.generatedAt) : "…"} from your own closed trades.

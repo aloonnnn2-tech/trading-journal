@@ -15,7 +15,7 @@ import {
 import { Num } from "@/components/ui/Num";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 
 // Where each provider's keys are actually issued. Users arriving here rarely
 // have a key already, and "go find it yourself" is the point most of them

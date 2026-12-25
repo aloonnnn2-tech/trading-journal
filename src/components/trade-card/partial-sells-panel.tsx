@@ -19,7 +19,7 @@ import {
 import type { PartialExit, PartialExitReason, Trade } from "@/lib/trades/types";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 const labelClass = "mb-1 block text-xs font-medium text-zinc-500";
 const smallButton =
   "rounded-lg border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 text-xs text-zinc-700 dark:text-zinc-200 hover:border-zinc-500 disabled:cursor-not-allowed disabled:opacity-40";
@@ -176,7 +176,7 @@ export function PartialSellsPanel({
   }
 
   return (
-    <Panel className="border-t border-zinc-200 pt-5 dark:border-subtle">
+    <Panel>
       <section aria-labelledby={`${formId}-title`}>
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2

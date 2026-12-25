@@ -1,5 +1,6 @@
+import { DayTape } from "@/components/journal/day-tape";
 import { PageHeader } from "@/components/ui/Page";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { getUserSettings } from "@/lib/settings/queries";
@@ -74,15 +75,9 @@ export default async function AskPage({
 
   return (
     // Paid: the chat takes the whole window, edge to edge, and pins its
-    // composer to the bottom -- no bottom padding, the composer owns that
-    // edge. The paywall card keeps the narrow reading column.
-    <div
-      className={
-        paid
-          ? "flex w-full flex-1 flex-col gap-4 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8"
-          : "mx-auto flex w-full max-w-7xl flex-1 flex-col gap-10 px-4 py-6 sm:px-8 sm:py-8"
-      }
-    >
+    // composer to the bottom.
+    <div className="flex w-full min-w-0 flex-1 flex-col">
+      <DayTape />
       <PageHeader
         title="Ask your journal"
         tourId="ask-header"
@@ -99,7 +94,7 @@ export default async function AskPage({
           initialTurns={turns}
         />
       ) : (
-        <LedgerSection title="This is a paid-plan feature">
+        <Pane title="This is a paid-plan feature">
           <p className="max-w-2xl text-sm text-zinc-500">
               Ask free-text questions about your trades and get answers grounded in your own
               journal. Your performance by day, setup, emotion and risk size, plus your recent
@@ -120,7 +115,7 @@ export default async function AskPage({
           </ul>
 
           <SeePlansButton feature="ask" className="w-fit rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white dark:text-zinc-950 hover:brightness-110" />
-        </LedgerSection>
+        </Pane>
       )}
     </div>
   );

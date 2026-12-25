@@ -1,11 +1,12 @@
 "use client";
 
+import { Pane } from "@/components/ui/Pane";
 import { formatR as r, formatSigned } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
 import { useRouter } from "next/navigation";
-import { Fact, LedgerSection } from "@/components/ui/Ledger";
+import { Fact } from "@/components/ui/Ledger";
 import type { CaptureBand, ExcursionAverages, ExcursionReport } from "@/lib/excursions/aggregate";
 
 import { SeePlansButton } from "@/components/plans/SeePlansButton";
@@ -186,7 +187,7 @@ export function ExcursionPanel({ report }: { report: ExcursionReport }) {
   const hasAny = report.overall.trades > 0;
 
   return (
-    <LedgerSection
+    <Pane
       title="MAE / MFE"
       description={<>
             How far each trade went against you after entry, and how far it went in your favour
@@ -279,20 +280,20 @@ export function ExcursionPanel({ report }: { report: ExcursionReport }) {
         {message && <p className="mt-1.5 text-zinc-600 dark:text-zinc-400">{message}</p>}
         <FormError className="mt-1.5">{error}</FormError>
       </div>
-    </LedgerSection>
+    </Pane>
   );
 }
 
 /** What free users see in place of the panel. */
 export function ExcursionUpsell() {
   return (
-    <LedgerSection title="MAE / MFE">
+    <Pane title="MAE / MFE">
       <p className="text-sm text-zinc-500">
         Measure how far each trade moved against you after entry, and how much of the favourable
         move you actually captured. The honest test of where your stops sit and whether you exit
         too early. Available on the paid plan.
       </p>
       <SeePlansButton feature="excursions" />
-    </LedgerSection>
+    </Pane>
   );
 }

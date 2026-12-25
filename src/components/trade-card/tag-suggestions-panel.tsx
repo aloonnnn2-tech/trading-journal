@@ -1,6 +1,6 @@
 "use client";
 
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
 import { useRouter } from "next/navigation";
@@ -74,8 +74,7 @@ export function TagSuggestionsPanel({
   }
 
   return (
-    <LedgerSection
-      quiet
+    <Pane
       title="Suggested tags"
       description={
         <>
@@ -127,6 +126,6 @@ export function TagSuggestionsPanel({
         Adding one puts the label in your Mistakes field, where it counts toward the mistake
         tracker and your goals like any tag you write yourself.
       </p>
-    </LedgerSection>
+    </Pane>
   );
 }

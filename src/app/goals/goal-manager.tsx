@@ -1,6 +1,6 @@
 "use client";
 
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane, PaneRow } from "@/components/ui/Pane";
 import { Num } from "@/components/ui/Num";
 import { useState } from "react";
 import { FormError } from "@/components/form-error";
@@ -43,7 +43,7 @@ const PERIOD_LABELS: Record<GoalPeriod, string> = {
 const GOAL_SUBJECTS = CORE_SUBJECTS.filter((s) => s.type === "number");
 
 const inputClass =
-  "rounded-lg border border-zinc-300 bg-zinc-50 px-2 py-1.5 text-sm text-zinc-900 outline-none focus:border-primary dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100";
+  "border px-2 py-1.5 text-sm text-zinc-900 outline-none dark:text-zinc-100 field rounded-md";
 
 function formatValue(progress: GoalProgress): string {
   const { goal, current } = progress;
@@ -211,12 +211,12 @@ export function GoalManager({
   }
 
   return (
-    <>
-      <LedgerSection title="Your goals">
-        <div className="flex max-w-3xl flex-col">
+    <PaneRow columns="main" className="flex-1">
+      <Pane title="Your goals">
+        <div className="flex flex-col">
         {progress.length === 0 ? (
           <p className="text-sm text-zinc-500">
-            No goals yet. Add one below.
+            No goals yet. Add one to start.
           </p>
         ) : (
           progress.map((p) => (
@@ -224,10 +224,10 @@ export function GoalManager({
           ))
         )}
         </div>
-      </LedgerSection>
+      </Pane>
 
-      <LedgerSection title="Add a goal">
-        <div className="flex max-w-3xl flex-col gap-3">
+      <Pane title="Add a goal">
+        <div className="flex flex-col gap-3">
 
         <div className="flex flex-wrap items-center gap-2">
           <select
@@ -367,7 +367,7 @@ export function GoalManager({
 
         <FormError>{error}</FormError>
         </div>
-      </LedgerSection>
-    </>
+      </Pane>
+    </PaneRow>
   );
 }

@@ -110,3 +110,11 @@ export function formatMoney(value: number | null | undefined, options: MoneyOpti
   if (value < 0) return MINUS + body;
   return sign === "always" ? "+" + body : body;
 }
+
+/** One day's result where there is only room for a few characters: whole
+ *  dollars, or "$1.2K" from a thousand up. The exact figure must be one click
+ *  or hover away. */
+export function formatDayAmount(pl: number): string {
+  const whole = Math.round(pl);
+  return formatMoney(whole === 0 || Math.abs(whole) >= 1000 ? pl : whole, { sign: "always", compact: true });
+}

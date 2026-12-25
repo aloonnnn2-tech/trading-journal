@@ -27,7 +27,7 @@ const ROWS: { title: string; body: string; shot: string; alt: string; width: num
     title: "Rules that check themselves",
     body: "Write the rules for each strategy, and every trade comes back pass or fail.",
     shot: "/screenshots/strategies.png",
-    alt: "The plan rules for one strategy: five rules, each with a switch to turn it off, and a form to add another.",
+    alt: "One strategy open: its trades with their P/L on the left, and its five rules on the right, each with a switch to turn it off.",
     width: 2400,
     height: 1500,
   },

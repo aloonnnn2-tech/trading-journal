@@ -11,7 +11,7 @@ import { formatR, pct } from "@/lib/emotions/format";
 // Results by emotion, one row each. On a phone the four figures wrap under
 // the name with their own labels instead of scrolling sideways.
 
-const GRID = "grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-[minmax(9rem,1fr)_4.5rem_4.5rem_5.5rem_6.5rem_4.5rem] sm:items-center";
+const GRID = "grid grid-cols-2 gap-x-3 gap-y-1 sm:grid-cols-[minmax(6.5rem,1fr)_3rem_4rem_4rem_6.5rem_2.5rem] sm:items-center";
 
 export function StatHeader({ first }: { first: string }) {
   return (

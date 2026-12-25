@@ -1,7 +1,7 @@
 "use client";
 
 import { tabClass } from "@/components/ui/choice";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { hasTicker } from "@/lib/trades/ticker-label";
 import { formatR, formatSigned } from "@/lib/format/figure";
 import { Num } from "@/components/ui/Num";
@@ -59,7 +59,7 @@ import { readPartialExits } from "@/lib/trades/partial-exits";
 import { PanelTitle } from "@/components/ui/PanelTitle";
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-950 px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-primary";
+  "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
 const labelClass = "mb-1 block text-xs font-medium text-zinc-500";
 
 type ExtraId = "details" | "dates" | "folders" | "strategies" | "images" | "results" | "notes";
@@ -405,10 +405,10 @@ export function TradeCard({
   }
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="panes flex flex-col">
       {fill && <FillPricePrompt key={`${trade.id}-${fill.assumed}`} question={fill} onAnswer={answerFill} />}
       {autoExecutionMessage && (
-        <div className="flex items-center gap-2 text-sm text-zinc-900 dark:text-zinc-100">
+        <div className="panel flex items-center gap-2 text-sm text-zinc-900 dark:text-zinc-100">
           <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={2} />
           {autoExecutionMessage}
         </div>
@@ -418,7 +418,7 @@ export function TradeCard({
         // tab, the background order check). Never a silent overwrite.
         <div
           role="alert"
-          className="flex flex-col gap-2 border-l-2 border-amber-500 pl-3 text-sm text-zinc-900 dark:text-zinc-100 sm:flex-row sm:items-center sm:justify-between"
+          className="panel flex flex-col gap-2 border-l-2 border-amber-500 pl-3 text-sm text-zinc-900 dark:text-zinc-100 sm:flex-row sm:items-center sm:justify-between"
         >
           <p>
             This trade was changed somewhere else while you were editing
@@ -449,7 +449,7 @@ export function TradeCard({
         // on screen and blocked every later edit (save-refusal.ts).
         <div
           role="alert"
-          className="flex flex-col gap-2 border-l-2 border-loss pl-3 text-sm text-zinc-900 dark:text-zinc-100 sm:flex-row sm:items-center sm:justify-between"
+          className="panel flex flex-col gap-2 border-l-2 border-loss pl-3 text-sm text-zinc-900 dark:text-zinc-100 sm:flex-row sm:items-center sm:justify-between"
         >
           <p>
             <span className="font-medium">
@@ -467,7 +467,7 @@ export function TradeCard({
           </button>
         </div>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-5">
         <SaveStatusBadge status={status} />
         <div className="flex flex-wrap items-center gap-2">
           <MissingFieldsIndicator
@@ -498,7 +498,7 @@ export function TradeCard({
         </div>
       </div>
 
-      <FormError>{actionError}</FormError>
+      <FormError className="panel">{actionError}</FormError>
 
       {/* Hero: the fields you touch on every trade, plus live P/L. */}
       <Panel>
@@ -509,7 +509,7 @@ export function TradeCard({
           {/* Two columns even on a phone: one field per row made the form four
               screens long. The P/L block moves above the fields there (below),
               instead of taking the right 40% of every row. */}
-          <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="grid min-w-0 flex-1 grid-cols-2 gap-3 lg:grid-cols-3 2xl:grid-cols-4">
             <Field label="Ticker" fieldKey="ticker">
               <input
                 type="text"
@@ -990,7 +990,7 @@ export function TradeCard({
       )}
 
       {!isInvestment && (
-        <LedgerSection quiet title="Entry information">
+        <Pane title="Entry information">
           <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
             {!isHidden("entry_price") && (
               <NumberField
@@ -1136,7 +1136,7 @@ export function TradeCard({
               )}
             </p>
           )}
-        </LedgerSection>
+        </Pane>
       )}
     </div>
   );

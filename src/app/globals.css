@@ -58,8 +58,9 @@
      where "Setup" ran straight through the help icon (issue 1 of
      docs/design-audit.md). Tailwind's nearest default is lg at 1024px; this
      is a nav-specific threshold, so it gets its own name rather than
-     borrowing a layout breakpoint. */
-  --breakpoint-nav: 1000px;
+     borrowing a layout breakpoint. In rem like Tailwind's own, which is what
+     puts `nav:` after `sm:` in the stylesheet, so it wins. 1000px. */
+  --breakpoint-nav: 62.5rem;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -178,6 +179,78 @@ summary:active {
 }
 #main-content {
   padding-bottom: var(--tabbar-h);
+}
+
+/* ---- The side menu -------------------------------------------------------
+ * components/nav-bar.tsx is fixed to the left from `sm` up on app pages:
+ * icons only until 1000px, names from there. The body keeps clear of it. */
+:root {
+  --app-nav-w: 3.5rem;
+}
+@media (min-width: 62.5rem) {
+  :root {
+    --app-nav-w: 13rem;
+  }
+}
+@media screen and (min-width: 640px) {
+  body:has([data-app-nav]) {
+    padding-left: var(--app-nav-w);
+  }
+}
+
+/* ---- Fields --------------------------------------------------------------
+ * A value you can edit reads as a value: a quiet filled cell, with a border
+ * only under the pointer and while typing. */
+.field {
+  background: var(--field);
+  border-color: var(--field-line);
+}
+.field:hover:not(:disabled) {
+  border-color: var(--color-zinc-400);
+}
+.field:focus {
+  border-color: var(--color-primary);
+}
+:root {
+  --field: #f1f1f1;
+  --field-line: #e2e2e2;
+}
+.dark {
+  --field: #1c1c1c;
+  --field-line: #2a2a2a;
+}
+
+/* ---- Panes ---------------------------------------------------------------
+ * The app's window is one surface split by hairlines (components/ui/Pane).
+ * `.panes` stacks them; `.pane-row` puts them side by side. In a row every
+ * pane draws the line around itself, so any number of panes, wrapped any way,
+ * is split correctly. */
+.panes > * + * {
+  border-top: 1px solid var(--color-subtle);
+}
+.panes > :empty,
+.panes > [hidden] {
+  display: none;
+}
+.pane-row {
+  gap: 1px;
+}
+.pane-row > * {
+  background: var(--background);
+  box-shadow: 0 0 0 1px var(--color-subtle);
+}
+.pane-row > :empty {
+  display: none;
+}
+.panes > .panel,
+.pane-row > .panel {
+  padding: 1rem;
+}
+@media (min-width: 640px) {
+  .panes > .panel,
+  .pane-row > .panel {
+    padding: 1rem 1.25rem;
+  }
 }
 
 /* ---- Dialogs and sheets fit the screen -----------------------------------

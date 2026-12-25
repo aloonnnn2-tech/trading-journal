@@ -1,3 +1,4 @@
+import { Page } from "@/components/ui/Page";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
@@ -65,19 +66,14 @@ export default async function DashboardPage() {
   });
 
   return (
-    // One sheet: the key figures across the top, the panels under them, all on
-    // the page's own background and held apart by space, not boxes or rules.
-    <div className="flex w-full flex-1 flex-col gap-8 px-4 py-6 lg:px-8">
-      <TrackPageView event="dashboard_viewed" />
-      <section aria-labelledby="key-figures" className="flex flex-col gap-5">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">Dashboard</h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">{dateLabel}</p>
-          </div>
-          <QuickTradeButton accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />
-        </div>
-
+    // The key figures across the top, then the widgets as panes.
+    <Page
+      title="Dashboard"
+      tabs={<p className="hidden text-[13px] text-zinc-500 sm:block dark:text-zinc-400">{dateLabel}</p>}
+      action={<QuickTradeButton accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />}
+    >
+      <section aria-labelledby="key-figures" className="px-4 py-4 sm:px-5">
+        <TrackPageView event="dashboard_viewed" />
         <h2 id="key-figures" className="sr-only">Key figures</h2>
         <div className="grid grid-cols-2 items-start gap-x-6 gap-y-5 sm:grid-cols-4 lg:grid-cols-[17rem_13rem_repeat(4,minmax(0,1fr))] lg:gap-x-10">
           <div className="col-span-2 min-w-0 lg:col-span-1">
@@ -100,9 +96,8 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <div className="flex min-w-0 flex-col">
         {/* Takes no space when there is nothing to say. */}
-        <div className="flex flex-col gap-4 pb-6 empty:hidden">
+        <div className="flex flex-col gap-4 px-4 py-4 empty:hidden sm:px-5">
           {/* Phase 4D: an empty journal says how to start it. */}
           {counts.all === 0 && (
             <ImportFirstTrade accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />
@@ -126,8 +121,7 @@ export default async function DashboardPage() {
             recent_trades: <RecentTradesList trades={recentTrades} />,
           }}
         />
-      </div>
-    </div>
+    </Page>
   );
 }
 

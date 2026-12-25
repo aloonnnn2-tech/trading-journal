@@ -1,5 +1,5 @@
 import { Page } from "@/components/ui/Page";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane, PaneRow } from "@/components/ui/Pane";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { DeleteAccountSection } from "./delete-account-section";
@@ -11,7 +11,8 @@ export default async function AccountPage() {
 
   return (
     <Page title="Account" description={data.user.email}>
-      <LedgerSection title="Your data">
+      <PaneRow>
+      <Pane title="Your data">
         <p className="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
           Download everything Trading Lenz stores about your account as one file: trades and their
           edit history, strategies, notes, settings, AI reviews and conversations, a list of your
@@ -25,15 +26,16 @@ export default async function AccountPage() {
         >
           Download all my data
         </a>
-      </LedgerSection>
+      </Pane>
 
-      <LedgerSection title="Delete account">
+      <Pane title="Delete account">
         <p className="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
           Permanently delete your account and all trades, images, and settings. This can&apos;t be
           undone.
         </p>
         <DeleteAccountSection email={data.user.email ?? ""} />
-      </LedgerSection>
+      </Pane>
+      </PaneRow>
     </Page>
   );
 }

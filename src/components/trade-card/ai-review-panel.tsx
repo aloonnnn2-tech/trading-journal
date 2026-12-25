@@ -1,7 +1,7 @@
 "use client";
 
 import { choiceClass } from "@/components/ui/choice";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { useRef, useState } from "react";
 import { FormError } from "@/components/form-error";
 import Link from "next/link";
@@ -30,9 +30,9 @@ import { NETWORK_FAILURE } from "@/lib/api/failure-message";
 
 function PanelShell({ children }: { children: React.ReactNode }) {
   return (
-    <LedgerSection quiet title="AI Trade Review">
+    <Pane title="AI Trade Review">
       {children}
-    </LedgerSection>
+    </Pane>
   );
 }
 

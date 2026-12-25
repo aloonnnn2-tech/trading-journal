@@ -122,14 +122,18 @@ export function TradePanel({
     panelRef.current?.focus();
   }, []);
 
-  // Starts under the app's sticky top bar rather than over it, so the account
+  // On a phone, starts under the app's sticky top bar rather than over it, so the account
   // menu, help and theme toggle stay reachable while it's open. Measured, not
   // hard-coded: the bar's height isn't a token and changes with its layout.
   const [top, setTop] = useState(0);
   useEffect(() => {
     const header = document.querySelector("header");
     if (!header) return;
-    const measure = () => setTop(Math.max(0, Math.round(header.getBoundingClientRect().bottom)));
+    const measure = () => {
+      const bar = header.getBoundingClientRect();
+      // From `sm` up the bar is a side menu, so the panel gets the full height.
+      setTop(bar.width < window.innerWidth ? 0 : Math.max(0, Math.round(bar.bottom)));
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(header);

@@ -97,9 +97,9 @@ export function DashboardGrid({
   }
 
   return (
-    <div className="grid gap-x-10 gap-y-8 lg:grid-flow-dense lg:grid-cols-6">
+    <div className="pane-row grid flex-1 content-start lg:grid-flow-dense lg:grid-cols-6">
       {saveFailed && (
-        <p role="status" className="col-span-full text-xs text-loss">
+        <p role="status" className="col-span-full px-4 py-2 text-xs text-loss sm:px-5">
           Layout changes couldn&apos;t be saved. They&apos;ll revert on reload. Check your connection and move a widget again to retry.
         </p>
       )}
@@ -120,8 +120,8 @@ export function DashboardGrid({
               draggingId === id ? "opacity-50" : ""
             }`}
           >
-            <div className="mb-3 flex cursor-move items-center justify-between">
-              <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+            <div className="flex min-h-10 cursor-move items-center justify-between border-b border-subtle bg-band-raised px-4 sm:px-5">
+              <h2 className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-50">
                 {WIDGET_TITLES[id]}
               </h2>
               <button
@@ -137,7 +137,7 @@ export function DashboardGrid({
                 })()}
               </button>
             </div>
-            <div>{widgets[id]}</div>
+            <div className="px-4 py-4 sm:px-5">{widgets[id]}</div>
           </motion.div>
         );
       })}

@@ -1,5 +1,5 @@
 import { Page } from "@/components/ui/Page";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
 import { getUserSettings } from "@/lib/settings/queries";
@@ -18,14 +18,14 @@ export default async function ReviewsPage() {
   if (!isPaidUser(settings)) {
     return (
       <Page title="AI Reviews" tourId="tour-reviews" description="Your week or month, analysed for edges, leaks and habits.">
-        <LedgerSection title="This is a paid-plan feature">
+        <Pane title="This is a paid-plan feature">
           <p className="max-w-2xl text-sm text-zinc-500">
             Pick a week, a month or a custom range and get it analysed: your biggest edge,
             your biggest leak, the behaviours behind them, and up to three priorities for
             next time. Runs on your own API key. Free options available.
           </p>
           <SeePlansButton feature="period-review" />
-        </LedgerSection>
+        </Pane>
       </Page>
     );
   }

@@ -1,6 +1,6 @@
 import { tabClass } from "@/components/ui/choice";
 import { Page } from "@/components/ui/Page";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane, PaneRow } from "@/components/ui/Pane";
 import { Ticker } from "@/components/ui/Ticker";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -82,10 +82,18 @@ export default async function StrategiesPage({
       ])
     : [null, [], [], []];
 
+  // With one strategy open, its own trades and rules come first.
+  const scorecardPane = (
+    <section data-tour-id="tour-scorecards">
+      {paid ? scorecards && <StrategyScorecards report={scorecards} /> : <ScorecardUpsell />}
+    </section>
+  );
+
   return (
     <Page title="Strategies" description="Mark which strategy each trade used to see which ones actually work.">
 
-      <LedgerSection title="Win rate by strategy">
+      <PaneRow columns="main">
+      <Pane title="Win rate by strategy">
         {breakdown.length === 0 ? (
           <p className="text-sm text-zinc-500">No strategies yet. Add one below to get started.</p>
         ) : (
@@ -127,9 +135,9 @@ export default async function StrategiesPage({
           </table>
           </div>
         )}
-      </LedgerSection>
+      </Pane>
 
-      <LedgerSection
+      <Pane
         title="Your overall rules"
         description={
           <>
@@ -144,7 +152,7 @@ export default async function StrategiesPage({
           customFields={tradeFields.map((f) => ({ key: f.key, label: f.label, field_type: f.field_type }))}
         />
         {months.some(Boolean) && (
-          <div className="mt-2 grid gap-x-12 gap-y-6 border-t border-zinc-200 pt-4 dark:border-subtle lg:grid-cols-2">
+          <div className="flex flex-col gap-5 border-t border-subtle pt-4">
             {months.map(
               (m) =>
                 m && (
@@ -156,13 +164,12 @@ export default async function StrategiesPage({
             )}
           </div>
         )}
-      </LedgerSection>
+      </Pane>
+      </PaneRow>
 
-      <section data-tour-id="tour-scorecards">
-        {paid ? scorecards && <StrategyScorecards report={scorecards} /> : <ScorecardUpsell />}
-      </section>
+      {!activeStrategy && scorecardPane}
 
-      <div className="flex gap-5 overflow-x-auto border-b border-zinc-200 dark:border-subtle">
+      <div className="flex gap-5 overflow-x-auto bg-band-raised px-4 pt-1.5 [scrollbar-width:thin] sm:px-5">
         <TabLink href="/strategies" label="Manage strategies" active={!activeStrategy} />
         {strategies.map((strategy) => (
           <TabLink
@@ -176,7 +183,8 @@ export default async function StrategiesPage({
 
       {activeStrategy ? (
         <>
-          <LedgerSection
+          <PaneRow>
+          <Pane
             title={<>Trades using {activeStrategy.name}</>}
             action={
               <Link
@@ -188,9 +196,9 @@ export default async function StrategiesPage({
             }
           >
             <StrategyTradeList trades={strategyTrades?.trades ?? []} />
-          </LedgerSection>
+          </Pane>
 
-          <LedgerSection
+          <Pane
             title={<>Plan rules for {activeStrategy.name}</>}
             description={
               <>
@@ -200,7 +208,7 @@ export default async function StrategiesPage({
               </>
             }
           >
-            <Panel className="max-w-3xl">
+            <Panel>
               <RuleManager
                 key={activeStrategy.id}
                 strategyId={activeStrategy.id}
@@ -213,21 +221,23 @@ export default async function StrategiesPage({
                 }))}
               />
             </Panel>
-          </LedgerSection>
+          </Pane>
+          </PaneRow>
 
-          <LedgerSection
+          <Pane
             title={<>Custom fields for {activeStrategy.name}</>}
-            description="              These fields only show up on the trade form for trades tagged with this strategy."
+            description="These fields only show up on the trade form for trades tagged with this strategy."
           >
             <div>
               <FieldManager entityType="trade" strategyId={activeStrategy.id} initialFields={strategyFields} />
             </div>
-          </LedgerSection>
+          </Pane>
+          {scorecardPane}
         </>
       ) : (
-        <LedgerSection title="Manage strategies" description="Add, rename or remove the strategies you tag trades with.">
+        <Pane title="Manage strategies" description="Add, rename or remove the strategies you tag trades with.">
           <StrategyManager initialStrategies={strategies} />
-        </LedgerSection>
+        </Pane>
       )}
     </Page>
   );

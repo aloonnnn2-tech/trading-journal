@@ -1,6 +1,6 @@
 "use client";
 
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane, PaneBody, PaneRow } from "@/components/ui/Pane";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Plus, RefreshCw } from "lucide-react";
@@ -149,7 +149,7 @@ export function CommissionManager({
 
   if (view.kind === "add") {
     return (
-      <AddFees
+      <PaneBody><AddFees
         onCancel={() => setView({ kind: "list" })}
         onCreateOwn={() => setView({ kind: "form", editing: null, initial: BLANK_FORM, title: "Create my own fee" })}
         onPickTemplate={(tpl) =>
@@ -167,13 +167,13 @@ export function CommissionManager({
             }),
           })
         }
-      />
+      /></PaneBody>
     );
   }
 
   if (view.kind === "form") {
     return (
-      <FeeEditor
+      <PaneBody><FeeEditor
         key={view.editing?.id ?? view.initial.preset_id ?? "new"}
         initial={view.initial}
         title={view.title}
@@ -182,20 +182,20 @@ export function CommissionManager({
         error={formError}
         onSave={save}
         onCancel={() => setView(view.editing ? { kind: "list" } : { kind: "add" })}
-      />
+      /></PaneBody>
     );
   }
 
   return (
-    <>
-      <LedgerSection
+    <PaneRow columns="main" className="flex-1">
+      <Pane
         title="Your fees"
         action={
         <button
           type="button"
           data-tour-id="commissions-add"
           onClick={() => setView({ kind: "add" })}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:brightness-110 dark:text-zinc-950"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1 text-[13px] font-medium text-white hover:brightness-110 dark:text-zinc-950"
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} /> Add fees
         </button>
@@ -212,11 +212,12 @@ export function CommissionManager({
         onMove={move}
         onEdit={(rule) => setView({ kind: "form", editing: rule, initial: formFromRule(rule), title: `Edit "${rule.name}"` })}
       />
-      </LedgerSection>
+      </Pane>
 
+      <div className="panes flex min-w-0 flex-col">
       <MonthlyCosts initial={monthlyCosts} takenCounts={takenCounts} />
 
-      <LedgerSection
+      <Pane
         title="Trades you logged before"
         description="Changing fees only affects new and edited trades. Apply them to your older trades too?"
       >
@@ -230,7 +231,8 @@ export function CommissionManager({
           <RefreshCw className={`h-4 w-4 ${recalc === "running" ? "animate-spin" : ""}`} />
           {recalc === "running" ? "Updating…" : "Update old trades"}
         </button>
-      </LedgerSection>
-    </>
+      </Pane>
+      </div>
+    </PaneRow>
   );
 }

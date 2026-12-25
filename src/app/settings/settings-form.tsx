@@ -1,6 +1,6 @@
 "use client";
 
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane, PaneRow } from "@/components/ui/Pane";
 import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/Switch";
@@ -33,7 +33,7 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
   const unavailable = !saveable ? "This setting will be available shortly. Until then the default applies." : null;
 
   return (
-    <div className="flex flex-col gap-8">
+    <PaneRow columns="three" className="flex-1">
       <Group title="Display">
         <Row
           title="Theme"
@@ -99,7 +99,7 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
           note={unavailable}
         />
       </Group>
-    </div>
+    </PaneRow>
   );
 }
 
@@ -147,9 +147,9 @@ function TradeSummaryRow({ initial }: { initial: boolean | null }) {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <LedgerSection title={title}>
-      <div className="flex max-w-3xl flex-col divide-y divide-zinc-200 dark:divide-subtle">{children}</div>
-    </LedgerSection>
+    <Pane title={title}>
+      <div className="flex flex-col divide-y divide-zinc-200 dark:divide-subtle">{children}</div>
+    </Pane>
   );
 }
 

@@ -1,5 +1,5 @@
 import { Page } from "@/components/ui/Page";
-import { LedgerSection } from "@/components/ui/Ledger";
+import { Pane } from "@/components/ui/Pane";
 import { Suspense } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
@@ -27,14 +27,14 @@ export default async function ReportsPage({
   if (!isPaidUser(settings)) {
     return (
       <Page title="Reports" tourId="tour-reports" description="Your month as a document you can keep or share.">
-        <LedgerSection title="This is a paid-plan feature">
+        <Pane title="This is a paid-plan feature">
           <p className="max-w-2xl text-sm text-zinc-500">
             A printable performance report for any period: headline figures, best and worst
             strategy, most frequent mistake, best and worst trade, and your risk profile. Every
             number computed by the app from your own trades. No API key needed.
           </p>
           <SeePlansButton feature="reports" />
-        </LedgerSection>
+        </Pane>
       </Page>
     );
   }

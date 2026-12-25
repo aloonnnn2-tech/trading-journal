@@ -105,8 +105,8 @@ function Visual({ kind }: { kind: TourVisual }) {
           <ProductShotFrame
             src="/screenshots/plan.png"
             alt="The Plan Adherence panel on a closed trade: the Opening Range Breakout strategy scored 4 of 5, with the risk rule marked broken because 1.6 percent was risked against a 1 percent limit."
-            width={1992}
-            height={741}
+            width={1932}
+            height={702}
             sizes={SHOT_SIZES}
           />
           {/* Cropped to its first rows with a fade. Whole, this tab stood
@@ -116,8 +116,8 @@ function Visual({ kind }: { kind: TourVisual }) {
             <ProductShotFrame
               src="/screenshots/mistakes.png"
               alt="The Mistakes panel: recurring errors across 324 closed trades, each showing expectancy with that mistake against every other trade."
-              width={1992}
-              height={1230}
+              width={1932}
+              height={1908}
               sizes={SHOT_SIZES}
             />
           </div>
@@ -129,8 +129,8 @@ function Visual({ kind }: { kind: TourVisual }) {
         <ProductShotFrame
           src="/screenshots/excursion.png"
           alt="The MAE and MFE panel: average adverse excursion of −2.45 percent and average favourable excursion of +3.47 percent across 141 measured trades, then the same figures for winners alone."
-          width={1992}
-          height={1260}
+          width={1932}
+          height={951}
           sizes={SHOT_SIZES}
           caption={DEMO_CAPTION}
         />
@@ -140,8 +140,8 @@ function Visual({ kind }: { kind: TourVisual }) {
         <ProductShotFrame
           src="/screenshots/edge.png"
           alt="The Find My Edge panel: strongest edges on the left ranked by expectancy in R, biggest leaks on the right. Each row shows the trade count and total R behind the figure."
-          width={3732}
-          height={1293}
+          width={3876}
+          height={1350}
           sizes={SHOT_SIZES}
           caption={DEMO_CAPTION}
         />

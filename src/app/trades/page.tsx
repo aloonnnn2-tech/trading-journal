@@ -1,3 +1,4 @@
+import { PaneBody } from "@/components/ui/Pane";
 import { Page } from "@/components/ui/Page";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -120,7 +121,20 @@ export default async function TradesPage({
   return (
     <Page
       title="Trades"
-      className="!gap-6"
+      tabs={
+        <nav aria-label="Status" className="flex w-full gap-5 overflow-x-auto [scrollbar-width:none] sm:w-auto">
+        <StatusTab href={buildHref({ status: undefined, page: "1" })} label="All" count={counts.all} active={!status} />
+        <StatusTab href={buildHref({ status: "pending", page: "1" })} label="Pending" count={counts.pending} active={status === "pending"} />
+        <StatusTab href={buildHref({ status: "open", page: "1" })} label="Open" count={counts.open} active={status === "open"} />
+        <StatusTab href={buildHref({ status: "closed", page: "1" })} label="Closed" count={counts.closed} active={status === "closed"} />
+        {/* Only once there is one. A tab reading "Expired 0" on every account
+            that has never placed a day order is a permanent piece of clutter
+            explaining a feature most people will not use. */}
+        {counts.expired > 0 && (
+          <StatusTab href={buildHref({ status: "expired", page: "1" })} label="Expired" count={counts.expired} active={status === "expired"} />
+        )}
+      </nav>
+      }
       action={
         // Phones add trades, import and export from the tab bar instead.
         <div className="hidden items-center gap-2 sm:flex">
@@ -139,21 +153,14 @@ export default async function TradesPage({
       }
     >
       {/* Phase 4D: an empty journal says how to start it. */}
-      {counts.all === 0 && <ImportFirstTrade accountBalance={accountBalance} />}
+      {counts.all === 0 && (
+        <PaneBody>
+          <ImportFirstTrade accountBalance={accountBalance} />
+        </PaneBody>
+      )}
 
-      <nav aria-label="Status" className="flex gap-5 overflow-x-auto border-b border-zinc-200 dark:border-subtle">
-        <StatusTab href={buildHref({ status: undefined, page: "1" })} label="All" count={counts.all} active={!status} />
-        <StatusTab href={buildHref({ status: "pending", page: "1" })} label="Pending" count={counts.pending} active={status === "pending"} />
-        <StatusTab href={buildHref({ status: "open", page: "1" })} label="Open" count={counts.open} active={status === "open"} />
-        <StatusTab href={buildHref({ status: "closed", page: "1" })} label="Closed" count={counts.closed} active={status === "closed"} />
-        {/* Only once there is one. A tab reading "Expired 0" on every account
-            that has never placed a day order is a permanent piece of clutter
-            explaining a feature most people will not use. */}
-        {counts.expired > 0 && (
-          <StatusTab href={buildHref({ status: "expired", page: "1" })} label="Expired" count={counts.expired} active={status === "expired"} />
-        )}
-      </nav>
 
+      <PaneBody className="flex flex-col gap-4 !py-3">
       <TradeFilters
         params={params}
         status={status}
@@ -166,11 +173,14 @@ export default async function TradesPage({
 
       {/* Phase 4B: the filtered closed trades at a glance, across all pages. */}
       {summaryTrades && <SummaryStrip figures={buildSummaryFigures(summaryTrades)} />}
+      </PaneBody>
 
       {/* Rows open the trade side panel (Phase 4A) -- see trade-list.tsx. */}
+      <div className="flex flex-col">
       <TradeList trades={trades} stratNamesByTradeId={stratNamesByTradeId} />
+      </div>
 
-      <div className="flex items-center justify-between text-sm text-zinc-500">
+      <div className="flex items-center justify-between px-4 py-3 text-sm text-zinc-500 sm:px-5">
         <span>
           {total === 0 ? "No trades" : `Showing ${(page - 1) * PAGE_SIZE + 1}-${Math.min(page * PAGE_SIZE, total)} of ${total}`}
         </span>
@@ -222,7 +232,7 @@ function StatusTab({
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
-      className={`relative -mb-px whitespace-nowrap border-b-2 pb-2.5 text-sm ${
+      className={`relative -mb-px flex h-10 items-center gap-1.5 whitespace-nowrap border-b-2 text-[13px] sm:h-12 ${
         active
           ? "border-zinc-900 font-medium text-zinc-900 dark:border-zinc-100 dark:text-zinc-50"
           : "border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
