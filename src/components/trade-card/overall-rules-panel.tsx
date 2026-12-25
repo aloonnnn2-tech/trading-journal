@@ -33,7 +33,7 @@ export function OverallRulesPanel({
     <Pane
       data-shot="overall-rules"
       title="Your rules"
-      description={
+      action={
         t.score !== null && (
           <span className="text-sm tabular-nums text-zinc-600 dark:text-zinc-400">
             Kept {t.followed}/{t.followed + t.broken}

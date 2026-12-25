@@ -88,6 +88,8 @@ test("a closed trade logged from Quick trade counts everywhere, with no moved st
   // The empty state's own sentence mentions "moved stops", so the check is
   // that the page counted the trade and found nothing, not that the words
   // are absent.
+  // The count is in the pane's explanation, behind its (i).
+  await page.locator('[data-shot="mistakes"]').getByRole("button", { name: "What is this?" }).click();
   await expect(page.getByText("Recurring errors across your 1 closed trade.", { exact: false })).toBeVisible();
   await expect(page.getByText(/No mistakes found yet/)).toBeVisible();
 });

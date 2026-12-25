@@ -69,14 +69,15 @@ export default async function DashboardPage() {
     // The key figures across the top, then the widgets as panes.
     <Page
       title="Dashboard"
+      dayStrip={false}
       tabs={<p className="hidden text-[13px] text-zinc-500 sm:block dark:text-zinc-400">{dateLabel}</p>}
       action={<QuickTradeButton accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />}
     >
       <section aria-labelledby="key-figures" className="px-4 py-4 sm:px-5">
         <TrackPageView event="dashboard_viewed" />
         <h2 id="key-figures" className="sr-only">Key figures</h2>
-        <div className="grid grid-cols-2 items-start gap-x-6 gap-y-5 sm:grid-cols-4 lg:grid-cols-[17rem_13rem_repeat(4,minmax(0,1fr))] lg:gap-x-10">
-          <div className="col-span-2 min-w-0 lg:col-span-1">
+        <div className="grid grid-cols-2 items-start gap-x-6 gap-y-5 sm:grid-cols-4 xl:grid-cols-[16rem_12rem_repeat(4,minmax(0,1fr))] xl:gap-x-7">
+          <div className="col-span-2 min-w-0 xl:col-span-1">
             <p className="flex items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
               Net P/L
               <InfoTip text="Everything your trades have made or lost so far, including shares already sold from positions that are still open." />
@@ -86,7 +87,7 @@ export default async function DashboardPage() {
               <Num signed>{formatMoney(todayPL, { sign: "always" })}</Num> today
             </p>
           </div>
-          <div className="col-span-2 lg:col-span-1">
+          <div className="col-span-2 xl:col-span-1">
             <AccountCashCard initialBalance={accountBalance} initialTransactions={accountTransactions} />
           </div>
           <Fact label="Open trades" value={String(counts.open)} />

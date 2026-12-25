@@ -39,14 +39,6 @@ export default async function EmotionsPage() {
             Which feelings cost you money, whether you trade differently after losses, and what comes before your
             mistakes.
           </p>
-          {report.closedTrades > 0 && (
-              <p className="mt-2 text-xs text-zinc-500">
-                Emotions logged on <Num>{report.loggedTrades}</Num> of{" "}
-                <Num>{report.closedTrades}</Num> closed trades
-                {report.loggedTrades < report.closedTrades && ". The more you log, the more this page can tell you"}.
-                Faded rows rest on fewer than {MIN_SEGMENT_TRADES} trades.
-              </p>
-            )}
         </>
       }
     >
@@ -60,7 +52,7 @@ export default async function EmotionsPage() {
         </Panel>
       ) : (
         <>
-          <PaneRow>
+          <PaneRow columns="wide">
           <Pane title="Results by emotion">
             <PhaseTabs byPhase={report.byPhase} />
             {report.byIntensity.length > 0 && (
@@ -72,6 +64,12 @@ export default async function EmotionsPage() {
                 ))}
               </div>
             )}
+            <p className="text-xs text-zinc-500">
+              Emotions logged on <Num>{report.loggedTrades}</Num> of{" "}
+              <Num>{report.closedTrades}</Num> closed trades
+              {report.loggedTrades < report.closedTrades && ". The more you log, the more this page can tell you"}.
+              Faded rows rest on fewer than {MIN_SEGMENT_TRADES} trades.
+            </p>
           </Pane>
 
           <TiltCard tilt={report.tilt} />

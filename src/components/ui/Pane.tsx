@@ -40,6 +40,8 @@ export function Pane({
 const COLUMNS = {
   /** An odd one out takes the full width. */
   two: "lg:grid-cols-2 lg:[&>:last-child:nth-child(odd)]:col-span-2",
+  /** Two with a wide table in each: side by side only from 1280px. */
+  wide: "xl:grid-cols-2",
   three: "lg:grid-cols-3",
   /** A main pane with a narrower one beside it. */
   main: "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]",

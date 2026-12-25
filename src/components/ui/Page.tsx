@@ -13,6 +13,7 @@ export function Page({
   tabs,
   action,
   tourId,
+  dayStrip = true,
   className = "",
   children,
 }: {
@@ -24,12 +25,14 @@ export function Page({
   action?: ReactNode;
   /** Marks the title for the guided tour. */
   tourId?: string;
+  /** Off on the Dashboard, which has the month's calendar. */
+  dayStrip?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
-      <DayTape />
+      {dayStrip && <DayTape />}
       <PageHeader title={title} description={description} tabs={tabs} action={action} tourId={tourId} />
       {/* A line between panes, drawn once: under each but the last. */}
       <div className="panes flex min-w-0 flex-1 flex-col">{children}</div>
