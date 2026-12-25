@@ -69,7 +69,6 @@ export default async function DashboardPage() {
     // The key figures across the top, then the widgets as panes.
     <Page
       title="Dashboard"
-      dayStrip={false}
       tabs={<p className="hidden text-[13px] text-zinc-500 sm:block dark:text-zinc-400">{dateLabel}</p>}
       action={<QuickTradeButton accountBalance={accountBalance.hasTransactions ? accountBalance.balance : null} />}
     >

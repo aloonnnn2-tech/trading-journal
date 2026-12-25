@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { DayTape } from "@/components/journal/day-tape";
 import { HelpTip } from "@/components/ui/HelpTip";
 
 /**
- * The window every signed-in page is: your last trading days on top, a toolbar
- * with the page's name and buttons, then panes that fill the rest edge to edge
+ * The window every signed-in page is: a toolbar with the page's name and
+ * buttons, then panes that fill the rest edge to edge
  * (Pane, PaneRow). Loose content goes in a PaneBody.
  */
 export function Page({
@@ -13,7 +12,6 @@ export function Page({
   tabs,
   action,
   tourId,
-  dayStrip = true,
   className = "",
   children,
 }: {
@@ -25,14 +23,11 @@ export function Page({
   action?: ReactNode;
   /** Marks the title for the guided tour. */
   tourId?: string;
-  /** Off on the Dashboard, which has the month's calendar. */
-  dayStrip?: boolean;
   className?: string;
   children?: ReactNode;
 }) {
   return (
     <div className={`flex w-full min-w-0 flex-1 flex-col ${className}`}>
-      {dayStrip && <DayTape />}
       <PageHeader title={title} description={description} tabs={tabs} action={action} tourId={tourId} />
       {/* A line between panes, drawn once: under each but the last. */}
       <div className="panes flex min-w-0 flex-1 flex-col">{children}</div>

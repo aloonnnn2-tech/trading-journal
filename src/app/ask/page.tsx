@@ -1,4 +1,3 @@
-import { DayTape } from "@/components/journal/day-tape";
 import { PageHeader } from "@/components/ui/Page";
 import { Pane } from "@/components/ui/Pane";
 import { createClient } from "@/lib/supabase/server";
@@ -77,7 +76,6 @@ export default async function AskPage({
     // Paid: the chat takes the whole window, edge to edge, and pins its
     // composer to the bottom.
     <div className="flex w-full min-w-0 flex-1 flex-col">
-      <DayTape />
       <PageHeader
         title="Ask your journal"
         tourId="ask-header"

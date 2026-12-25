@@ -1,4 +1,3 @@
-import { DayTape } from "@/components/journal/day-tape";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -165,7 +164,6 @@ export default async function TradeDetailPage({
 
   return (
     <div className="flex w-full min-w-0 flex-1 flex-col">
-      <DayTape />
       {/* The entry itself on the left; what the app makes of it on the right. */}
       <div className="pane-row grid min-w-0 flex-1 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
       <div className="min-w-0">

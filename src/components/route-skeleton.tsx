@@ -1,4 +1,3 @@
-import { DayTapeFallback } from "@/components/journal/day-tape-view";
 import type { ReactNode } from "react";
 
 // Building blocks for route loading screens (a page's loading.tsx). Grey
@@ -14,7 +13,6 @@ import type { ReactNode } from "react";
 export function SkeletonPage({ children }: { children: ReactNode }) {
   return (
     <div data-route-loading className="flex w-full flex-1 flex-col">
-      <DayTapeFallback />
       <div className="flex flex-1 flex-col gap-6 px-4 py-3 sm:px-5">{children}</div>
     </div>
   );

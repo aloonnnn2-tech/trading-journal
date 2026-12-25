@@ -55,7 +55,7 @@ Where this section and anything below disagree, this section wins. The rule abov
 - **Analytics is laid out like a printed statement** (24 Dec 2026, "go more extreme"), built from `components/ui/Ledger.tsx`. A full-width black band, black in light mode too, carries the headline figures. Under it, sections are split by a 2px rule with a large title. No cards, no rounded boxes, no washes under chart lines.
 - **The app is a window, not a web page** (25 Dec 2026: "every page looks like a website form ... it doesn't feel like it's part of the app", "it should feel like a trading journal, not a page with text"). This replaces the two entries below for signed-in pages:
   - A side menu with every page in it (icons only from 640 to 1000px, the bottom tab bar on phones), and content that uses the full width. No centred column.
-  - **The day strip** on top of every page but the Dashboard, which has the month's calendar (25 Dec 2026): the last four working weeks, each day coloured by its result. A day opens its trades. Its figures follow the same rule as the Dashboard calendar (`src/lib/journal/day-tape.ts`) and must always match it.
+  - No calendar strip above the pages: Alon had it taken off (25 Dec 2026). The month's calendar is on the Dashboard.
   - A 48px toolbar (`Page`): page name, its views, its buttons.
   - Then panes (`Pane`, `PaneRow`) that touch each other, split by hairlines, each with a thin title bar. Put panes side by side when they are short; never a title in the margin with text beside it.
   - Explanations wait behind an (i) in the title bar (`HelpTip`) instead of sitting on the page as text. A result (a score, a count, "kept 4 of 5") is never put there. Lists of comparable things are tables, one line each.
