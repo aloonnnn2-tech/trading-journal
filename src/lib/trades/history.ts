@@ -74,6 +74,14 @@ export async function restoreTradeVersion(
   const assumedNoSales = !Object.prototype.hasOwnProperty.call(rest, "partial_exits");
   if (assumedNoSales) (rest as { partial_exits?: unknown }).partial_exits = [];
 
+  // The same for lots (0084): a version from before them must not keep today's
+  // lots next to its own share count. Asked first, because before 0084 the
+  // column can't be written.
+  if (!Object.prototype.hasOwnProperty.call(rest, "lots")) {
+    const { data: now } = await supabase.from("trades").select("lots").eq("id", tradeId).maybeSingle();
+    if ((now as { lots?: number | null } | null)?.lots != null) Object.assign(rest, { lots: null, contract_size: null });
+  }
+
   // Re-derive P&L from the restored values instead of trusting the snapshot's
   // stored dollar_pl. A snapshot taken before commissions existed carries a
   // *gross* dollar_pl and no commission key at all -- writing that back

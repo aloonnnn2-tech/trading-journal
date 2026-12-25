@@ -54,11 +54,11 @@ test("opens at ten closed trades and names the setup, the mistake and the rules"
   await addTrade(page, {});
   await page.goto("/dashboard");
   await expect(page.getByText(/of 10 closed trades logged/)).toBeHidden();
-  // The link stays until the report is opened. Remembering that needs 0084.
+  // The link stays until the report is opened. Remembering that needs 0085.
   const remembers = await seenColumnExists();
   if (remembers) await page.getByText("Your pattern report is ready.").getByRole("link", { name: "Open it" }).click();
   else {
-    test.info().annotations.push({ type: "skipped check", description: "0084 not applied: ready link" });
+    test.info().annotations.push({ type: "skipped check", description: "0085 not applied: ready link" });
     await page.goto("/insights");
   }
   const report = page.locator('[data-shot="patterns"]');

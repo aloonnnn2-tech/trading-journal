@@ -66,6 +66,8 @@ export const coreFieldsSchema = z
     stop_loss: nullableFiniteNumber,
     take_profit: nullableFiniteNumber,
     shares: nullableFiniteNumber,
+    lots: nullableFiniteNumber.refine((n) => n == null || n >= 0, { message: "can't be negative" }),
+    contract_size: nullableFiniteNumber.refine((n) => n == null || n > 0, { message: "must be more than 0" }),
     position_size: nullableFiniteNumber,
     dollar_amount: nullableFiniteNumber,
     risk_amount: nullableFiniteNumber,

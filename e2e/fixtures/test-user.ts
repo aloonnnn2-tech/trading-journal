@@ -209,7 +209,7 @@ export async function getUserTickers(id: string): Promise<string[]> {
   return (data ?? []).map((r) => r.ticker as string).sort();
 }
 
-/** Whether migration 0084 is applied to the DEV project. */
+/** Whether migration 0085 is applied to the DEV project. */
 export async function seenColumnExists(): Promise<boolean> {
   const { error } = await admin.from("user_settings").select("pattern_report_seen_at").limit(1);
   return !error;
@@ -222,7 +222,7 @@ export interface StoredTrade {
   dollar_pl: number | null;
   r_multiple: number | null;
   custom_fields: Record<string, unknown>;
-  /** Missing until migration 0084 is applied. */
+  /** Missing until migration 0085 is applied. */
   rules_followed?: boolean | null;
   trade_strategies: { strategy_id: string; strategies: { name: string } }[];
 }
@@ -234,7 +234,7 @@ export async function getTrades(id: string): Promise<StoredTrade[]> {
   return (data ?? []) as unknown as StoredTrade[];
 }
 
-/** Whether migration 0084's daily_reviews is applied to the DEV project. */
+/** Whether migration 0085's daily_reviews is applied to the DEV project. */
 export async function dailyReviewsTableExists(): Promise<boolean> {
   const { error } = await admin.from("daily_reviews").select("id").limit(1);
   return !error;

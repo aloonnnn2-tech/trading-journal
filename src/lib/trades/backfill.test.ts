@@ -8,13 +8,21 @@ describe("rows in a screenshot batch", () => {
     expect(countsTowardReport(closed)).toBe(true);
     expect(countsTowardReport({ ...closed, exit_date: "" })).toBe(false);
     expect(countsTowardReport({ ...closed, status: "open" })).toBe(false);
+    expect(countsTowardReport({ ...closed, exit_price: "" })).toBe(false);
+  });
+
+  it("says a pair with no dollar in it can't count, and asks for lots by name", () => {
+    expect(countsTowardReport({ ...closed, ticker: "USDJPY" })).toBe(true);
+    expect(countsTowardReport({ ...closed, ticker: "EURUSD" })).toBe(true);
+    expect(missingForReport({ ...closed, ticker: "EURGBP" })).toMatch(/isn't priced in dollars/);
+    expect(missingForReport({ ...closed, ticker: "EURUSD", shares: "" })).toMatch(/Add the lots/);
   });
 
   it("names what a closed trade is missing, and nothing for an open one", () => {
     expect(missingForReport(closed)).toBeNull();
     expect(missingForReport({ ticker: "AAPL", status: "open" })).toBeNull();
     expect(missingForReport({ ...closed, exit_date: "", exit_price: "" })).toMatch(/exit price and exit date.*won't count/);
-    expect(missingForReport({ ...closed, shares: "" })).toMatch(/number of shares.*no profit or loss/);
+    expect(missingForReport({ ...closed, shares: "" })).toMatch(/number of shares.*won't count/);
   });
 
   it("refuses an exit before the entry", () => {

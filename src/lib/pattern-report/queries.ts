@@ -8,7 +8,7 @@ import { REPORT_TRADES } from "@/lib/trades/backfill";
 import { buildPatternReport, type PatternReport, type ReportTrade } from "./report";
 
 // Loads what the pattern report reads. Same trades as every other statistic
-// (closed, with an exit date, not investments), minus the demo ones: a report
+// (closed, with an exit date and a P/L, not investments), minus the demo ones: a report
 // about somebody else's sample trades would not be the user's pattern.
 
 /** How long the page waits for prices behind moving-average rules. */
@@ -35,6 +35,8 @@ function fetchClosed(supabase: SupabaseClient, columns: string): Promise<Row[]> 
         .select(columns)
         .eq("status", "closed")
         .not("exit_date", "is", null)
+        // No P/L yet is not a loss: left out, as everywhere else.
+        .not("dollar_pl", "is", null)
         .neq("mode", "investment")
         .order("exit_date", { ascending: true })
         .order("id", { ascending: true })
@@ -109,7 +111,7 @@ export async function getPatternReport(supabase: SupabaseClient, userId: string)
 }
 
 /** When the user first opened an unlocked report; null when not yet; undefined
- *  when it can't be known (0084 isn't applied, or the read failed). */
+ *  when it can't be known (0085 isn't applied, or the read failed). */
 export async function getPatternReportSeenAt(
   supabase: SupabaseClient,
   userId: string,
@@ -126,7 +128,7 @@ export async function getPatternReportSeenAt(
   return (data?.pattern_report_seen_at as string | null | undefined) ?? null;
 }
 
-/** Records the first opening only. False when 0084 isn't applied. */
+/** Records the first opening only. False when 0085 isn't applied. */
 export async function markPatternReportSeen(supabase: SupabaseClient, userId: string): Promise<boolean> {
   const { error } = await supabase
     .from("user_settings")

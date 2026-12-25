@@ -42,7 +42,7 @@ export async function POST(request: Request) {
     await saveDailyReview(await createClient(), userId, parsed.data);
   } catch (error) {
     if (isMissingTableError(error)) {
-      return NextResponse.json({ error: "Not available yet (migration 0084)." }, { status: 503 });
+      return NextResponse.json({ error: "Not available yet (migration 0085)." }, { status: 503 });
     }
     const full = rowLimitResponse(error);
     if (full) return full;

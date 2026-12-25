@@ -1,5 +1,6 @@
 import type { FieldDefinition } from "@/lib/fields/types";
 import { computeDerivedFields } from "./compute";
+import { settleLots } from "./lots";
 import { resultForClosedTrade } from "./result";
 import {
   EDITABLE_CORE_FIELDS,
@@ -26,6 +27,8 @@ const NUMERIC_CORE_FIELDS = new Set([
   "stop_loss",
   "take_profit",
   "shares",
+  "lots",
+  "contract_size",
   "position_size",
   "dollar_amount",
   "risk_amount",
@@ -154,6 +157,10 @@ export function buildRowFromMapping(
     else core[target] = value;
   }
 
+  // Only a mapped lots column makes a row a lot-sized one: a plain quantity
+  // stays the units it always was.
+  if (core.lots != null) Object.assign(core, settleLots({}, core));
+
   if (!core.ticker) errors.push("missing ticker");
 
   return { core, custom_fields, error: errors.length > 0 ? errors.join("; ") : null };
@@ -216,6 +223,8 @@ export function withDerivedFields(
     stop_loss: (core.stop_loss as number) ?? null,
     take_profit: (core.take_profit as number) ?? null,
     shares: (core.shares as number) ?? null,
+    ticker: (core.ticker as string) ?? "",
+    lots: (core.lots as number) ?? null,
     risk_amount: (core.risk_amount as number) ?? null,
     direction: (core.direction as TradeDirection) ?? null,
     commission,

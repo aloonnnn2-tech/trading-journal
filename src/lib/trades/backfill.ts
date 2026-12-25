@@ -1,5 +1,6 @@
 import type { ParseResult } from "@/lib/ocr/types";
-import type { FormValues } from "./screenshot-form";
+import { pricedInUsd } from "./lots";
+import { sizedInLots, type FormValues } from "./screenshot-form";
 
 // The rules behind importing several screenshots at once: what to flag on a
 // row before it is saved. Flags inform; only blockedReason stops a save.
@@ -12,26 +13,30 @@ export const REPORT_TRADES = 10;
 
 /**
  * Whether a row, once saved, counts toward the pattern report: the same
- * trades every statistic in the app counts, closed ones with an exit date.
+ * trades every statistic in the app counts, closed ones with an exit date and
+ * a profit or loss.
  */
 export function countsTowardReport(values: FormValues): boolean {
-  return values.status === "closed" && Boolean(values.exit_date);
+  return values.status === "closed" && missingForReport(values) === null;
 }
 
-/** What a closed row is still missing, in words; null when nothing. */
+/** Why a closed row won't count yet, in words; null when it will. */
 export function missingForReport(values: FormValues): string | null {
   if (values.status !== "closed") return null;
   const missing = [
     !values.entry_price && "entry price",
     !values.exit_price && "exit price",
     !values.exit_date && "exit date",
-    !values.shares && "number of shares",
+    !values.shares && (sizedInLots(values) ? "lots" : "number of shares"),
   ].filter((v): v is string => Boolean(v));
-  if (missing.length === 0) return null;
-  const list = missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(", ")} and ${missing.at(-1)}`;
-  return values.exit_date
-    ? `Without the ${list} this trade has no profit or loss.`
-    : `Add the ${list}. Without an exit date this trade won't count toward your report yet.`;
+  if (missing.length > 0) {
+    const list = missing.length === 1 ? missing[0] : `${missing.slice(0, -1).join(", ")} and ${missing.at(-1)}`;
+    return `Add the ${list}, or this trade won't count toward your report.`;
+  }
+  // No exchange rate to turn it into dollars, so it has no P/L (./lots.ts).
+  return pricedInUsd(values.ticker) || values.ticker.toUpperCase().startsWith("USD")
+    ? null
+    : "This pair isn't priced in dollars, so it has no profit or loss and won't count toward your report.";
 }
 
 /** Something that makes the row wrong rather than incomplete. */

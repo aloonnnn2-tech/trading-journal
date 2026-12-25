@@ -3,7 +3,7 @@
 import type { ParseResult } from "@/lib/ocr/types";
 import { shouldAutofill } from "@/lib/ocr/types";
 import { ConfidenceBadge } from "@/components/ocr/ConfidenceBadge";
-import { ORDER_TYPE_OPTIONS, REQUIRED, toInput, type FieldDef, type FormValues } from "@/lib/trades/screenshot-form";
+import { ORDER_TYPE_OPTIONS, REQUIRED, sizedInLots, toInput, type FieldDef, type FormValues } from "@/lib/trades/screenshot-form";
 
 export const inputClass =
   "w-full border px-3 py-2 text-sm text-zinc-900 dark:text-zinc-100 outline-none field rounded-md";
@@ -12,7 +12,7 @@ const labelClass = "mb-1 flex items-center text-xs font-medium text-zinc-500";
 /** One field of a trade read from a screenshot: the value, how sure the
  *  reader was, and a suggestion when it wasn't sure enough to fill it in. */
 export function ScreenshotField({
-  field: { key, label, type },
+  field: { key, label: plainLabel, type },
   id,
   values,
   result,
@@ -25,6 +25,7 @@ export function ScreenshotField({
   result: ParseResult | null;
   onChange: (key: string, value: string) => void;
 }) {
+  const label = key === "shares" && sizedInLots(values) ? "Lots" : plainLabel;
   const detected = result?.core?.[key];
   const value = values[key] ?? "";
 

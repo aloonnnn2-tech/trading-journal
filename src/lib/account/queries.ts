@@ -9,6 +9,7 @@ interface CommittedRow {
   mode: string;
   entry_price: number | null;
   shares: number | null;
+  lots?: number | null;
   position_size: number | null;
   custom_fields: Record<string, unknown> | null;
   direction: TradeDirection | null;
@@ -59,8 +60,18 @@ const isMissingTable = (error: { code?: string }) =>
 // user explicitly allocated to the trade); falls back to entry_price * shares
 // (same basis dollar_pl is computed from) when position_size was never set,
 // e.g. for trades logged before this field existed or via CSV import.
-function costOf(trade: { position_size: number | null; entry_price: number | null; shares: number | null }): number {
+//
+// A trade sized in lots is on margin: entry x units is its full value (0.05
+// lots of EURUSD is about $5,800), not cash tied up. It counts only the margin
+// the user entered, which position_size holds. Mirrored in dashboard_stats (0084).
+function costOf(trade: {
+  position_size: number | null;
+  entry_price: number | null;
+  shares: number | null;
+  lots?: number | null;
+}): number {
   if (trade.position_size != null) return Number(trade.position_size);
+  if (trade.lots != null) return 0;
   if (trade.entry_price != null && trade.shares != null) {
     return Number(trade.entry_price) * Number(trade.shares);
   }
@@ -105,6 +116,7 @@ export async function getAccountBalance(supabase: SupabaseClient): Promise<Accou
   // the single worst number in the app to get wrong, since risk % is
   // worked out from it. The `.order("id")` on each keeps offset pagination
   // deterministic.
+  const COMMITTED = "mode, entry_price, shares, position_size, custom_fields, direction";
   const loadCommitted = (columns: string) =>
     fetchAllRows<CommittedRow>((from, to) =>
       // A runtime column list: the client can't type it, so it is cast once here.
@@ -150,12 +162,16 @@ export async function getAccountBalance(supabase: SupabaseClient): Promise<Accou
     // overstate what's
     // actually free by however much was sitting in pending orders.
     // partial_exits (0079) when it exists; before that, no trade has sales.
-    loadCommitted("mode, entry_price, shares, position_size, custom_fields, direction, partial_exits").catch(
-      (error: unknown) => {
+    // lots (0084) the same way.
+    loadCommitted(`${COMMITTED}, partial_exits, lots`)
+      .catch((error: unknown) => {
         if (!isMissingColumnError(error)) throw error;
-        return loadCommitted("mode, entry_price, shares, position_size, custom_fields, direction");
-      },
-    ),
+        return loadCommitted(`${COMMITTED}, partial_exits`);
+      })
+      .catch((error: unknown) => {
+        if (!isMissingColumnError(error)) throw error;
+        return loadCommitted(COMMITTED);
+      }),
   ]);
 
   if (txRows === null) {

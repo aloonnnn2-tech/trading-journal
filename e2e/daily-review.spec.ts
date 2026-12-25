@@ -15,7 +15,7 @@ const FIXTURE = path.join(process.cwd(), "scripts/ocr-eval/fixtures/stocks/Tradi
 let users: TestUser[];
 test.beforeAll(async () => {
   test.skip(!session, "the US market is open or shut for the day: set DAILY_REVIEW_NOW");
-  test.skip(!(await dailyReviewsTableExists()), "migration 0084 is not applied");
+  test.skip(!(await dailyReviewsTableExists()), "migration 0085 is not applied");
   users = await Promise.all([createTestUser(), createTestUser()]);
 });
 test.afterAll(async () => {

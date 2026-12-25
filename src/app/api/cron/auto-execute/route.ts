@@ -123,6 +123,8 @@ export async function POST(request: Request) {
   // Partial sells (0079): a stop or target after some sales closes only the
   // shares left, and the P&L must count the sales.
   const PARTIAL_COLUMNS = `${LEVEL_COLUMNS}, partial_exits`;
+  // Lots (0084): P/L and fees of a forex or gold trade depend on them.
+  const LOT_COLUMNS = `${PARTIAL_COLUMNS}, lots`;
 
   const loadTrades = (columns: string) =>
     fetchAllRows<WatchedTrade>((from, to) =>
@@ -141,7 +143,7 @@ export async function POST(request: Request) {
   // Fullest column list first, then one migration fewer at a time, so a
   // pending 0056 doesn't also cost the order-type columns of 0039.
   let data: WatchedTrade[] | null = null;
-  for (const columns of [PARTIAL_COLUMNS, LEVEL_COLUMNS, FEE_COLUMNS, ORDER_COLUMNS, LEGACY_COLUMNS]) {
+  for (const columns of [LOT_COLUMNS, PARTIAL_COLUMNS, LEVEL_COLUMNS, FEE_COLUMNS, ORDER_COLUMNS, LEGACY_COLUMNS]) {
     try {
       data = await loadTrades(columns);
       break;
@@ -337,6 +339,8 @@ export async function POST(request: Request) {
               entry_price: merged.entry_price,
               exit_price: merged.exit_price,
               shares: merged.shares,
+              ticker: merged.ticker,
+              lots: merged.lots,
               order_type: merged.order_type,
               commission_rule_id: (merged as { commission_rule_id?: string | null }).commission_rule_id ?? null,
               partial_exits: merged.partial_exits,

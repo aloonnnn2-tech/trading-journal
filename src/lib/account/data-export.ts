@@ -58,7 +58,7 @@ export const EXPORT_SECTIONS: ExportSection[] = [
     }),
   },
   {
-    // Read leniently: the table arrives with 0084, applied by hand.
+    // Read leniently: the table arrives with 0085, applied by hand.
     name: "daily_reviews",
     rows: (ctx) => own("daily_reviews")(ctx).catch((err: unknown) => {
       if (isMissingTableError(err)) return [];

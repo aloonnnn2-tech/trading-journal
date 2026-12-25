@@ -24,7 +24,8 @@ it("says how many are logged and how many to go", () => {
 });
 
 it("explains what isn't counted, and says nothing when there's nothing to explain", () => {
-  expect(progressNote({ open: 0, hasDemo: false })).toBeNull();
-  expect(progressNote({ open: 1, hasDemo: false })).toBe("1 open trade will count once it closes.");
-  expect(progressNote({ open: 2, hasDemo: true })).toBe("2 open trades will count once they close. Demo trades don't count.");
+  expect(progressNote({ open: 0, leftOut: 0, hasDemo: false })).toBeNull();
+  expect(progressNote({ open: 1, leftOut: 0, hasDemo: false })).toBe("1 open trade will count once it closes.");
+  expect(progressNote({ open: 2, leftOut: 0, hasDemo: true })).toBe("2 open trades will count once they close. Demo trades don't count.");
+  expect(progressNote({ open: 0, leftOut: 3, hasDemo: false })).toMatch(/^3 closed trades don't count yet/);
 });

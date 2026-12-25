@@ -5,7 +5,7 @@ import { Page } from "@/components/ui/Page";
 import { countOf } from "@/lib/format/count";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
-import { getInsights } from "@/lib/insights/queries";
+import { countTradesWithoutPL, getInsights } from "@/lib/insights/queries";
 import { getMistakeReport } from "@/lib/mistakes/queries";
 import { getEdgeReport } from "@/lib/edge/queries";
 import { isPaidUser } from "@/lib/settings/plan";
@@ -27,8 +27,9 @@ export default async function InsightsPage() {
   // will render an upsell card instead.
   const paid = isPaidUser(settings);
 
-  const [insights, mistakes, edge] = await Promise.all([
+  const [insights, withoutPL, mistakes, edge] = await Promise.all([
     getInsights(supabase, settings.timezone),
+    countTradesWithoutPL(supabase),
     // Degrades to an empty report rather than taking the page down: it reads
     // strategy_rules (0033) and the Mistakes field (0034), either of which may
     // not be applied yet on a given environment.
@@ -52,6 +53,11 @@ export default async function InsightsPage() {
         <PatternReport supabase={supabase} userId={userId} />
       </Suspense>
 
+      {withoutPL > 0 && (
+        <Panel className="text-sm text-zinc-500" data-testid="without-pl">
+          {countOf(withoutPL, "closed trade")} left out because {withoutPL === 1 ? "it has" : "they have"} no P/L yet. Add the prices and size to count {withoutPL === 1 ? "it" : "them"}.
+        </Panel>
+      )}
       {insights.length === 0 ? (
         <Panel className="text-sm text-zinc-500">No group of trades wins clearly more or less often than your average yet. Each group needs at least 5 trades.</Panel>
       ) : (

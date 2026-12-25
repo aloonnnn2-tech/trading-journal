@@ -156,7 +156,7 @@ export function PatternReportView({ report, firstTime = false }: { report: Repor
   if (!report.unlocked) {
     return (
       <PaneBody data-tour-id="pattern-report">
-        <ReportProgress progress={{ stage: "counting", closed: report.closedTrades, open: 0, hasDemo: false }} />
+        <ReportProgress progress={{ stage: "counting", closed: report.closedTrades, open: 0, leftOut: 0, hasDemo: false }} />
       </PaneBody>
     );
   }

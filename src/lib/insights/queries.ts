@@ -99,6 +99,10 @@ export async function getInsights(
       // one as a loss (won = dollar_pl > 0) in every by-day/by-tag/by-emotion
       // pattern below.
       .neq("mode", "investment")
+      // No P/L is not a loss: a closed trade missing its size or a price is
+      // left out of the win rates, and the page says how many were
+      // (countTradesWithoutPL).
+      .not("dollar_pl", "is", null)
       .order("exit_date", { ascending: true })
       .order("id", { ascending: true })
       .range(from, to),
@@ -159,4 +163,17 @@ export async function getInsights(
     ...insightsFor("emotion", (label, rate) => `You win ${(rate * 100).toFixed(0)}% of trades entered while feeling "${label}".`),
     ...insightsFor("risk", (label, rate) => `You win ${(rate * 100).toFixed(0)}% of trades with ${label}.`),
   ].sort((a, b) => Math.abs(b.segmentWinRate - b.overallWinRate) - Math.abs(a.segmentWinRate - a.overallWinRate));
+}
+
+/** Closed trades with no P/L, which the patterns above leave out. */
+export async function countTradesWithoutPL(supabase: SupabaseClient): Promise<number> {
+  const { count, error } = await supabase
+    .from("trades")
+    .select("id", { count: "exact", head: true })
+    .eq("status", "closed")
+    .neq("mode", "investment")
+    .not("exit_date", "is", null)
+    .is("dollar_pl", null);
+  if (error) throw error;
+  return count ?? 0;
 }

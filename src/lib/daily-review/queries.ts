@@ -3,7 +3,7 @@ import { log } from "@/lib/observability/log";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { isMissingTableError } from "@/lib/supabase/errors";
 
-// After-close reviews (0084), through the caller's own RLS client.
+// After-close reviews (0085), through the caller's own RLS client.
 
 export const MAX_NOTE = 300;
 
@@ -13,7 +13,7 @@ export interface DailyReviewState {
   hasTrades: boolean;
 }
 
-/** Null when the review can't be offered: 0084 isn't applied, or the read failed. */
+/** Null when the review can't be offered: 0085 isn't applied, or the read failed. */
 export async function getDailyReviewState(supabase: SupabaseClient, date: string): Promise<DailyReviewState | null> {
   // Trade dates are whole days, stored as midnight UTC.
   const start = `${date}T00:00:00Z`;
@@ -48,7 +48,7 @@ export async function saveDailyReview(
   if (error) throw error;
 }
 
-/** The days reviewed in the last 400, for the streak. Empty before 0084. */
+/** The days reviewed in the last 400, for the streak. Empty before 0085. */
 export async function listReviewedDays(supabase: SupabaseClient): Promise<Set<string>> {
   const since = new Date(Date.now() - 400 * 86_400_000).toISOString().slice(0, 10);
   try {

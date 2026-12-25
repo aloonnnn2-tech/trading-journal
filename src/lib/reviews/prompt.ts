@@ -25,7 +25,7 @@ export interface PromptFacts {
   /** ISO string of the account's creation. */
   accountCreatedAt: string | null;
   /** When the pattern report was first opened. Undefined: unknown, because
-   *  0084 isn't applied -- and then a review with either reason couldn't be
+   *  0085 isn't applied -- and then a review with either reason couldn't be
    *  saved either, so nobody is asked. */
   reportSeenAt: string | null | undefined;
   /** Starts of the user's sessions, ISO strings in any order. */

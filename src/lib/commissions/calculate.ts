@@ -1,3 +1,4 @@
+import { feeView, pricedInUsd } from "@/lib/trades/lots";
 import { readPartialExits } from "@/lib/trades/partial-exits";
 import type { CommissionRule, FeeComponent, FeeSide } from "./types";
 
@@ -11,6 +12,9 @@ export interface CommissionTradeInput {
   entry_price: number | null;
   exit_price: number | null;
   shares: number | null;
+  /** Sized in lots: fees are per lot, not per unit (feeView). */
+  ticker?: string | null;
+  lots?: number | null;
   /** For fee lines charged only on some order types. */
   order_type?: string | null;
   /**
@@ -244,8 +248,9 @@ export function feeLines(
  */
 export function computeCommission(
   rule: CommissionRule | null,
-  trade: CommissionTradeInput,
+  input: CommissionTradeInput,
 ): CommissionBreakdown {
+  const trade = feeView(input);
   const none = { entryFee: 0, exitFee: 0, partialFees: 0, total: 0 };
   if (trade.status === "pending") return none;
   const sales = trade.status === "open" || trade.status === "closed" ? readPartialExits(trade.partial_exits) : [];
@@ -298,6 +303,14 @@ export function resolveCommission(
   return computeCommission(rule, trade).total;
 }
 
+/** A price worked out on the per-lot view, put back as a market price. Only
+ *  for pairs priced in dollars; the others get no break-even line. */
+function lotPrice(trade: CommissionTradeInput, solve: (view: CommissionTradeInput) => number | null): number | null {
+  if (!trade.lots || !trade.shares || !pricedInUsd(trade.ticker)) return null;
+  const price = solve(feeView(trade));
+  return price == null ? null : price / Math.abs(trade.shares / trade.lots);
+}
+
 /**
  * The price at which the position actually breaks even once the *full round
  * trip* of fees is paid -- including the exit fee not yet incurred. Buy 1
@@ -317,6 +330,7 @@ export function computeBreakevenPrice(
   trade: CommissionTradeInput,
 ): number | null {
   if (!rule) return null;
+  if (trade.lots) return lotPrice(trade, (view) => computeBreakevenPrice(rule, view));
   const { entry_price: entry, shares } = trade;
   if (entry == null || shares == null) return null;
   if (!Number.isFinite(entry) || !Number.isFinite(shares) || shares === 0) return null;
@@ -358,6 +372,7 @@ export function computeEntryCoverPrice(
   trade: CommissionTradeInput,
 ): number | null {
   if (!rule) return null;
+  if (trade.lots) return lotPrice(trade, (view) => computeEntryCoverPrice(rule, view));
   const { entry_price: entry, shares } = trade;
   if (entry == null || shares == null || !Number.isFinite(entry) || !Number.isFinite(shares) || shares === 0) {
     return null;

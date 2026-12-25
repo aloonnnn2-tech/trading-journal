@@ -1,6 +1,7 @@
 import type { OcrCoreField, ParseResult } from "@/lib/ocr/types";
 import { shouldAutofill } from "@/lib/ocr/types";
 import { deriveBatchedMoneyFields } from "./derive-inputs";
+import { deriveLotMoney, lotInstrument, lotsFromScan, rememberedContractSize } from "./lots";
 import type { EditableCoreField } from "./types";
 
 // The screenshot importer's form: which fields it shows, how a reading fills
@@ -62,6 +63,11 @@ export function missingRequired(values: FormValues): OcrCoreField[] {
   return REQUIRED.filter((k) => !values[k]?.trim());
 }
 
+/** Whether the size is read as lots: forex, gold and silver, unless it's plainly units. */
+export function sizedInLots(values: FormValues): boolean {
+  return lotInstrument(values.ticker) != null && !(Number(values.shares) >= 1000);
+}
+
 export const ORDER_TYPE_OPTIONS: [string, string][] = [
   ["market", "Market"],
   ["limit", "Limit"],
@@ -114,6 +120,20 @@ export function buildCore(
     core[key] = NUMERIC_KEYS.has(key) ? Number(raw) : raw;
   }
   if (core.order_type === "other" && otherOrderType) core.order_type_other = otherOrderType.slice(0, 64);
+
+  // MetaTrader and most forex apps print lots: 0.50 of EURUSD is 50,000
+  // units, not half a unit (./lots.ts).
+  const lots = typeof core.shares === "number" ? lotsFromScan(values.ticker, core.shares) : null;
+  if (lots != null) {
+    delete core.shares;
+    delete core.dollar_amount;
+    core.lots = lots;
+    core.contract_size = rememberedContractSize(values.ticker) ?? lotInstrument(values.ticker)?.contractSize;
+    const blank = {
+      ticker: values.ticker, entry_price: null, stop_loss: null, shares: null, dollar_amount: null, risk_amount: null, risk_percent: null,
+    };
+    Object.assign(core, deriveLotMoney(blank, core, accountBalance));
+  }
 
   // A screenshot showing Entry/Stop/Shares but no explicit Risk Amount
   // (most order tickets don't print one) used to save with Risk Amount

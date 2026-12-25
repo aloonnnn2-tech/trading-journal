@@ -103,9 +103,9 @@ test("a new account imports several screenshots and lands on a journal that has 
   const setups = trades.map((t) => t.trade_strategies.map((l) => l.strategies.name));
   expect(setups).toEqual(Array(4).fill(["Breakout"]));
   expect(new Set(trades.flatMap((t) => t.trade_strategies.map((l) => l.strategy_id))).size).toBe(1);
-  // Before migration 0084 there is no column to keep the answer in.
+  // Before migration 0085 there is no column to keep the answer in.
   if ("rules_followed" in zzb) expect(zzb.rules_followed).toBe(false);
-  else test.info().annotations.push({ type: "migration 0084", description: "not applied: rules answer not checked" });
+  else test.info().annotations.push({ type: "migration 0085", description: "not applied: rules answer not checked" });
 
   // First run is over for good.
   await page.goto("/dashboard");

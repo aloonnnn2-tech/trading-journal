@@ -1,3 +1,4 @@
+import { quoteToUsd } from "./lots";
 import { readPartialExits, salePl } from "./partial-exits";
 import type { TradeCoreFields } from "./types";
 
@@ -42,12 +43,17 @@ export function computeDerivedFields(trade: TradeCoreFields): DerivedFields {
   // price. 100 bought at 50, 40 sold at 60 (+400), the other 60 at 55
   // (+300): +700. With no sales this is exactly the old formula.
   const sales = readPartialExits(trade.partial_exits);
+  // A trade sized in lots may be priced in yen or pounds: each price's move is
+  // turned into dollars at that price. Null (no dollar in the pair): no P/L.
+  // Every other trade is taken as priced in dollars, as always.
+  const usd = (price: number) => (trade.lots != null ? quoteToUsd(trade.ticker, price) : 1);
   let dollar_pl: number | null = null;
-  if (entry_price != null && exit_price != null && shares != null) {
+  const exitRate = exit_price != null ? usd(exit_price) : null;
+  if (entry_price != null && exit_price != null && shares != null && exitRate != null) {
     const sold = sales.reduce((sum, s) => sum + s.shares, 0);
-    const realized = sales.reduce((sum, s) => sum + salePl(s, entry_price, direction), 0);
+    const realized = sales.reduce((sum, s) => sum + salePl(s, entry_price, direction) * (usd(s.price) ?? 0), 0);
     const remaining = shares < 0 ? shares + sold : shares - sold;
-    dollar_pl = realized + (exit_price - entry_price) * remaining * sign - fees;
+    dollar_pl = realized + (exit_price - entry_price) * remaining * sign * exitRate - fees;
   }
 
   // Cost basis is a magnitude. A negative share count is not a valid way to
@@ -55,7 +61,7 @@ export function computeDerivedFields(trade: TradeCoreFields): DerivedFields {
   // one, and dividing by a signed basis made the very same trade report a
   // dollar *loss* and a positive percentage *return* at the same time.
   const basis =
-    entry_price != null && shares != null ? Math.abs(entry_price * shares) : 0;
+    entry_price != null && shares != null ? Math.abs(entry_price * shares) * (usd(entry_price) ?? 0) : 0;
 
   let percent_return: number | null = null;
   if (dollar_pl != null && basis !== 0) {

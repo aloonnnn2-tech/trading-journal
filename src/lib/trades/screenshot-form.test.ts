@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCore, detectedValues, missingRequired } from "./screenshot-form";
+import { buildCore, detectedValues, missingRequired, sizedInLots } from "./screenshot-form";
 
 describe("the screenshot form", () => {
   it("fills only confident readings, and never a default", () => {
@@ -22,6 +22,16 @@ describe("the screenshot form", () => {
     );
     expect(core).toMatchObject({ ticker: "NVDA", entry_price: 100, stop_loss: 95, shares: 10, exit_date: "2026-12-01", risk_amount: 50 });
     expect(core).not.toHaveProperty("exit_price");
+  });
+
+  it("reads the size of a currency pair as lots, and of a stock as shares", () => {
+    const pair = { ticker: "EURUSD", direction: "long", status: "closed", entry_price: "1.1", stop_loss: "1.09", shares: "0.5" };
+    expect(buildCore(pair, null)).toMatchObject({ lots: 0.5, contract_size: 100_000, shares: 50_000, dollar_amount: 55_000, risk_amount: 500 });
+    expect(sizedInLots(pair)).toBe(true);
+    // Plainly units already.
+    expect(buildCore({ ...pair, shares: "50000" }, null)).toMatchObject({ lots: 0.5, shares: 50_000 });
+    expect(sizedInLots({ ...pair, shares: "50000" })).toBe(false);
+    expect(buildCore({ ...pair, ticker: "NVDA" }, null)).not.toHaveProperty("lots");
   });
 
   it("keeps a risk amount typed by hand, and the words of an unusual order type", () => {
