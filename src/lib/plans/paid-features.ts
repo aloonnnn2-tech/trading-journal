@@ -136,6 +136,7 @@ export const FREE_FEATURES = [
   "Equity curve & drawdown",
   "Win rate, profit factor, expectancy",
   "Trading rules & mistake tracking",
+  "A pattern report at 10 closed trades",
   "Goals, imports, exports",
   "Edit history on every trade",
 ];

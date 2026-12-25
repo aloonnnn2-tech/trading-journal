@@ -147,6 +147,7 @@ export const CLICK_LABELS: Record<string, string> = {
   "tour-edge": "Clicked the **Edge** panel",
   "tour-excursion": "Clicked the **Excursions** panel",
   "tour-scorecards": "Clicked the **Strategy scorecards**",
+  "pattern-report": "Clicked the **pattern report**",
   "tour-mistakes": "Clicked the **Mistakes** panel",
   "tour-goals": "Clicked the **Goals** panel",
   "tour-reports": "Clicked the **Reports** panel",
@@ -275,6 +276,12 @@ export const CLIENT_EVENTS = {
       .strict(),
     sentence: (p) =>
       `Imported **${num(p.trades) ?? "?"}** trades from screenshots at once (${num(p.closed) ?? "?"} closed) in ${num(p.seconds) ?? "?"}s`,
+  },
+  pattern_report_opened: {
+    category: "trades",
+    countLabel: "First pattern reports opened",
+    props: z.object({ trades: z.number().int().min(0).max(100_000) }).strict(),
+    sentence: (p) => `Opened their first **pattern report** (${num(p.trades) ?? "?"} closed trades)`,
   },
   tour_skipped: {
     category: "tour",

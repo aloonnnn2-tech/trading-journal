@@ -39,6 +39,8 @@ export interface PeriodAdherence {
   tradesJudged: number;
   /** Of those, trades that broke none. */
   tradesClean: number;
+  /** The judged trades one by one, for a caller that joins them to its own. */
+  outcomes: { tradeId: string; clean: boolean }[];
   /** Text rules: judged only by the AI. */
   textRules: OverallRule[];
 }
@@ -53,13 +55,11 @@ export function periodAdherence(
 ): PeriodAdherence {
   const enabled = rules.filter((r) => r.enabled);
   const judgedRules = enabled.filter((r) => r.kind !== "text");
-  let tradesJudged = 0;
-  let tradesClean = 0;
-  for (const { checks } of trades) {
+  const outcomes: PeriodAdherence["outcomes"] = [];
+  for (const { trade, checks } of trades) {
     const judged = checks.filter((c) => c.outcome === "followed" || c.outcome === "broken");
     if (judged.length === 0) continue;
-    tradesJudged += 1;
-    if (!judged.some((c) => c.outcome === "broken")) tradesClean += 1;
+    outcomes.push({ tradeId: trade.id, clean: !judged.some((c) => c.outcome === "broken") });
   }
 
   const ruleMonths = judgedRules.map((rule): RuleMonth => {
@@ -93,7 +93,13 @@ export function periodAdherence(
     };
   });
 
-  return { rules: ruleMonths, tradesJudged, tradesClean, textRules: enabled.filter((r) => r.kind === "text") };
+  return {
+    rules: ruleMonths,
+    tradesJudged: outcomes.length,
+    tradesClean: outcomes.filter((o) => o.clean).length,
+    outcomes,
+    textRules: enabled.filter((r) => r.kind === "text"),
+  };
 }
 
 /** The prompt section for the AI period review, capped to fit its budget. */

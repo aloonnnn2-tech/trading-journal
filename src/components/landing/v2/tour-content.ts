@@ -6,7 +6,7 @@
 // Every bullet restates copy that was already on the homepage (the feature
 // stories, What's included, How it works) -- no new claims.
 
-export type TourVisual = "rules" | "excursion" | "edge" | "import" | "review";
+export type TourVisual = "rules" | "excursion" | "patterns" | "import" | "review";
 
 export interface TourTab {
   id: string;
@@ -15,6 +15,8 @@ export interface TourTab {
   headline: string;
   bullets: [string, string, string];
   paid: boolean;
+  /** On a free tab: the part of the same subject that is paid. */
+  paidNote?: string;
   visual: TourVisual;
 }
 
@@ -44,16 +46,17 @@ export const TOUR_TABS: TourTab[] = [
     visual: "excursion",
   },
   {
-    id: "edge",
-    label: "Find my edge",
+    id: "patterns",
+    label: "Your patterns",
     headline: "Which of your setups is carrying the rest",
     bullets: [
-      "Setup, ticker, direction, day, hold time, even the mood you logged.",
-      "Ranked by expectancy: strongest edges on one side, biggest leaks on the other.",
-      "Each row shows how many trades it rests on, so a fluke can’t pass for a pattern.",
+      "Close ten trades and your first pattern report opens, free.",
+      "Your best setup, your most costly mistake, and how often you followed your rules.",
+      "Each finding shows how many trades it rests on, so a fluke can’t pass for a pattern.",
     ],
-    paid: true,
-    visual: "edge",
+    paid: false,
+    paidNote: "Find My Edge, the full ranking by setup, ticker, day, hold time and mood, is part of the paid plan, coming soon.",
+    visual: "patterns",
   },
   {
     id: "import",

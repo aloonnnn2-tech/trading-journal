@@ -20,7 +20,7 @@ export const FAQ: readonly FaqItem[] = [
     // PAID flags in FeatureGrid.
     question: "Is it really free? What's the catch?",
     answer:
-      "Yes. The free plan is a complete journal: unlimited trades, the equity curve and drawdown, win rate, profit factor and expectancy, trading rules with automatic mistake tracking, goals, imports and exports, and edit history on every trade. There's no card to enter, and nothing in it expires. What it doesn't include is the paid plan — AI reviews, MAE/MFE and the other features marked PAID — which isn't on sale yet.",
+      "Yes. The free plan is a complete journal: unlimited trades, the equity curve and drawdown, win rate, profit factor and expectancy, trading rules with automatic mistake tracking, a pattern report once ten trades are closed, goals, imports and exports, and edit history on every trade. There's no card to enter, and nothing in it expires. What it doesn't include is the paid plan — AI reviews, MAE/MFE and the other features marked PAID — which isn't on sale yet.",
   },
   {
     // /paid-plan: "The free journal stays complete"; the waitlist's own

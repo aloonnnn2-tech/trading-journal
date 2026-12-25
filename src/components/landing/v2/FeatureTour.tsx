@@ -135,12 +135,12 @@ function Visual({ kind }: { kind: TourVisual }) {
           caption={DEMO_CAPTION}
         />
       );
-    case "edge":
+    case "patterns":
       return (
         <ProductShotFrame
-          src="/screenshots/edge.png"
-          alt="The Find My Edge panel: strongest edges on the left ranked by expectancy in R, biggest leaks on the right. Each row shows the trade count and total R behind the figure."
-          width={3876}
+          src="/screenshots/patterns.png"
+          alt="The pattern report: Opening Range Breakout is the best setup at +0.43R per trade over 70 trades, Moved stop is the most costly mistake across 22 trades, and the rules were followed on 216 of 338 trades, 64 percent."
+          width={1932}
           height={1350}
           sizes={SHOT_SIZES}
           caption={DEMO_CAPTION}
@@ -182,6 +182,7 @@ function Panel({ tab, active }: { tab: TourTab; active: boolean }) {
             </li>
           ))}
         </ul>
+        {tab.paidNote && <p className="text-sm text-zinc-500 dark:text-zinc-400">{tab.paidNote}</p>}
         {/* "Paid" alone reads as buyable today, and it isn't yet. */}
         {tab.paid && (
           <p className="text-sm text-zinc-500 dark:text-zinc-400">

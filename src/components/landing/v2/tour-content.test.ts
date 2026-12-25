@@ -13,7 +13,7 @@ describe("feature tour content", () => {
     expect(TOUR_TABS.map((t) => t.label)).toEqual([
       "Rules & mistakes",
       "MAE/MFE",
-      "Find my edge",
+      "Your patterns",
       "Import",
       "AI review",
     ]);
@@ -24,8 +24,12 @@ describe("feature tour content", () => {
     expect(new Set(TOUR_TABS.map((t) => t.id)).size).toBe(TOUR_TABS.length);
   });
 
-  it("marks exactly MAE/MFE, Find my edge and AI review as paid", () => {
-    expect(TOUR_TABS.filter((t) => t.paid).map((t) => t.label)).toEqual(["MAE/MFE", "Find my edge", "AI review"]);
+  it("marks exactly MAE/MFE and AI review as paid", () => {
+    expect(TOUR_TABS.filter((t) => t.paid).map((t) => t.label)).toEqual(["MAE/MFE", "AI review"]);
+  });
+
+  it("says on the free patterns tab that the full ranking is paid", () => {
+    expect(TOUR_TABS.find((t) => t.id === "patterns")?.paidNote).toMatch(/Find My Edge.*paid plan/);
   });
 
   it("matches the gates in the app", () => {
@@ -40,6 +44,10 @@ describe("feature tour content", () => {
     // fetched for everyone.
     expect(src("app", "api", "strategy-rules", "route.ts")).not.toMatch(/await requirePaidUser\(\)/);
     expect(src("app", "insights", "page.tsx")).not.toMatch(/paid \? getMistakeReport\(/);
+    // FREE: the pattern report is on the page for everyone.
+    expect(src("app", "insights", "page.tsx")).toMatch(/<PatternReport /);
+    expect(src("app", "insights", "page.tsx")).not.toMatch(/paid (\?|&&) \(?\s*<PatternReport/);
+    expect(src("app", "insights", "pattern-report.tsx")).not.toMatch(/isPaidUser|requirePaidUser/);
     // FREE: screenshot import's parser takes anyone signed in.
     expect(src("app", "api", "ocr", "parse", "route.ts")).not.toMatch(/requirePaidUser|isPaidUser/);
   });

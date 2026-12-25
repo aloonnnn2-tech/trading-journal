@@ -50,6 +50,7 @@ const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUP
 // room to leave around it.
 const SHOTS = [
   { route: "/insights",  shot: "edge",           file: "edge",      pad: 0, vw: WIDE },
+  { route: "/insights",  shot: "patterns",       file: "patterns",  pad: 0 },
   { route: "/insights",  shot: "mistakes",       file: "mistakes",  pad: 0, rows: 7 },
   { route: "/analytics", shot: "excursion",      file: "excursion", pad: 0, hide: "button", rows: 2 },
   { route: "TRADE",      shot: "plan-adherence", file: "plan",      pad: 0 },

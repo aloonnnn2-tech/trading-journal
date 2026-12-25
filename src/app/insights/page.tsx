@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { SkeletonSection } from "@/components/route-skeleton";
 import { PaneRow } from "@/components/ui/Pane";
 import { Page } from "@/components/ui/Page";
 import { countOf } from "@/lib/format/count";
@@ -12,6 +14,7 @@ import { InsightChart } from "./insight-chart";
 import { Panel } from "@/components/ui/Panel";
 import { MistakeTracker } from "./mistake-tracker";
 import { EdgePanel, EdgeUpsell } from "./edge-panel";
+import { PatternReport } from "./pattern-report";
 
 export default async function InsightsPage() {
   const userId = await requireUserId();
@@ -44,8 +47,13 @@ export default async function InsightsPage() {
       description="Patterns detected across your closed trades. Each insight needs at least 5 trades in a segment and a win rate that differs meaningfully from your overall average."
     >
 
+      {/* Free for everyone, and first: it is what ten closed trades earn. */}
+      <Suspense fallback={<SkeletonSection className="h-44" />}>
+        <PatternReport supabase={supabase} userId={userId} />
+      </Suspense>
+
       {insights.length === 0 ? (
-        <Panel className="text-sm text-zinc-500">Not enough closed trade data yet to detect any patterns.</Panel>
+        <Panel className="text-sm text-zinc-500">No group of trades wins clearly more or less often than your average yet. Each group needs at least 5 trades.</Panel>
       ) : (
         <PaneRow>
           {insights.map((insight) => (

@@ -42,7 +42,7 @@ export function PricingTeaser() {
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Paid plan, coming soon</h3>
           <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
             The free plan keeps the record. The paid plan reviews it: each trade scored on
-            execution, your strongest setups ranked, and the month written up as a report.
+            execution, every way of cutting your trades ranked, and the month written up as a report.
           </p>
           <Link href="/paid-plan" className="mt-2 inline-block text-sm font-medium text-primary hover:underline">
             Read how every feature works

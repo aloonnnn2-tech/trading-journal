@@ -67,8 +67,14 @@ export interface MistakeReport {
  * Exported so the goals feature can count "how many trades moved a stop this
  * month" without a second implementation of the detectors -- a reduction goal
  * and the mistake tracker must never disagree about what a moved stop is.
+ *
+ * `only` narrows the journal to those trade ids before anything is judged, so
+ * "oversized" is measured against them alone.
  */
-export async function buildMistakeTrades(supabase: SupabaseClient): Promise<MistakeTrade[]> {
+export async function buildMistakeTrades(
+  supabase: SupabaseClient,
+  only?: ReadonlySet<string>,
+): Promise<MistakeTrade[]> {
   // Trades and edit history are independent reads of two tables, so they go
   // out together. They used to run one after the other, which at ~110ms a
   // round-trip was a tenth of a second spent waiting for nothing on every
@@ -112,7 +118,8 @@ export async function buildMistakeTrades(supabase: SupabaseClient): Promise<Mist
     // snapshot trigger simply has none, and that must not take the page down.
   ).catch(() => [] as HistoryRow[]);
 
-  const [rows, historyRows] = await Promise.all([rowsPromise, historyPromise]);
+  const [allRows, historyRows] = await Promise.all([rowsPromise, historyPromise]);
+  const rows = only ? allRows.filter((row) => only.has(row.id)) : allRows;
   if (rows.length === 0) return [];
 
   //
@@ -195,6 +202,9 @@ export async function buildMistakeTrades(supabase: SupabaseClient): Promise<Mist
         },
         "",
       );
+      if (adherence.passed + adherence.failed > 0) {
+        trade.strategyRulesKept = trade.strategyRulesKept !== false && adherence.failed === 0;
+      }
       for (const evaluation of adherence.evaluations) {
         if (evaluation.outcome === "fail") {
           trade.mistakes.push({ label: evaluation.rule.label, source: "rule" });

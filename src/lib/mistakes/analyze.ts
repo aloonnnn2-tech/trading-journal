@@ -44,6 +44,9 @@ export interface MistakeTrade {
   direction: string | null;
   /** Mistake labels attached to this trade, from every source. */
   mistakes: { label: string; source: MistakeSource }[];
+  /** Whether the rules of its strategies were kept. Null or absent: it has
+   *  none, or none could be checked. */
+  strategyRulesKept?: boolean | null;
 }
 
 export interface CohortStats {

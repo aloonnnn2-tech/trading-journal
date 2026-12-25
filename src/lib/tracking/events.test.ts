@@ -28,6 +28,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   tour_skipped: { tour: "basics", atStep: 2 },
   first_trade: { path: "sample", seconds: 48 },
   backfill_finished: { trades: 10, closed: 9, seconds: 240 },
+  pattern_report_opened: { trades: 10 },
   dashboard_viewed: {},
   analytics_panel_viewed: {},
   settings_viewed: {},
