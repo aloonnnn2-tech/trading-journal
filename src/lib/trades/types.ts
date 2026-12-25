@@ -73,7 +73,12 @@ export interface Trade {
   exit_price: number | null;
   stop_loss: number | null;
   take_profit: number | null;
+  /** Units: shares, coins, ounces, or units of a currency. */
   shares: number | null;
+  /** Size in lots, for forex and metals (src/lib/trades/lots.ts); shares is
+   *  then lots x contract_size. Absent until migration 0084 is applied. */
+  lots?: number | null;
+  contract_size?: number | null;
   position_size: number | null;
   dollar_amount: number | null;
   risk_amount: number | null;
@@ -128,7 +133,9 @@ export type TradeCoreFields = Pick<
   | "direction"
   | "commission"
   | "partial_exits"
->;
+> &
+  // Set on a trade sized in lots; compute.ts converts its P/L to dollars.
+  Partial<Pick<Trade, "ticker" | "lots">>;
 
 // Columns a client is allowed to PATCH directly. Derived P/L columns are
 // server-computed and never accepted from the client.
@@ -150,6 +157,8 @@ export const EDITABLE_CORE_FIELDS = [
   "stop_loss",
   "take_profit",
   "shares",
+  "lots",
+  "contract_size",
   "position_size",
   "dollar_amount",
   "risk_amount",

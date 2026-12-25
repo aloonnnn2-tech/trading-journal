@@ -39,7 +39,7 @@ export async function POST() {
     // The narrow column list means the client infers a shape narrower than
     // Trade -- fetch untyped and cast once, same as the other call sites.
     const BASE =
-      "id, mode, asset_type, market, status, result, direction, entry_price, exit_price, stop_loss, take_profit, shares, risk_amount, commission, commission_manual, order_type";
+      "id, ticker, mode, asset_type, market, status, result, direction, entry_price, exit_price, stop_loss, take_profit, shares, risk_amount, commission, commission_manual, order_type";
     const load = (columns: string) =>
       fetchAllRows<Record<string, unknown>>((from, to) =>
         // A runtime column list: the client can't type it, so it is cast once here.
@@ -51,17 +51,19 @@ export async function POST() {
     // commission_rule_id (a fee chosen on the trade) arrives with 0056; until
     // it is applied, recalculate as before, by matching alone.
     // partial_exits (0079) the same way: each sale pays its own exit fee.
-    try {
-      trades = (await load(`${BASE}, commission_rule_id, partial_exits`)) as unknown as Trade[];
-    } catch (error) {
-      if ((error as { code?: string }).code !== "42703") throw error;
+    // lots (0084) too: a forex fee is per lot.
+    const FEE = `${BASE}, commission_rule_id`;
+    const PARTIAL = `${FEE}, partial_exits`;
+    let loaded: Record<string, unknown>[] | null = null;
+    for (const columns of [`${PARTIAL}, lots`, PARTIAL, FEE, BASE]) {
       try {
-        trades = (await load(`${BASE}, commission_rule_id`)) as unknown as Trade[];
-      } catch (inner) {
-        if ((inner as { code?: string }).code !== "42703") throw inner;
-        trades = (await load(BASE)) as unknown as Trade[];
+        loaded = await load(columns);
+        break;
+      } catch (error) {
+        if ((error as { code?: string }).code !== "42703" || columns === BASE) throw error;
       }
     }
+    trades = (loaded ?? []) as unknown as Trade[];
   } catch (error) {
     const code = (error as { code?: string }).code;
     if (code === "PGRST205" || code === "42P01" || code === "42703") {
@@ -99,6 +101,8 @@ export async function POST() {
           entry_price: trade.entry_price,
           exit_price: trade.exit_price,
           shares: trade.shares,
+          ticker: trade.ticker,
+          lots: trade.lots,
           order_type: trade.order_type,
           commission_rule_id: (trade as { commission_rule_id?: string | null }).commission_rule_id ?? null,
           partial_exits: trade.partial_exits,

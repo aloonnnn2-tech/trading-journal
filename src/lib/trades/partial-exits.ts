@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pricedInUsd } from "./lots";
 import type { PartialExit, PartialExitReason, Trade, TradeDirection } from "./types";
 
 // Partial sells (0079): part of an open position sold before the rest. One
@@ -139,11 +140,16 @@ function round(n: number): number {
  * happens while the position is open.
  */
 export function partialExitsProblem(
-  trade: Pick<Trade, "status" | "mode" | "entry_price" | "shares" | "entry_date" | "exit_date">,
+  trade: Pick<Trade, "status" | "mode" | "entry_price" | "shares" | "entry_date" | "exit_date"> &
+    Partial<Pick<Trade, "ticker" | "lots">>,
   sales: PartialExit[],
 ): string | null {
   if (sales.length === 0) return null;
   if (trade.mode === "investment") return "Partial sells are for trades, not investments.";
+  // Each sale would need its own exchange rate, here and in dashboard_stats.
+  if (trade.lots != null && !pricedInUsd(trade.ticker)) {
+    return "Partial sells only work for pairs priced in dollars (like EURUSD) for now.";
+  }
   if (trade.status !== "open" && trade.status !== "closed") {
     return "You can only sell part of a trade once it's open.";
   }

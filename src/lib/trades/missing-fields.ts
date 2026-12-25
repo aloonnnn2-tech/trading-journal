@@ -1,3 +1,4 @@
+import { lotInstrument } from "./lots";
 import { entryPriceLabels } from "./order-labels";
 import type { EditableCoreField, Trade } from "./types";
 
@@ -51,6 +52,7 @@ const INVESTMENT_CLOSED_REQUIRED: EditableCoreField[] = ["exit_date"];
 // Trade-mode only: like the rest of the Entry information card, none of
 // these are investment-mode fields.
 const SIZING_FIELDS: EditableCoreField[] = ["shares", "position_size", "dollar_amount"];
+const LOT_SIZING: EditableCoreField[] = ["shares"];
 
 /**
  * Core fields still worth filling in, for the "needs attention" checklist
@@ -92,13 +94,16 @@ export function getMissingFields(
 
   // Sizing (shares/position size/dollar amount) isn't an investment-mode
   // concept -- that card is hidden entirely for investments.
-  const sizingKeys = isInvestment ? [] : SIZING_FIELDS.filter((key) => !hidden.has(key));
+  // Forex and metals are sized in lots, in the box where shares would be: the
+  // margin alone gives no P/L.
+  const inLots = !isInvestment && "lots" in trade && lotInstrument(trade.ticker) != null;
+  const sizingKeys = isInvestment ? [] : (inLots ? LOT_SIZING : SIZING_FIELDS).filter((key) => !hidden.has(key));
   if (sizingKeys.length > 0 && sizingKeys.every((key) => isEmpty(key))) {
     // Whichever sizing field the user hasn't hidden is the one to point
     // them at; if more than one is visible, "Position Size" is the most
     // generic label to suggest first.
     const suggested = sizingKeys.includes("position_size") ? "position_size" : sizingKeys[0];
-    missing.push({ key: suggested, label: LABELS[suggested] ?? "Position Size" });
+    missing.push({ key: suggested, label: inLots ? "Lots" : (LABELS[suggested] ?? "Position Size") });
   }
 
   return missing;

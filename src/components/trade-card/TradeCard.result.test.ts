@@ -47,3 +47,23 @@ describe("the Result box", () => {
     expect(resultSelect(render({ status: "open", result: "open", dollar_pl: 5 }))).toContain('value="open"');
   });
 });
+
+describe("the size boxes", () => {
+  it("gold: lots with the units under them, and no share or dollar box", () => {
+    const html = render({ lots: 0.02, contract_size: 100, shares: 2 });
+    expect(html).toContain('data-testid="lots-field"');
+    expect(html).toMatch(/data-testid="lots-units"[^>]*>= (<!-- -->)?2/);
+    expect(html).toContain("Position value");
+    expect(html).not.toContain("Number of Shares");
+    expect(html).not.toContain("Dollar Amount");
+  });
+
+  it("a gold trade from before lots shows what its units come to", () => {
+    expect(render({ lots: null, contract_size: null, shares: 2 })).toMatch(/Lots(?:(?!<input).)*<input[^>]*value="0.02"/);
+  });
+
+  it("stocks, and any trade before migration 0084, keep Number of Shares", () => {
+    expect(render({ ticker: "AAPL", lots: null, contract_size: null, shares: 2 })).toContain("Number of Shares");
+    expect(render({ shares: 2 })).toContain("Number of Shares");
+  });
+});

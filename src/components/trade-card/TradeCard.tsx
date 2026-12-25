@@ -41,6 +41,18 @@ import { localToday } from "@/lib/trades/local-today";
 import { deriveBatchedMoneyFields } from "@/lib/trades/derive-inputs";
 import { pendingReason } from "@/lib/trades/pending-reason";
 import { resultFromPL } from "@/lib/trades/result";
+import {
+  deriveLotMoney,
+  feeView,
+  findInstrument,
+  lotInstrument,
+  lotsFromScan,
+  positionValue,
+  pricedInUsd,
+  rememberContractSize,
+  rememberedContractSize,
+  settleLots,
+} from "@/lib/trades/lots";
 import { entryPriceLabels } from "@/lib/trades/order-labels";
 import { nextNumberFieldState } from "@/lib/trades/number-field-input";
 import {
@@ -206,7 +218,42 @@ export function TradeCard({
   // never lets a derived value overwrite a field that was *also* explicitly
   // provided in this same batch (e.g. OCR detecting a dollar amount
   // directly shouldn't have entry price x shares silently overwrite it).
+  // Forex, gold and silver are sized in lots (src/lib/trades/lots.ts). The
+  // columns come with migration 0084; until then this stays off.
+  const instrument = !isInvestment && "lots" in trade ? lotInstrument(trade.ticker) : null;
+  const contractSize = trade.contract_size ?? instrument?.contractSize ?? null;
+  const applyLotEdits = (edits: Partial<Record<EditableCoreField, unknown>>) => {
+    const before = {
+      ticker: trade.ticker,
+      contract_size: trade.contract_size,
+      entry_price: savedIfRefused("entry_price", trade.entry_price),
+      shares: savedIfRefused("shares", trade.shares),
+      lots: savedIfRefused("lots", trade.lots),
+      dollar_amount: savedIfRefused("dollar_amount", trade.dollar_amount),
+      stop_loss: savedIfRefused("stop_loss", trade.stop_loss),
+      risk_amount: savedIfRefused("risk_amount", trade.risk_amount),
+      risk_percent: trade.risk_percent,
+    };
+    const all = { ...edits, ...deriveLotMoney(before, edits, accountBalance) };
+    for (const [key, value] of Object.entries(all)) updateCoreField(key as EditableCoreField, value);
+  };
+  const updateLots = (lots: number | null) =>
+    applyLotEdits({
+      lots,
+      // The size this user's broker uses for this symbol, if they ever set one.
+      ...(trade.contract_size == null && lots != null
+        ? { contract_size: rememberedContractSize(trade.ticker) ?? instrument?.contractSize }
+        : {}),
+    });
+  // Changing what is traded changes what a lot is.
+  const updateTicker = (ticker: string) => {
+    const settled = "lots" in trade && !isInvestment ? settleLots(trade, { ticker }) : {};
+    if (Object.keys(settled).length > 0) applyLotEdits({ ticker });
+    else updateCoreField("ticker", ticker);
+  };
+
   const applyMoneyFieldEdits = (edits: [EditableCoreField, unknown][]) => {
+    if (instrument && trade.lots != null) return applyLotEdits(Object.fromEntries(edits));
     for (const [key, value] of edits) updateCoreField(key, value);
     // Worked out from saved values where the one on screen was refused by
     // the server: moving a stop must not save a risk amount for a share
@@ -262,12 +309,13 @@ export function TradeCard({
   const entryCoverPrice = isInvestment ? null : computeEntryCoverPrice(commissionRule, trade);
   // Per-line fees for a multi-line rule (commission, SEC fee, TAF...), so the
   // total isn't a black box.
+  const feeTrade = feeView(trade);
   const feeBreakdown =
     commissionRule?.components && commissionRule.components.length > 1
       ? [
-          ...feeLines(commissionRule, "entry", trade.entry_price, trade.shares, trade.direction, trade.order_type),
+          ...feeLines(commissionRule, "entry", feeTrade.entry_price, feeTrade.shares, trade.direction, trade.order_type),
           ...(trade.status === "closed"
-            ? feeLines(commissionRule, "exit", trade.exit_price, trade.shares, trade.direction, trade.order_type)
+            ? feeLines(commissionRule, "exit", feeTrade.exit_price, feeTrade.shares, trade.direction, trade.order_type)
             : []),
         ]
           .reduce<{ label: string; fee: number }[]>((acc, l) => {
@@ -289,6 +337,8 @@ export function TradeCard({
     risk_amount: trade.risk_amount,
     status: trade.status,
     hasCommissionRule: commissionRule != null,
+    inLots: instrument != null,
+    noDollarRate: trade.lots != null && instrument != null && instrument.base !== "USD" && !pricedInUsd(trade.ticker),
   };
 
   async function handleDelete() {
@@ -391,6 +441,14 @@ export function TradeCard({
     },
   ];
 
+  const isCrypto = findInstrument(trade.ticker)?.kind === "crypto";
+  // A trade from before lots shows the lots its units come to.
+  const shownLots =
+    trade.lots ??
+    (instrument && contractSize && trade.shares != null
+      ? Math.round((trade.shares / contractSize) * 1e8) / 1e8
+      : null);
+
   const pl = trade.dollar_pl;
   // A closed trade with a P/L has its result decided by it, here and on the
   // server (settleClosedResult), so there is nothing to choose.
@@ -409,7 +467,9 @@ export function TradeCard({
   }
 
   return (
-    <div className="panes flex flex-col">
+    // Leaving a field saves what was typed in it now, not when the autosave
+    // timer runs out. With nothing waiting to be saved, flushNow does nothing.
+    <div className="panes flex flex-col" onBlur={() => void flushNow()}>
       {fill && <FillPricePrompt key={`${trade.id}-${fill.assumed}`} question={fill} onAnswer={answerFill} />}
       {autoExecutionMessage && (
         <div className="panel flex items-center gap-2 text-sm text-zinc-900 dark:text-zinc-100">
@@ -520,7 +580,7 @@ export function TradeCard({
                 className={`${inputClass} text-base font-semibold uppercase`}
                 value={trade.ticker}
                 placeholder="AAPL"
-                onChange={(e) => updateCoreField("ticker", e.target.value)}
+                onChange={(e) => updateTicker(e.target.value)}
               />
             </Field>
             {!isInvestment && !isHidden("direction") && (
@@ -622,7 +682,7 @@ export function TradeCard({
                     : resultIsCalculated
                       ? "Worked out from this trade's P/L, after fees."
                       : trade.status === "closed"
-                        ? "Pick it yourself for now. Once the trade has its prices and number of shares, it's worked out from the P/L."
+                        ? "Pick it yourself for now. Once the trade has its prices and size, it's worked out from the P/L."
                         : undefined
                 }
               >
@@ -863,6 +923,18 @@ export function TradeCard({
                 EditableCoreField,
                 unknown,
               ][];
+              // A quantity read off a forex or gold screenshot is lots.
+              const ticker = typeof fields.ticker === "string" ? fields.ticker : trade.ticker;
+              const lots = typeof fields.shares === "number" ? lotsFromScan(ticker, fields.shares) : null;
+              if (lots != null && "lots" in trade && !isInvestment) {
+                const { shares: _shares, dollar_amount: _amount, ...rest } = Object.fromEntries(edits);
+                applyLotEdits({
+                  ...rest,
+                  lots,
+                  contract_size: rememberedContractSize(ticker) ?? lotInstrument(ticker)?.contractSize,
+                });
+                return;
+              }
               applyMoneyFieldEdits(edits);
             }}
           />
@@ -1059,10 +1131,40 @@ export function TradeCard({
                 onChange={(v) => updateCoreField("take_profit", v)}
               />
             )}
-            {!isHidden("shares") && (
+            {instrument && !isHidden("shares") && (
+              <>
+                <div data-testid="lots-field">
+                  <NumberField
+                    fieldKey="shares"
+                    label="Lots"
+                    tooltip={`One lot is ${(contractSize ?? 0).toLocaleString("en-US")} ${instrument.unit === "oz" ? "ounces" : `${instrument.base}`}. P/L, risk and position value follow from it.`}
+                    value={shownLots}
+                    onChange={updateLots}
+                  />
+                  {trade.shares != null && (
+                    <p className="mt-1 text-xs text-zinc-500" data-testid="lots-units">
+                      = {trade.shares.toLocaleString("en-US", { maximumFractionDigits: 8 })}{" "}
+                      {instrument.unit === "oz" ? "oz" : instrument.base}
+                    </p>
+                  )}
+                </div>
+                <NumberField
+                  label="Units per lot"
+                  tooltip="Most brokers use the size filled in here. Change it if yours differs, and it's remembered for this symbol."
+                  value={contractSize}
+                  onChange={(v) => {
+                    if (v == null || v <= 0) return;
+                    rememberContractSize(trade.ticker, v);
+                    applyLotEdits({ lots: shownLots, contract_size: v });
+                  }}
+                />
+              </>
+            )}
+            {!instrument && !isHidden("shares") && (
               <NumberField
                 fieldKey="shares"
-                label="Number of Shares"
+                label={isCrypto ? "Coins (lots)" : "Number of Shares"}
+                tooltip={isCrypto ? "How many coins. At most brokers one lot is one coin, so lots go here as they are." : undefined}
                 value={trade.shares}
                 onChange={(v) => updateMoneyField("shares", v)}
               />
@@ -1070,12 +1172,25 @@ export function TradeCard({
             {!isHidden("position_size") && (
               <NumberField
                 fieldKey="position_size"
-                label="Position Size"
+                label={instrument ? "Margin" : "Position Size"}
+                tooltip={
+                  instrument
+                    ? "The cash your broker holds for this trade, in dollars. Optional: it's only used for your available cash."
+                    : undefined
+                }
                 value={trade.position_size}
                 onChange={(v) => updateCoreField("position_size", v)}
               />
             )}
-            {!isHidden("dollar_amount") && (
+            {instrument && !isHidden("dollar_amount") && (
+              <ReadOnlyField
+                label="Position value"
+                tooltip="What the whole position is worth in dollars at the entry price. Not the cash it ties up."
+                value={positionValue(trade.ticker, trade.entry_price, trade.shares)}
+                pending={pricedInUsd(trade.ticker) || instrument.base === "USD" ? "Add the entry price and lots" : "Not available for this pair yet"}
+              />
+            )}
+            {!instrument && !isHidden("dollar_amount") && (
               <NumberField
                 fieldKey="dollar_amount"
                 label="Dollar Amount"

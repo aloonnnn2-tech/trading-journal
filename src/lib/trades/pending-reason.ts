@@ -15,6 +15,10 @@ export interface PendingInputs {
   /** Whether a commission rule matched this trade -- feeds the commission
    *  and breakeven-price cases, which aren't governed by a numeric guard. */
   hasCommissionRule: boolean;
+  /** Sized in lots: ask for that, not a share count. */
+  inLots?: boolean;
+  /** No dollar in the pair (EURGBP), so no P/L in dollars. */
+  noDollarRate?: boolean;
 }
 
 const missing = (value: number | null | undefined): boolean =>
@@ -33,10 +37,11 @@ function needs(t: PendingInputs, fields: [boolean, string][]): string | undefine
 }
 
 function needsPL(t: PendingInputs): string | undefined {
+  if (t.noDollarRate) return "Not available yet for pairs without the dollar";
   return needs(t, [
     [missing(t.entry_price), "an entry price"],
     [missing(t.exit_price), "an exit price"],
-    [missing(t.shares), "a share count"],
+    [missing(t.shares), t.inLots ? "the lots" : "a share count"],
   ]);
 }
 
