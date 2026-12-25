@@ -79,7 +79,7 @@ test("a new account imports several screenshots and lands on a journal that has 
   await blank.getByLabel("Direction").selectOption("short");
   await blank.getByLabel("Ticker").fill("zzd");
   const typed = list.getByRole("listitem", { name: /^ZZD$/ });
-  await expect(typed).toContainText("won't count toward your report yet");
+  await expect(typed).toContainText("won't count toward your report");
 
   // One setup for all, and one trade that broke the rules.
   await list.getByLabel("Setup for all of them").fill("Breakout");
