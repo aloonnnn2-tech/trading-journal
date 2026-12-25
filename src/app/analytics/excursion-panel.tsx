@@ -121,7 +121,7 @@ function ExitEfficiency({ stats }: { stats: ExcursionAverages }) {
             <span className="w-24 shrink-0 text-xs text-zinc-500">{band.label}</span>
             <div className="h-5 flex-1 bg-zinc-100 dark:bg-zinc-800/60">
               <div
-                className="h-full bg-zinc-900 dark:bg-zinc-200"
+                className="h-full bg-primary"
                 style={{ width: `${(band.trades / maxInBand) * 100}%` }}
               />
             </div>

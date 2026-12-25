@@ -290,7 +290,7 @@ function BreakdownTable({
                   <span className="flex items-center justify-end gap-2">
                     <span className="hidden h-2 w-20 bg-zinc-100 sm:block xl:w-28 dark:bg-zinc-800/60">
                       <span
-                        className="block h-full bg-zinc-900 dark:bg-zinc-200"
+                        className="block h-full bg-primary"
                         style={{ width: `${((row.winRate ?? 0) * 100).toFixed(0)}%` }}
                       />
                     </span>

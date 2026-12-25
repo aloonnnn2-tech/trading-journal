@@ -126,7 +126,7 @@ function NavItem({ link, active }: { link: NavLink; active: boolean }) {
           : "text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/60 dark:hover:text-zinc-50"
       }`}
     >
-      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden />
+      <Icon className={`h-4 w-4 shrink-0 ${active ? "text-primary" : ""}`} strokeWidth={1.75} aria-hidden />
       <span className="sr-only nav:not-sr-only">{link.label}</span>
       <PendingLinkHint className="rounded-md" />
     </Link>

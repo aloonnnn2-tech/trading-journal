@@ -50,7 +50,7 @@ const WHEN_CHOICES: { id: WhenChoice; label: string }[] = [
 const chip = (active: boolean) =>
   `rounded-lg border px-3 py-2 text-sm text-left ${
     active
-      ? "border-zinc-900 dark:border-zinc-100 text-zinc-900 dark:text-zinc-50"
+      ? "border-primary text-zinc-900 dark:text-zinc-50"
       : "border-zinc-300 text-zinc-600 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-300"
   }`;
 
@@ -491,7 +491,7 @@ function ChargeBlock({
                 aria-pressed={charge.basis === b.id}
                 onClick={() => onChange({ basis: b.id })}
                 className={`rounded-lg border p-3 text-left ${
-                  charge.basis === b.id ? "border-zinc-900 dark:border-zinc-100" : "border-zinc-300 hover:border-zinc-500 dark:border-zinc-700"
+                  charge.basis === b.id ? "border-primary" : "border-zinc-300 hover:border-zinc-500 dark:border-zinc-700"
                 }`}
               >
                 <span className="block text-sm font-semibold text-zinc-900 dark:text-zinc-50">{b.title}</span>
@@ -621,7 +621,7 @@ function Conditions({ charge, onChange }: { charge: ChargeForm; onChange: (patch
       cond_order_types: charge.cond_order_types.includes(o) ? charge.cond_order_types.filter((x) => x !== o) : [...charge.cond_order_types, o],
     });
   const small = (active: boolean) =>
-    `rounded-md border px-2.5 py-1 text-xs ${active ? "border-zinc-900 dark:border-zinc-100 text-zinc-900 dark:text-zinc-50" : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"}`;
+    `rounded-md border px-2.5 py-1 text-xs ${active ? "border-primary text-zinc-900 dark:text-zinc-50" : "border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400"}`;
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Only charge it on some trades</p>

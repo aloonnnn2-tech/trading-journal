@@ -47,7 +47,7 @@ Where this section and anything below disagree, this section wins. The rule abov
 **Homepage**
 - Static: every section is complete in the server HTML. No scroll reveals, carousel, marquee, floating chips or cards, border beams, dot grid, glows or colored shadows.
 - No eyebrow labels, announcement bar or floating review button. The review link is in the footer.
-- One gray scale. The main button (Quick trade, Add trade, and the calls to action on public pages) is solid black, or white in dark mode (`MAIN_BUTTON`; Alon, 25 Dec 2026). Blue only on the other primary buttons and links; green and red only on P/L figures. No tinted cards.
+- One gray scale. The main button (Quick trade, Add trade, and the calls to action on public pages) is solid black, or white in dark mode (`MAIN_BUTTON`; Alon, 25 Dec 2026). Blue is for small things: the other primary buttons, links, the line under the picked tab, the icon of the page you are on, a chart's one line or picked bar, today in the calendar. Never a panel, a heading or a large area; green and red only on P/L figures. No tinted cards.
 - "What's included" is four rows, each a real screenshot labelled as sample data. All four are free features.
 - Free is the main pricing card. The paid plan is a small block with the waitlist form.
 

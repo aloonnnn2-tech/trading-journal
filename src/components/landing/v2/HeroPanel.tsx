@@ -40,7 +40,7 @@ function EquityChartSvg() {
       <polyline
         points={EQUITY_POINTS}
         fill="none"
-        stroke="currentColor"
+        stroke="var(--color-primary)"
         strokeWidth="2"
         strokeLinejoin="round"
         strokeLinecap="round"

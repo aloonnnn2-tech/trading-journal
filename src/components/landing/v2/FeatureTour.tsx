@@ -177,7 +177,7 @@ function Panel({ tab, active }: { tab: TourTab; active: boolean }) {
         <ul className="flex flex-col gap-3">
           {tab.bullets.map((bullet) => (
             <li key={bullet} className="flex items-start gap-2.5 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-              <Check className="mt-1 h-4 w-4 shrink-0 text-zinc-500" strokeWidth={2} />
+              <Check className="mt-1 h-4 w-4 shrink-0 text-primary" strokeWidth={2} />
               {bullet}
             </li>
           ))}

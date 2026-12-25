@@ -88,7 +88,7 @@ export function MonthlyCalendar({
               onClick={() => setPicked(pl !== undefined ? day : null)}
               aria-label={pl !== undefined ? `${MONTH_NAMES[month]} ${day}: ${formatMoney(pl, { sign: "always" })}` : undefined}
               className={`flex min-h-11 min-w-0 cursor-default flex-col justify-between overflow-hidden border-t border-zinc-200 p-1 text-left leading-none dark:border-subtle ${
-                isToday ? "border-t-2 !border-zinc-900 dark:!border-zinc-100" : ""
+                isToday ? "border-t-2 !border-primary" : ""
               }`}
               style={washColor ? { background: washColor } : undefined}
               title={pl !== undefined ? formatMoney(pl, { sign: "always" }) : undefined}

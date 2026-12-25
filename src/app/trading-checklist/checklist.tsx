@@ -61,7 +61,7 @@ export function TradingChecklist() {
 
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-subtle print:hidden" aria-hidden="true">
         <div
-          className={`h-full transition-[width] duration-300 ${ready ? "bg-profit" : "bg-zinc-900 dark:bg-zinc-100"}`}
+          className={`h-full transition-[width] duration-300 ${ready ? "bg-profit" : "bg-primary"}`}
           style={{ width: `${(count / CHECKLIST_COUNT) * 100}%` }}
         />
       </div>

@@ -13,9 +13,9 @@ import type { Replay, ReplayEvent } from "@/lib/replay/build";
 
 const DOT: Record<ReplayEvent["kind"], string> = {
   created: "bg-zinc-400 dark:bg-zinc-600",
-  entry: "bg-zinc-900 dark:bg-zinc-100",
+  entry: "bg-primary",
   change: "bg-amber-500",
-  exit: "bg-zinc-900 dark:bg-zinc-100",
+  exit: "bg-primary",
 };
 
 function when(iso: string): string {

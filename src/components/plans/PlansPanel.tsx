@@ -148,7 +148,7 @@ export function PlansPanel({
                       aria-current={lit ? "true" : undefined}
                       className={`flex items-start gap-3 border-t px-1 py-2.5 transition sm:py-3 ${
                         lit
-                          ? "border-zinc-900 dark:border-zinc-100"
+                          ? "border-primary"
                           : "border-zinc-200 dark:border-subtle"
                       }`}
                     >

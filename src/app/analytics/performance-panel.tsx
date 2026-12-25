@@ -100,7 +100,7 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
               yAxisId="money"
               type="monotone"
               dataKey="accountEquity"
-              stroke="var(--foreground)"
+              stroke="var(--color-primary)"
               strokeWidth={2}
               fill="none"
               dot={false}
@@ -128,7 +128,7 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
 
       <div className="flex flex-wrap gap-4 text-xs text-zinc-500">
         <span className="flex items-center gap-1.5">
-          <span className="h-0.5 w-5 bg-zinc-900 dark:bg-zinc-100" /> Account balance
+          <span className="h-0.5 w-5 bg-primary" /> Account balance
         </span>
         <span className="flex items-center gap-1.5">
           <span className="h-0.5 w-5 bg-profit" /> From trading

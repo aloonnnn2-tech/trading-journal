@@ -69,7 +69,7 @@ export function HeardFromModal({ onDone }: { onDone: () => void }) {
               disabled={busy !== null}
               className={`rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-60 ${
                 busy === option.value
-                  ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-50"
+                  ? "border-primary text-zinc-900 dark:text-zinc-50"
                   : "border-zinc-200 text-zinc-800 hover:border-primary hover:text-primary dark:border-subtle dark:text-zinc-100"
               } ${i === HEARD_FROM_OPTIONS.length - 1 ? "col-span-2" : ""}`}
             >

@@ -104,7 +104,7 @@ export function PerformanceChart({
                 onClick={() => setRange(option)}
                 className={`-my-1 border-b-2 py-2 transition-colors ${
                   range === option
-                    ? "border-zinc-900 font-medium text-zinc-900 dark:border-zinc-100 dark:text-zinc-50"
+                    ? "border-primary font-medium text-zinc-900 dark:text-zinc-50"
                     : "border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
                 }`}
               >
@@ -136,19 +136,19 @@ export function PerformanceChart({
             <Line
               type="linear"
               dataKey="total"
-              stroke="var(--foreground)"
+              stroke="var(--color-primary)"
               strokeWidth={2}
               strokeLinejoin="round"
               strokeLinecap="round"
               dot={false}
-              activeDot={{ r: 4, fill: "var(--foreground)", strokeWidth: 2, stroke: "var(--color-card)" }}
+              activeDot={{ r: 4, fill: "var(--color-primary)", strokeWidth: 2, stroke: "var(--color-card)" }}
               isAnimationActive={false}
             />
             <ReferenceDot
               x={last.key}
               y={last.total}
               r={4}
-              fill="var(--foreground)"
+              fill="var(--color-primary)"
               stroke="var(--color-card)"
               strokeWidth={2}
             />

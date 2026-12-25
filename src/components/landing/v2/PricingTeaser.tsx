@@ -25,7 +25,7 @@ export function PricingTeaser() {
           <ul className="mt-7 grid gap-x-8 gap-y-3 text-[15px] text-zinc-700 dark:text-zinc-300 sm:grid-cols-2">
             {FREE_FEATURES.map((f) => (
               <li key={f} className="flex items-start gap-2.5">
-                <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-zinc-500" strokeWidth={2} />
+                <Check aria-hidden className="mt-1 h-4 w-4 shrink-0 text-primary" strokeWidth={2} />
                 {f}
               </li>
             ))}

@@ -36,7 +36,7 @@ export function HelpTip({ children, label = "What is this?" }: { children: React
           setAlignRight(e.currentTarget.getBoundingClientRect().left > window.innerWidth / 2);
           setOpen((o) => !o);
         }}
-        className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+        className="flex h-6 w-6 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-200 hover:text-primary dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-primary"
       >
         <Info className="h-3.5 w-3.5" strokeWidth={2} />
       </button>

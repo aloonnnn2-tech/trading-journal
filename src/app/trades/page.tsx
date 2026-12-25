@@ -234,7 +234,7 @@ function StatusTab({
       aria-current={active ? "page" : undefined}
       className={`relative -mb-px flex h-10 items-center gap-1.5 whitespace-nowrap border-b-2 text-[13px] sm:h-12 ${
         active
-          ? "border-zinc-900 font-medium text-zinc-900 dark:border-zinc-100 dark:text-zinc-50"
+          ? "border-primary font-medium text-zinc-900 dark:text-zinc-50"
           : "border-transparent text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
       }`}
     >
