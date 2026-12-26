@@ -13,6 +13,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { enforceDailyCap } from "@/lib/rate-limits/daily";
 import { log } from "@/lib/observability/log";
 import { isRowLimitError, ROW_LIMIT_IMPORT_MESSAGE } from "@/lib/limits";
+import { isInJournal, loadJournalIndex } from "@/lib/trades/import-duplicates";
 
 const BATCH_SIZE = 500;
 
@@ -94,7 +95,8 @@ async function runImport(request: Request): Promise<Response> {
     );
   }
 
-  const commissionRules = await listCommissionRules(supabase);
+  const [commissionRules, journal] = await Promise.all([listCommissionRules(supabase), loadJournalIndex(supabase)]);
+  let skipped = 0;
 
   const errors: { row: number; message: string }[] = [];
   const toInsert: Record<string, unknown>[] = [];
@@ -109,6 +111,10 @@ async function runImport(request: Request): Promise<Response> {
       if (row[key] !== undefined) core[key] = row[key];
     }
     if (core.lots != null) Object.assign(core, settleLots({}, core));
+    if (isInJournal(core, journal)) {
+      skipped += 1;
+      return;
+    }
     // A JSON export round-trip carries the commission it was exported with,
     // so it's preserved verbatim (and pinned) rather than re-priced against
     // whatever rules happen to exist now -- re-importing your own backup
@@ -169,5 +175,5 @@ async function runImport(request: Request): Promise<Response> {
     imported,
     errors: errors.length,
   });
-  return NextResponse.json({ imported, errors });
+  return NextResponse.json({ imported, skipped, errors });
 }

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +19,8 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { enforceDailyCap } from "@/lib/rate-limits/daily";
 import { log } from "@/lib/observability/log";
 import { isRowLimitError, ROW_LIMIT_IMPORT_MESSAGE } from "@/lib/limits";
+import { isInJournal, loadJournalIndex } from "@/lib/trades/import-duplicates";
+import { linkSetups } from "@/lib/trades/import-setups";
 
 const BATCH_SIZE = 500;
 
@@ -125,9 +128,13 @@ async function runImport(request: Request): Promise<Response> {
     [...tradeFieldDefinitions, ...investmentFieldDefinitions].map((f) => [f.id, f]),
   );
 
-  const commissionRules = await listCommissionRules(supabase);
+  // The journal as it is now: rows already in it are left out below. The page
+  // marks them too, but it was loaded before another tab may have saved.
+  const [commissionRules, journal] = await Promise.all([listCommissionRules(supabase), loadJournalIndex(supabase)]);
 
-  const toInsert: Record<string, unknown>[] = [];
+  const toInsert: (Record<string, unknown> & { id: string })[] = [];
+  const setups = new Map<string, string>();
+  let skipped = 0;
   const rowErrors: { row: number; message: string }[] = [];
 
   const built = rows.map((row) => buildRowFromMapping(row, mapping, fieldDefinitionsById));
@@ -135,6 +142,10 @@ async function runImport(request: Request): Promise<Response> {
 
   rows.forEach((_row, index) => {
     const result = built[index];
+    if (isInJournal(result.core, journal)) {
+      skipped += 1;
+      return;
+    }
     if (result.error) {
       if (!result.core.ticker) {
         // No ticker to anchor the row to -- skipped entirely, not inserted.
@@ -180,7 +191,11 @@ async function runImport(request: Request): Promise<Response> {
         });
 
     const withDerived = withDerivedFields(result.core, commission);
+    // Made here, so each row's setup can be linked to it after the insert.
+    const id = randomUUID();
+    if (result.setup) setups.set(id, result.setup);
     toInsert.push({
+      id,
       user_id: userId,
       mode: "trade",
       ...withDerived,
@@ -192,6 +207,7 @@ async function runImport(request: Request): Promise<Response> {
   });
 
   let imported = 0;
+  const savedSetups = new Map<string, string>();
   for (let i = 0; i < toInsert.length; i += BATCH_SIZE) {
     const batch = toInsert.slice(i, i + BATCH_SIZE);
     const { error, count } = await supabase.from("trades").insert(batch, { count: "exact" });
@@ -207,11 +223,21 @@ async function runImport(request: Request): Promise<Response> {
       continue;
     }
     imported += count ?? batch.length;
+    for (const { id } of batch) if (setups.has(id)) savedSetups.set(id, setups.get(id)!);
+  }
+
+  if (savedSetups.size > 0) {
+    try {
+      await linkSetups(supabase, userId, savedSetups);
+    } catch (error) {
+      log.error("import.setups_failed", { error });
+      rowErrors.push({ row: -1, message: "The trades are saved, but some of their setups aren't. Add those on the Trades page." });
+    }
   }
 
   void logEvent(userId, SERVER_SESSION_ID, "import_used", {
     imported,
     errors: rowErrors.length,
   });
-  return NextResponse.json({ imported, errors: rowErrors });
+  return NextResponse.json({ imported, skipped, errors: rowErrors });
 }

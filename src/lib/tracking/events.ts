@@ -191,11 +191,12 @@ const PATH = z.string().min(1).max(300).regex(/^\//);
 const UUID_LIKE = z.string().max(64);
 const TOUR = z.enum(["basics", "features", "paid"]);
 // How a new account's first-run screen ended (onboarding, 2026-11-19).
-const FIRST_TRADE_PATH = z.enum(["screenshot", "sample", "typed", "skipped"]);
+const FIRST_TRADE_PATH = z.enum(["screenshot", "sample", "typed", "file", "skipped"]);
 function firstTradeWords(path: unknown): string {
   if (path === "screenshot") return "from a **screenshot**";
   if (path === "sample") return "with the **sample trade**";
   if (path === "typed") return "by **typing it in**";
+  if (path === "file") return "from a **file or pasted rows**";
   return "";
 }
 const NONE = z.object({}).strict();

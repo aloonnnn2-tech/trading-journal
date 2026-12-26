@@ -30,7 +30,7 @@ import { ScreenshotField } from "./screenshot-field";
 import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/http/upload-limits";
 import { newIdempotencyKey } from "@/lib/http/idempotency-key";
 import { failureMessage } from "@/lib/api/failure-message";
-import { IMPORT_SCREENSHOTS_HASH } from "@/lib/tour/signals";
+import { IMPORT_PATH, IMPORT_SCREENSHOTS_HASH } from "@/lib/tour/signals";
 
 type Step = "pick" | "scanning" | "review" | "batch";
 
@@ -95,6 +95,7 @@ export interface FirstRunHandlers {
   onTypeInstead: () => void;
   onSkip: () => void;
   onSample: () => void;
+  onFile: () => void;
 }
 
 export function ScreenshotTradeDialog({
@@ -470,6 +471,18 @@ export function ScreenshotTradeDialog({
                     }}
                   />
 
+                  {!firstRun && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        close();
+                        router.push(IMPORT_PATH);
+                      }}
+                      className="mt-3 text-sm font-medium text-primary hover:underline"
+                    >
+                      Paste rows or upload a CSV instead
+                    </button>
+                  )}
                   {firstRun && (
                     <div className="mt-3 flex flex-col gap-2">
                       <button
@@ -483,6 +496,16 @@ export function ScreenshotTradeDialog({
                       <p className="text-center text-xs text-zinc-500">
                         Or type a trade in yourself: a ticker, long or short, and a price is all it needs.
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          reset();
+                          firstRun.onFile();
+                        }}
+                        className="w-full rounded-lg border border-zinc-300 px-5 py-2.5 text-sm font-medium text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-200"
+                      >
+                        Paste rows or upload a CSV instead
+                      </button>
                       <button
                         type="button"
                         onClick={() => {

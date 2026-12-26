@@ -13,11 +13,13 @@ import { PHONE_EDGE, phoneDock, phoneScrollDelta } from "@/lib/tour/phone-placem
 import { navDirections, type NavDirections } from "@/lib/tour/nav-target";
 import { nextStep, openerOf, placeStep, prevStep, resumeStep, type EngineContext } from "@/lib/tour/engine";
 import {
+  IMPORT_PATH,
   LEAVE_SAMPLE_EVENT,
   QUICK_TRADE_CLOSED_EVENT,
   QUICK_TRADE_HASH,
   QUICK_TRADE_OPENED_EVENT,
   SAMPLE_REPORT_PATH,
+  TRADES_IMPORTED_EVENT,
   TRADE_CREATED_EVENT,
   requestQuickTrade,
   signalCloseSheets,
@@ -207,12 +209,12 @@ function isTyping(target: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
-// First run, in this order (Alon, 2026-11-19): "welcome", "sample" (only if
-// they ask for it: /sample-report is on screen and nothing covers it; leaving
-// that page carries on), "heard-from", then "first-trade" -- the screenshot screen -- in
+// First run, in this order (Alon, 2026-11-19): "welcome", "away" (only if
+// they ask for the sample report or the file import: that page is on screen
+// and nothing covers it; leaving it carries on), "heard-from", then "first-trade" -- the screenshot screen -- in
 // place of the tour, which stays in the menu. "first-trade-typing" is Quick
 // trade opened from it, waiting for the trade.
-type Phase = "idle" | "welcome" | "sample" | "heard-from" | "first-trade" | "first-trade-typing" | "paid-offer" | "touring";
+type Phase = "idle" | "welcome" | "away" | "heard-from" | "first-trade" | "first-trade-typing" | "paid-offer" | "touring";
 
 interface Saved {
   tour: TourName;
@@ -292,8 +294,10 @@ export function TourOverlay() {
   const askHeardFromAfter = useRef(false);
   const firstRunStarted = useRef(0);
   const [offerSample, setOfferSample] = useState(false);
-  // The sample page has been reached, so a page change now means leaving it.
-  const onSamplePage = useRef(false);
+  // Where "away" is, and whether that page has been reached: from then on a
+  // page change means leaving it.
+  const awayPath = useRef(SAMPLE_REPORT_PATH);
+  const arrived = useRef(false);
   const firstTradeAfter = useRef(false);
   const [stepIndex, setStepIndex] = useState(0);
   const step: TourStep | undefined = steps[stepIndex];
@@ -493,7 +497,7 @@ export function TourOverlay() {
   // `path` is how the first-trade screen ended; null when it was never shown
   // (a journal that already had trades).
   const endFirstRun = useCallback(
-    (path: "screenshot" | "sample" | "typed" | "skipped" | null) => {
+    (path: "screenshot" | "sample" | "typed" | "file" | "skipped" | null) => {
       if (path) {
         const seconds = Math.max(0, Math.min(86_400, Math.round((Date.now() - firstRunStarted.current) / 1000)));
         track("first_trade", { path, seconds });
@@ -521,31 +525,40 @@ export function TourOverlay() {
     else afterHeardFrom();
   }, [afterHeardFrom]);
 
-  // "See a sample report", from the welcome or from the import screen. First
-  // run waits while it is open, and carries on when the page is left: by its
-  // own button, the menu or the browser's Back.
-  const showSample = useCallback(() => {
-    onSamplePage.current = pathname === SAMPLE_REPORT_PATH;
-    setPhase("sample");
-    if (pathname !== SAMPLE_REPORT_PATH) router.push(SAMPLE_REPORT_PATH);
-  }, [pathname, router]);
+  // The sample report and the file import are pages of their own. First run
+  // waits while one is open, and carries on when it is left: by its own
+  // button, the menu or the browser's Back.
+  const goAway = useCallback(
+    (path: string) => {
+      awayPath.current = path;
+      arrived.current = pathname === path;
+      setPhase("away");
+      if (pathname !== path) router.push(path);
+    },
+    [pathname, router],
+  );
 
   useEffect(() => {
-    if (phase !== "sample") return;
-    if (pathname === SAMPLE_REPORT_PATH) {
-      onSamplePage.current = true;
+    if (phase !== "away") return;
+    if (pathname === awayPath.current) {
+      arrived.current = true;
       const onLeave = (e: Event) => {
         (e as CustomEvent<{ handled: boolean }>).detail.handled = true;
         router.push("/dashboard");
       };
+      const onImported = () => endFirstRun("file");
       window.addEventListener(LEAVE_SAMPLE_EVENT, onLeave);
-      return () => window.removeEventListener(LEAVE_SAMPLE_EVENT, onLeave);
+      window.addEventListener(TRADES_IMPORTED_EVENT, onImported);
+      return () => {
+        window.removeEventListener(LEAVE_SAMPLE_EVENT, onLeave);
+        window.removeEventListener(TRADES_IMPORTED_EVENT, onImported);
+      };
     }
-    if (!onSamplePage.current) return;
-    onSamplePage.current = false;
+    if (!arrived.current) return;
+    arrived.current = false;
     const timer = setTimeout(afterWelcome, 0);
     return () => clearTimeout(timer);
-  }, [phase, pathname, router, afterWelcome]);
+  }, [phase, pathname, router, afterWelcome, endFirstRun]);
 
   // "Type it in instead": Quick trade, on this page when it has one, else the
   // dashboard's (a client navigation, so this state survives the trip).
@@ -611,8 +624,13 @@ export function TourOverlay() {
           askHeardFromAfter.current = data.askHeardFrom === true;
           setOfferSample(data.firstTrade === true);
           firstTradeAfter.current = data.firstTrade === true;
-          // The sample page refreshed, or opened directly: don't cover it.
-          setPhase(window.location.pathname === SAMPLE_REPORT_PATH ? "sample" : "welcome");
+          // One of the two pages refreshed, or opened directly: don't cover it.
+          const here = window.location.pathname;
+          if (here === SAMPLE_REPORT_PATH || here === IMPORT_PATH) {
+            awayPath.current = here;
+            firstRunStarted.current = Date.now();
+            setPhase("away");
+          } else setPhase("welcome");
           return;
         }
 
@@ -915,13 +933,14 @@ export function TourOverlay() {
           onCreated: (path) => endFirstRun(path),
           onTypeInstead: typeInstead,
           onSkip: () => endFirstRun("skipped"),
-          onSample: showSample,
+          onSample: () => goAway(SAMPLE_REPORT_PATH),
+          onFile: () => goAway(IMPORT_PATH),
         }}
       />
     );
   }
   if (phase === "welcome") {
-    return <WelcomeModal offerSample={offerSample} onSample={showSample} onDone={afterWelcome} />;
+    return <WelcomeModal offerSample={offerSample} onSample={() => goAway(SAMPLE_REPORT_PATH)} onDone={afterWelcome} />;
   }
   if (phase === "heard-from") {
     return <HeardFromModal onDone={afterHeardFrom} />;

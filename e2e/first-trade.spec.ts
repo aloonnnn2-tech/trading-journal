@@ -143,7 +143,10 @@ test("the sample report: opened from the welcome, cleared in one click, and noth
   await page.waitForTimeout(2500);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   if (SHOTS) {
-    await page.screenshot({ path: `${SHOTS}/sample-dark.png`, fullPage: true });
+    await page.screenshot({ path: `${SHOTS}/sample.png`, fullPage: true });
+    await page.evaluate(() => document.documentElement.classList.add("dark"));
+    await page.screenshot({ path: `${SHOTS}/sample-dark.png` });
+    await page.evaluate(() => document.documentElement.classList.remove("dark"));
     await page.setViewportSize({ width: 390, height: 844 });
     await page.screenshot({ path: `${SHOTS}/sample-phone.png` });
     await page.setViewportSize({ width: 1280, height: 720 });

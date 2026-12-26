@@ -1,0 +1,4 @@
+Symbol,Side,Entry Date,Entry Price,Exit Date,Exit Price,Quantity,Stop,Setup,Notes
+AAPL,Long,2026-11-02,190.00,2026-11-09,201.50,50,185.00,Breakout,Example row. Replace it with your own trades
+MSFT,Long,2026-11-04,410.00,2026-11-06,402.00,20,402.00,Pullback,Stopped out
+TSLA,Short,2026-11-10,240.00,2026-11-18,226.50,30,247.00,Failed rally,

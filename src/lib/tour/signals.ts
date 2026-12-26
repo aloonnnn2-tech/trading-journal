@@ -64,3 +64,12 @@ export function requestLeaveSample(): boolean {
   window.dispatchEvent(new CustomEvent(LEAVE_SAMPLE_EVENT, { detail }));
   return detail.handled;
 }
+
+// Trades came in from a file or pasted rows (/trades/import). First run, if
+// the user went there from its import screen, ends on it.
+export const IMPORT_PATH = "/trades/import";
+export const TRADES_IMPORTED_EVENT = "trading-lens:trades-imported";
+
+export function signalTradesImported() {
+  window.dispatchEvent(new CustomEvent(TRADES_IMPORTED_EVENT));
+}

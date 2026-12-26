@@ -1,10 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { X } from "lucide-react";
 import { FormError } from "@/components/form-error";
-import { choiceClass } from "@/components/ui/choice";
 import { failureMessage } from "@/lib/api/failure-message";
 import type { FieldDefinition } from "@/lib/fields/types";
 import { countOf } from "@/lib/format/count";
@@ -20,17 +17,9 @@ import {
   repeatedRows,
   retryAfterMs,
 } from "@/lib/trades/backfill";
-import {
-  buildCore,
-  detectedValues,
-  fieldDef,
-  missingRequired,
-  MORE,
-  PRIMARY,
-  type FieldDef,
-  type FormValues,
-} from "@/lib/trades/screenshot-form";
-import { inputClass, ScreenshotField } from "./screenshot-field";
+import { buildCore, detectedValues, missingRequired, type FormValues } from "@/lib/trades/screenshot-form";
+import { inputClass } from "./screenshot-field";
+import { TradeReviewRow, type ReviewChange } from "./trade-review-row";
 
 // Several screenshots, one list: each is read in turn, checked in a row, and
 // all are saved with one button. A row that fails to save stays in the list
@@ -65,17 +54,12 @@ interface Strategy {
   name: string;
 }
 
-const SHOWN: FieldDef[] = [
-  fieldDef("ticker"),
-  fieldDef("direction"),
-  fieldDef("status"),
-  fieldDef("entry_price"),
-  fieldDef("exit_price"),
-  fieldDef("exit_date"),
-  { ...fieldDef("shares"), label: "Shares" },
-  fieldDef("stop_loss"),
-];
-const FOLDED = [...PRIMARY, ...MORE].filter((f) => !SHOWN.some((s) => s.key === f.key));
+const STATE_LABEL: Partial<Record<RowState, string>> = {
+  queued: "Waiting",
+  reading: "Reading…",
+  saving: "Saving…",
+  saved: "Saved",
+};
 
 function newRow(file: File): Row {
   return {
@@ -438,12 +422,7 @@ function BatchRow({
   row,
   number,
   repeated,
-  setupListId,
-  mistakeChoices,
-  locked,
-  canRemove,
-  onChange,
-  onRemove,
+  ...rest
 }: {
   row: Row;
   number: number;
@@ -452,165 +431,35 @@ function BatchRow({
   mistakeChoices: string[];
   locked: boolean;
   canRemove: boolean;
-  onChange: (change: Partial<Row> | ((row: Row) => Partial<Row>)) => void;
+  onChange: (change: ReviewChange) => void;
   onRemove: () => void;
 }) {
-  const id = useId();
-  const [enlarged, setEnlarged] = useState(false);
-  const [more, setMore] = useState(false);
   const pending = row.state === "queued" || row.state === "reading";
-  const name = row.values.ticker || `Screenshot ${number}`;
-  const set = (key: string, value: string) => onChange((r) => ({ values: { ...r.values, [key]: value } }));
-
-  const flags = pending
-    ? []
-    : [
-        row.note,
-        looksLikeAList(row.result) &&
-          "This looks like a list of trades. The reader takes one trade per screenshot, so add the others with a screenshot each.",
-        blockedReason(row.values),
-        repeated && "This looks the same as another one in this list.",
-        (row.result?.duplicates?.length ?? 0) > 0 && "This looks like a trade already in your journal.",
-        missingForReport(row.values),
-        ...(row.result?.warnings ?? []),
-      ].filter((f): f is string => Boolean(f));
+  const flags =
+    pending || row.state === "saved"
+      ? []
+      : [
+          row.note,
+          looksLikeAList(row.result) &&
+            "This looks like a list of trades. The reader takes one trade per screenshot, so add the others with a screenshot each.",
+          blockedReason(row.values),
+          repeated && "This looks the same as another one in this list.",
+          (row.result?.duplicates?.length ?? 0) > 0 && "This looks like a trade already in your journal.",
+          missingForReport(row.values),
+          ...(row.result?.warnings ?? []),
+        ].filter((f): f is string => Boolean(f));
 
   return (
-    <li aria-label={name} className="border-b border-zinc-200 py-4 dark:border-subtle">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => setEnlarged((v) => !v)}
-          aria-expanded={enlarged}
-          aria-label={`${enlarged ? "Hide" : "Show"} the screenshot of ${name}`}
-          className="relative h-10 w-14 shrink-0 overflow-hidden rounded-md border border-zinc-200 dark:border-zinc-700"
-        >
-          <Image src={row.previewUrl} alt="" fill unoptimized className="object-cover" />
-        </button>
-        <p className="min-w-0 flex-1 truncate text-sm font-semibold text-zinc-900 dark:text-zinc-50">{name}</p>
-        <span className="text-xs text-zinc-500">
-          {row.state === "queued" && "Waiting"}
-          {row.state === "reading" && "Reading…"}
-          {row.state === "saving" && "Saving…"}
-          {row.state === "saved" && "Saved"}
-        </span>
-        {canRemove && (
-          <button
-            type="button"
-            onClick={onRemove}
-            aria-label={`Remove ${name}`}
-            className="rounded-md p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-          >
-            <X className="h-4 w-4" strokeWidth={2} />
-          </button>
-        )}
-      </div>
-
-      {enlarged && (
-        <div className="relative mt-3 h-72 w-full">
-          <Image src={row.previewUrl} alt={`Screenshot of ${name}`} fill unoptimized className="rounded-lg object-contain" />
-        </div>
-      )}
-
-      {!pending && row.state !== "saved" && (
-        <fieldset disabled={locked} className="mt-3 min-w-0">
-          <legend className="sr-only">{name}</legend>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {SHOWN.map((field) => (
-              <ScreenshotField key={field.key} field={field} id={`${id}-${field.key}`} values={row.values} result={row.result} onChange={set} />
-            ))}
-          </div>
-
-          <div className="mt-3 flex flex-wrap items-end gap-x-6 gap-y-3">
-            <div>
-              <label htmlFor={`${id}-setup`} className="mb-1 block text-xs font-medium text-zinc-500">
-                Setup
-              </label>
-              <input
-                id={`${id}-setup`}
-                list={setupListId}
-                maxLength={80}
-                value={row.setup}
-                onChange={(e) => onChange({ setup: e.target.value })}
-                placeholder="e.g. Breakout"
-                className={`${inputClass} !w-44`}
-              />
-            </div>
-            <div role="group" aria-labelledby={`${id}-rules`}>
-              <p id={`${id}-rules`} className="mb-1 text-xs font-medium text-zinc-500">
-                Followed your rules?
-              </p>
-              <div className="flex gap-2">
-                {([true, false] as const).map((answer) => (
-                  <button
-                    key={String(answer)}
-                    type="button"
-                    aria-pressed={row.rulesFollowed === answer}
-                    // A second tap takes the answer back.
-                    onClick={() => onChange((r) => ({ rulesFollowed: r.rulesFollowed === answer ? null : answer }))}
-                    className={choiceClass(row.rulesFollowed === answer)}
-                  >
-                    {answer ? "Yes" : "No"}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => setMore((v) => !v)}
-              aria-expanded={more}
-              className="py-1.5 text-sm text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
-            >
-              {more ? "Fewer fields" : "More fields"}
-            </button>
-          </div>
-
-          {row.rulesFollowed === false && mistakeChoices.length > 0 && (
-            <div role="group" aria-labelledby={`${id}-wrong`} className="mt-3">
-              <p id={`${id}-wrong`} className="mb-1 text-xs font-medium text-zinc-500">
-                What went wrong? (optional)
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {mistakeChoices.map((choice) => {
-                  const on = row.mistakes.includes(choice);
-                  return (
-                    <button
-                      key={choice}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() =>
-                        onChange((r) => ({ mistakes: on ? r.mistakes.filter((m) => m !== choice) : [...r.mistakes, choice] }))
-                      }
-                      className={choiceClass(on)}
-                    >
-                      {choice}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {more && (
-            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {FOLDED.map((field) => (
-                <ScreenshotField key={field.key} field={field} id={`${id}-${field.key}`} values={row.values} result={row.result} onChange={set} />
-              ))}
-            </div>
-          )}
-        </fieldset>
-      )}
-
-      {row.state !== "saved" && flags.length > 0 && (
-        <ul className="mt-2 flex flex-col gap-0.5 text-xs text-amber-700 dark:text-amber-400">
-          {flags.map((flag) => (
-            <li key={flag}>{flag}</li>
-          ))}
-        </ul>
-      )}
-      <FormError size="xs" className="mt-2">
-        {row.error}
-      </FormError>
-    </li>
+    <TradeReviewRow
+      {...rest}
+      row={row}
+      name={row.values.ticker || `Screenshot ${number}`}
+      result={row.result}
+      previewUrl={row.previewUrl}
+      status={STATE_LABEL[row.state]}
+      flags={flags}
+      error={row.error}
+      editable={!pending && row.state !== "saved"}
+    />
   );
 }
