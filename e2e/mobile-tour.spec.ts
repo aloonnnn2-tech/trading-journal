@@ -37,7 +37,17 @@ const card = (page: Page) => page.getByRole("region", { name: "Guided tour" });
 
 /** The card and the spotlight ring share no pixels. */
 async function expectCardClearOfTarget(page: Page, where: string) {
-  await page.waitForTimeout(500);
+  // Where the ring comes to rest: a page still loading above it moves it on.
+  const ring = () =>
+    page.evaluate(() => {
+      const r = document.querySelector(".rounded-xl.border-2.border-primary")?.getBoundingClientRect();
+      return r ? [r.top, r.left, r.width, r.height].map(Math.round).join() : "none";
+    });
+  await expect(async () => {
+    const before = await ring();
+    await page.waitForTimeout(500);
+    expect(await ring()).toBe(before);
+  }).toPass({ timeout: 10_000 });
   const overlap = await page.evaluate(() => {
     const c = document.querySelector('[aria-label="Guided tour"]')?.getBoundingClientRect();
     const r = document.querySelector(".rounded-xl.border-2.border-primary")?.getBoundingClientRect();

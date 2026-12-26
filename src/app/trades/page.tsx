@@ -128,7 +128,7 @@ export default async function TradesPage({
     <Page
       title="Trades"
       tabs={
-        <nav aria-label="Status" className="flex w-full gap-5 overflow-x-auto [scrollbar-width:none] sm:w-auto">
+        <nav aria-label="Status" className="flex w-full gap-5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] sm:w-auto">
         <StatusTab href={buildHref({ status: undefined, page: "1" })} label="All" count={counts.all} active={!status} />
         <StatusTab href={buildHref({ status: "pending", page: "1" })} label="Pending" count={counts.pending} active={status === "pending"} />
         <StatusTab href={buildHref({ status: "open", page: "1" })} label="Open" count={counts.open} active={status === "open"} />

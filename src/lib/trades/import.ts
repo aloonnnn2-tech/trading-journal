@@ -1,7 +1,7 @@
 import type { FieldDefinition } from "@/lib/fields/types";
 import { computeDerivedFields } from "./compute";
-import { settleLots } from "./lots";
-import { resultForClosedTrade } from "./result";
+import { isUnits, lotInstrument, settleLots } from "./lots";
+import { settleClosedResult } from "./result";
 import {
   EDITABLE_CORE_FIELDS,
   type EditableCoreField,
@@ -157,8 +157,15 @@ export function buildRowFromMapping(
     else core[target] = value;
   }
 
-  // Only a mapped lots column makes a row a lot-sized one: a plain quantity
-  // stays the units it always was.
+  // A plain forex quantity in the thousands is units: the size stands, but as
+  // lots, so yen and pounds are turned into dollars. A small one could be lots
+  // or units; it stays as it is, and the trade page asks.
+  const units = Number(core.shares);
+  const pair = lotInstrument(core.ticker as string | undefined);
+  if (core.lots == null && pair?.kind === "forex" && isUnits(units)) {
+    core.lots = units / pair.contractSize;
+    core.contract_size = pair.contractSize;
+  }
   if (core.lots != null) Object.assign(core, settleLots({}, core));
 
   if (!core.ticker) errors.push("missing ticker");
@@ -187,7 +194,7 @@ export function deriveStatusAndResult(
   // A row closed on exit_date alone has no dollar_pl to judge by. Plain
   // resultFromPL(null) answers "open" to that -- which is how the very
   // pairing this function exists to prevent, closed/open, was still getting
-  // written; resultForClosedTrade is the variant that records break-even
+  // written; settleClosedResult is the variant that records break-even
   // instead, keeping the badge consistent with the status.
   //
   // An explicit `result` is honoured only when it agrees with the status it
@@ -203,7 +210,7 @@ export function deriveStatusAndResult(
   const result = explicitResultAgrees
     ? explicitResult
     : closed
-      ? resultForClosedTrade(derived.dollar_pl as number | null)
+      ? settleClosedResult(derived.dollar_pl as number | null, null, core)
       : "open";
 
   return { status, result };

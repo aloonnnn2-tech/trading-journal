@@ -91,7 +91,11 @@ describe("keeping the size fields in step", () => {
   it("retyping the ticker keeps the units through a half-typed symbol", () => {
     const gold = { ticker: "XAUUSD", lots: 0.02, contract_size: 100, shares: 2 };
     expect(settleLots(gold, { ticker: "XAUUS" })).toEqual({ lots: null, contract_size: null });
-    expect(settleLots({ ticker: "XAUUS", lots: null, shares: 2 }, { ticker: "XAUUSD" })).toEqual({ lots: 0.02, contract_size: 100 });
+    // Typed before the ticker, a small size meant lots; thousands are units.
+    expect(settleLots({ ticker: "", lots: null, shares: 0.5 }, { ticker: "EURUSD" })).toEqual({ lots: 0.5, contract_size: 100_000, shares: 50_000 });
+    expect(settleLots({ ticker: "", lots: null, shares: 50_000 }, { ticker: "EURUSD" })).toEqual({ lots: 0.5, contract_size: 100_000, shares: 50_000 });
+    // Already on a pair: units, whatever they come to.
+    expect(settleLots({ ticker: "EURUSD", lots: null, shares: 500 }, { ticker: "GBPUSD" })).toMatchObject({ lots: 0.005, shares: 500 });
     expect(settleLots(gold, { ticker: "EURUSD" })).toEqual({ contract_size: 100_000, shares: 2000 });
   });
   it("leaves stocks, and edits that aren't about size, alone", () => {
@@ -147,6 +151,8 @@ describe("the edges", () => {
     expect(lotsFromScan("EURUSD", 0.5)).toBe(0.5);
     expect(lotsFromScan("EURUSD", 50_000)).toBe(0.5);
     expect(lotsFromScan("XAUUSD", 0.02)).toBe(0.02);
+    expect(lotsFromScan("XAGUSD", 5000)).toBe(1);
+    expect(lotsFromScan("EURUSD", 10_000, 10_000)).toBe(1);
     expect(lotsFromScan("AAPL", 100)).toBeNull();
     expect(lotsFromScan("BTCUSD", 0.01)).toBeNull();
   });

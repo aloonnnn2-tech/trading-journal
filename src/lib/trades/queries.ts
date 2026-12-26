@@ -260,7 +260,7 @@ async function writeMergedTrade(
   // from the browser, which doesn't know the net P&L at decision time.
   const chosenResult = mergedCore.result as Trade["result"];
   if (mergedCore.status === "closed") {
-    basePayload.result = settleClosedResult(derived.dollar_pl, chosenResult);
+    basePayload.result = settleClosedResult(derived.dollar_pl, chosenResult, mergedCore);
   }
 
   const write = () =>
@@ -307,7 +307,7 @@ async function writeMergedTrade(
       ...basePayload,
       ...grossDerived,
       ...(mergedCore.status === "closed"
-        ? { result: settleClosedResult(grossDerived.dollar_pl, chosenResult) }
+        ? { result: settleClosedResult(grossDerived.dollar_pl, chosenResult, mergedCore) }
         : {}),
     })
     .eq("id", id)
@@ -594,18 +594,26 @@ export async function listTradesForStreak(supabase: SupabaseClient): Promise<Str
   // Date-bounded but not count-bounded: an active tracker can log more than
   // 1,000 trades in 400 days, and the silent page cap would then compute the
   // streak over a truncated window.
-  const data = await fetchAllRows<StreakTrade>((from, to) =>
-    supabase
-      .from("trades")
-      .select(
-        "id, mode, status, created_at, ticker, direction, entry_price, exit_price, stop_loss, entry_date, exit_date, dollar_amount, shares, position_size",
-      )
-      .gte("created_at", since.toISOString())
-      .order("created_at", { ascending: true })
-      .order("id", { ascending: true })
-      .range(from, to),
-  );
-  return data;
+  const load = (columns: string) =>
+    fetchAllRows<StreakTrade>((from, to) =>
+      supabase
+        .from("trades")
+        .select(columns)
+        .gte("created_at", since.toISOString())
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .range(from, to) as unknown as PromiseLike<{ data: StreakTrade[] | null; error: { code?: string } | null }>,
+    );
+  const columns =
+    "id, mode, status, created_at, ticker, direction, entry_price, exit_price, stop_loss, entry_date, exit_date, dollar_amount, shares, position_size";
+  // With lots, so a forex trade is judged as its own page judges it. Before
+  // migration 0084 there are none.
+  try {
+    return await load(`${columns}, lots`);
+  } catch (error) {
+    if (!isMissingColumn(error as { code?: string })) throw error;
+    return load(columns);
+  }
 }
 
 // Distinct emotion values, for populating the emotion filter dropdown on

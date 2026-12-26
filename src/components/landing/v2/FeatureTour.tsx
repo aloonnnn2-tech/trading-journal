@@ -234,7 +234,7 @@ export function FeatureTour() {
           role="tablist"
           aria-label="Feature tour"
           onKeyDown={onKeyDown}
-          className="mb-10 flex gap-x-6 overflow-x-auto border-b border-zinc-200 dark:border-subtle"
+          className="mb-10 flex gap-x-6 overflow-x-auto overflow-y-hidden border-b border-zinc-200 dark:border-subtle"
         >
           {TOUR_TABS.map((tab, i) => {
             const active = i === selected;

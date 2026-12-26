@@ -2,10 +2,10 @@ import { Suspense } from "react";
 import { SkeletonSection } from "@/components/route-skeleton";
 import { PaneRow } from "@/components/ui/Pane";
 import { Page } from "@/components/ui/Page";
-import { countOf } from "@/lib/format/count";
 import { createClient } from "@/lib/supabase/server";
 import { requireUserId } from "@/lib/supabase/auth";
-import { countTradesWithoutPL, getInsights } from "@/lib/insights/queries";
+import { countTradesWithoutPL, getInsights, withoutPLMessage } from "@/lib/insights/queries";
+import { countOf } from "@/lib/format/count";
 import { getMistakeReport } from "@/lib/mistakes/queries";
 import { getEdgeReport } from "@/lib/edge/queries";
 import { isPaidUser } from "@/lib/settings/plan";
@@ -41,6 +41,8 @@ export default async function InsightsPage() {
     paid ? getEdgeReport(supabase, settings.timezone) : Promise.resolve(null),
   ]);
 
+  const withoutPLText = withoutPLMessage(withoutPL);
+
   return (
     <Page
       title="Insights"
@@ -53,9 +55,9 @@ export default async function InsightsPage() {
         <PatternReport supabase={supabase} userId={userId} />
       </Suspense>
 
-      {withoutPL > 0 && (
+      {withoutPLText && (
         <Panel className="text-sm text-zinc-500" data-testid="without-pl">
-          {countOf(withoutPL, "closed trade")} left out because {withoutPL === 1 ? "it has" : "they have"} no P/L yet. Add the prices and size to count {withoutPL === 1 ? "it" : "them"}.
+          {withoutPLText}
         </Panel>
       )}
       {insights.length === 0 ? (

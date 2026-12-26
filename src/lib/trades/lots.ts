@@ -30,15 +30,27 @@ export interface Instrument {
   unit: "units" | "oz" | "coins";
 }
 
+// Account types brokers add to a symbol: XAUUSDm, EURUSDpro.
+const SUFFIX = "[A-Z]|PRO|ECN|RAW|STD|CASH|SPOT";
+const QUOTE = new RegExp(`^(USDT|USDC|[A-Z]{3})(?:${SUFFIX})?$`);
+
 /** What a ticker is, through broker spellings: "EUR/USD", "EURUSD=X",
- *  "XAUUSD.m", "XAUUSDm". Null for stocks and anything not recognised. */
+ *  "XAUUSD.m", "XAUUSDm", "OANDA:EURUSD". Null for stocks and anything not
+ *  recognised. "GOLD" is not: it is also a stock's ticker. */
 export function findInstrument(ticker: string | null | undefined): Instrument | null {
-  const clean = (ticker ?? "").trim().toUpperCase().replace(/=X$/, "").replace(/[.#].*$/, "").replace(/[\s/\\_-]/g, "");
-  // Coins are 3 to 5 letters, so the split is tried at each length. One extra
-  // letter at the end is a broker's account type (XAUUSDm).
+  const clean = (ticker ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/^[A-Z_]+:/, "")
+    .replace(/^#/, "")
+    .replace(/=X$/, "")
+    .replace(/[.#+!].*$/, "")
+    .replace(/[\s/\\_-]/g, "");
+  if (clean === "SILVER") return findInstrument("XAGUSD");
+  // Coins are 3 to 5 letters, so the split is tried at each length.
   for (let split = 3; split <= 5; split++) {
     const base = clean.slice(0, split);
-    const quote = /^(USDT|USDC|[A-Z]{3})[A-Z]?$/.exec(clean.slice(split))?.[1];
+    const quote = QUOTE.exec(clean.slice(split))?.[1];
     if (!quote) continue;
     if (METALS[base] && CURRENCIES.has(quote)) {
       return { kind: "metal", base, quote, contractSize: METALS[base], unit: "oz" };
@@ -73,6 +85,11 @@ export function quoteToUsd(ticker: string | null | undefined, price: number): nu
   return null;
 }
 
+/** A pair with no dollar in it: no P/L in dollars can be worked out. */
+export function hasNoDollar(ticker: string | null | undefined): boolean {
+  return quoteToUsd(ticker, 1) == null;
+}
+
 /** Whether the trade's prices are in dollars already. */
 export function pricedInUsd(ticker: string | null | undefined): boolean {
   const found = findInstrument(ticker);
@@ -94,6 +111,13 @@ interface SizedTrade {
   shares?: number | null;
   lots?: number | null;
   contract_size?: number | null;
+}
+
+/** Units in one lot of `ticker`: what the user set for it on this device, else
+ *  what most brokers use. */
+export function contractSizeFor(ticker: string | null | undefined): number | null {
+  const inst = lotInstrument(ticker);
+  return inst && (rememberedContractSize(ticker ?? "") ?? inst.contractSize);
 }
 
 /**
@@ -125,7 +149,11 @@ export function settleLots(before: SizedTrade, edits: CoreEdits): Pick<CoreEdits
       return { contract_size: inst.contractSize, shares: tidy(lots * inst.contractSize) };
     }
     if (lots == null && units != null) {
-      return { lots: tidy(units / inst.contractSize), contract_size: inst.contractSize };
+      const contract = contractSizeFor(after.ticker) ?? inst.contractSize;
+      // A size typed before the ticker was "0.5", meaning lots. One that was
+      // already on a pair is units.
+      const typed = old ? tidy(units / contract) : (lotsFromScan(after.ticker, units, contract) ?? units);
+      return { lots: typed, contract_size: contract, shares: tidy(typed * contract) };
     }
     return {};
   }
@@ -136,6 +164,45 @@ export function settleLots(before: SizedTrade, edits: CoreEdits): Pick<CoreEdits
     return units == null ? { lots: null } : { lots: tidy(units / contract) };
   }
   return {};
+}
+
+export interface SizeBeforeTicker {
+  before: SizedTrade;
+  /** What the last keystroke made of it. */
+  made: SizedTrade;
+}
+
+/**
+ * The size while a ticker is being retyped. Every keystroke is worked out from
+ * the size as it was before the first one: going through "XAU" on the way to
+ * "XAGUSD" must not turn 0.1 lots into units and back into 0.002 lots.
+ * `last` is what this returned for the previous keystroke; it is dropped when
+ * the size has been changed since. Null edits: the size isn't touched.
+ */
+export function retypeTicker(
+  trade: SizedTrade,
+  ticker: string,
+  last: SizeBeforeTicker | null,
+): { edits: Pick<CoreEdits, "shares" | "lots" | "contract_size"> | null; memory: SizeBeforeTicker | null } {
+  const same =
+    last != null &&
+    last.made.shares === trade.shares &&
+    last.made.lots === trade.lots &&
+    last.made.contract_size === trade.contract_size;
+  const before = same ? last.before : trade;
+  if (before.shares == null && before.lots == null) return { edits: null, memory: null };
+  if (!same && !lotInstrument(trade.ticker) && !lotInstrument(ticker)) return { edits: null, memory: null };
+
+  const made = {
+    shares: before.shares ?? null,
+    lots: before.lots ?? null,
+    contract_size: before.contract_size ?? null,
+    ...settleLots(before, { ticker }),
+  } as SizedTrade;
+  return {
+    edits: { lots: made.lots, contract_size: made.contract_size, shares: made.shares },
+    memory: { before: { ...before }, made },
+  };
 }
 
 /** What the position is worth in dollars at the entry price. */
@@ -184,7 +251,13 @@ export function deriveLotMoney(before: LotMoneyFields, edits: CoreEdits, account
   let amount = num(after.risk_amount);
   if (!Object.prototype.hasOwnProperty.call(edits, "risk_amount")) {
     const was = risk(before);
-    const typed = amount != null && (was == null || Math.abs(was - amount) > 0.011);
+    // Before lots, risk was worked out as if every price were in dollars.
+    const old =
+      before.lots == null && before.entry_price != null && before.stop_loss != null && before.shares != null
+        ? Math.abs((before.entry_price - before.stop_loss) * before.shares)
+        : null;
+    const matches = (n: number | null) => n != null && amount != null && Math.abs(n - amount) <= 0.011;
+    const typed = amount != null && !matches(was) && !matches(old);
     if (!typed) {
       amount = risk(after);
       derived.risk_amount = amount;
@@ -196,14 +269,56 @@ export function deriveLotMoney(before: LotMoneyFields, edits: CoreEdits, account
   return derived;
 }
 
+/** A quantity in the thousands is units (50,000 euros, 5,000 ounces); nobody
+ *  trades a thousand lots. */
+export const isUnits = (quantity: number) => quantity >= 1000;
+
 /**
- * A size read off a screenshot. MetaTrader prints lots ("buy 0.50"); a forex
+ * A size read off a screenshot. MetaTrader prints lots ("buy 0.50"); a
  * quantity in the thousands is units already.
  */
-export function lotsFromScan(ticker: string | null | undefined, quantity: number): number | null {
-  const inst = lotInstrument(ticker);
-  if (!inst || !(quantity > 0)) return null;
-  return inst.kind === "forex" && quantity >= 1000 ? tidy(quantity / inst.contractSize) : quantity;
+export function lotsFromScan(
+  ticker: string | null | undefined,
+  quantity: number,
+  contractSize = lotInstrument(ticker)?.contractSize,
+): number | null {
+  if (!lotInstrument(ticker) || !contractSize || !(quantity > 0)) return null;
+  return isUnits(quantity) ? tidy(quantity / contractSize) : quantity;
+}
+
+/** The same, with the contract size it was worked out with: the two must be
+ *  saved together or the units come out wrong. */
+export function sizeFromScan(
+  ticker: string | null | undefined,
+  quantity: number,
+): { lots: number; contract_size: number } | null {
+  const contract = contractSizeFor(ticker);
+  const lots = contract && lotsFromScan(ticker, quantity, contract);
+  return contract && lots ? { lots, contract_size: contract } : null;
+}
+
+export type OldSizeProblem =
+  /** 0.5 units of EURUSD: almost surely 0.5 lots. */
+  | { kind: "tiny"; lots: number; contract_size: number }
+  /** Yen counted as dollars. Converting keeps the units. */
+  | { kind: "currency"; quote: string; lots: number; contract_size: number }
+  /** Pounds counted as dollars, with no dollar in the pair to convert by. */
+  | { kind: "no-rate"; quote: string };
+
+/**
+ * What is wrong with the size of a forex or metal trade saved without lots
+ * (before lots existed, or from a CSV). Its numbers are never changed behind
+ * the user's back: the trade page says this and offers the fix.
+ */
+export function oldSizeProblem(trade: SizedTrade): OldSizeProblem | null {
+  const inst = lotInstrument(trade.ticker);
+  const units = num(trade.shares);
+  if (!inst || trade.lots != null || !units) return null;
+  const contract = contractSizeFor(trade.ticker) ?? inst.contractSize;
+  if (Math.abs(units) < (inst.kind === "metal" ? 1 : 100)) return { kind: "tiny", lots: Math.abs(units), contract_size: contract };
+  if (pricedInUsd(trade.ticker)) return null;
+  if (inst.base !== "USD") return { kind: "no-rate", quote: inst.quote };
+  return { kind: "currency", quote: inst.quote, lots: tidy(Math.abs(units) / contract), contract_size: contract };
 }
 
 /**

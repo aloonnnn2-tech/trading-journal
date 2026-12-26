@@ -1,4 +1,5 @@
 import { CircuitBreaker, resilientFetch } from "@/lib/http/resilient-fetch";
+import { lotInstrument } from "@/lib/trades/lots";
 import { isCalendarInterval, type BarInterval } from "./trade-window";
 
 /**
@@ -6,6 +7,8 @@ import { isCalendarInterval, type BarInterval } from "./trade-window";
  *
  * The exchange/quote currency isn't stored anywhere, so this infers it from
  * asset_type: crypto tickers need a `-USD` pair suffix, forex needs `=X`.
+ * A currency pair is recognised by its ticker too, since a trade sized in lots
+ * is saved without an asset type.
  * On the trade card the user can correct a wrong guess and the correction is
  * remembered per-ticker in localStorage.
  *
@@ -22,10 +25,33 @@ export function guessYahooSymbol(ticker: string, assetType: string | null): stri
     const base = clean.replace(/USDT?$/, "") || clean;
     return `${base}-USD`;
   }
+  const pair = lotInstrument(ticker);
+  if (pair?.kind === "forex") return `${pair.base}${pair.quote}=X`;
   if (type.includes("forex") || type.includes("fx")) {
     return `${clean}=X`;
   }
   return clean;
+}
+
+// Yahoo has no spot price for metals, only futures.
+const METAL_FUTURES: Record<string, string> = { XAU: "GC=F", XAG: "SI=F", XPT: "PL=F", XPD: "PA=F" };
+
+/**
+ * The symbol for the chart to draw. As above, plus futures standing in for
+ * spot gold and silver. Futures trade some dollars away from spot, so the
+ * stand-in is for looking at only: it must never decide that a stop or target
+ * was hit, or measure an excursion. Those use guessYahooSymbol, which finds no
+ * prices for a metal.
+ */
+export function chartYahooSymbol(ticker: string, assetType: string | null): string {
+  const metal = lotInstrument(ticker);
+  if (metal?.kind === "metal" && metal.quote === "USD" && METAL_FUTURES[metal.base]) return METAL_FUTURES[metal.base];
+  return guessYahooSymbol(ticker, assetType);
+}
+
+/** Whether `symbol` is a future standing in for the metal `ticker` names. */
+export function isFuturesStandIn(ticker: string, symbol: string): boolean {
+  return /=F$/i.test(symbol) && lotInstrument(ticker)?.kind === "metal";
 }
 
 export interface Candle {

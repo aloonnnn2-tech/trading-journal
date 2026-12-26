@@ -10,6 +10,7 @@ import { InfoTip } from "@/components/ui/InfoTip";
 import { sideFee } from "@/lib/commissions/calculate";
 import type { CommissionRule } from "@/lib/commissions/types";
 import { formatMoney } from "@/lib/format/money";
+import { formatTypedPrice } from "@/lib/format/price";
 import { pricedInUsd } from "@/lib/trades/lots";
 import {
   PARTIAL_EXIT_REASONS,
@@ -245,7 +246,7 @@ export function PartialSellsPanel({
               <li key={sale.id} className="flex flex-col gap-2 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 text-sm">
                   <div className="text-zinc-900 dark:text-zinc-100">
-                    {fmtShares(sale.shares)} at {formatMoney(sale.price)}
+                    {fmtShares(sale.shares)} at {formatTypedPrice(sale.price, trade.ticker)}
                     <span className="text-zinc-500"> · {formatDate(sale.date)}</span>
                   </div>
                   <div className="text-xs text-zinc-500">
@@ -434,7 +435,7 @@ export function PartialSellsPanel({
 
           {sellsAll ? (
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
-              That&apos;s everything you hold, so this closes the trade at {Number.isFinite(price) && price > 0 ? formatMoney(price) : "this price"}.
+              That&apos;s everything you hold, so this closes the trade at {Number.isFinite(price) && price > 0 ? formatTypedPrice(price, trade.ticker) : "this price"}.
             </p>
           ) : (
             draftPl != null && (

@@ -1,5 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
+import { countOf } from "@/lib/format/count";
+import { hasNoDollar } from "@/lib/trades/lots";
 import { getLocalDayName, WEEKDAY_ORDER } from "@/lib/dates/day-of-week";
 import { buildSegments, type Dimension, type Segment } from "@/lib/segments/engine";
 
@@ -165,15 +167,37 @@ export async function getInsights(
   ].sort((a, b) => Math.abs(b.segmentWinRate - b.overallWinRate) - Math.abs(a.segmentWinRate - a.overallWinRate));
 }
 
+export interface TradesWithoutPL {
+  /** Missing a price or a size: the user can fill it in. */
+  incomplete: number;
+  /** A pair with no dollar in it (EURGBP): nothing to fill in would help. */
+  noDollar: number;
+}
+
 /** Closed trades with no P/L, which the patterns above leave out. */
-export async function countTradesWithoutPL(supabase: SupabaseClient): Promise<number> {
-  const { count, error } = await supabase
-    .from("trades")
-    .select("id", { count: "exact", head: true })
-    .eq("status", "closed")
-    .neq("mode", "investment")
-    .not("exit_date", "is", null)
-    .is("dollar_pl", null);
-  if (error) throw error;
-  return count ?? 0;
+export async function countTradesWithoutPL(supabase: SupabaseClient): Promise<TradesWithoutPL> {
+  const rows = await fetchAllRows<{ ticker: string | null }>((from, to) =>
+    supabase
+      .from("trades")
+      .select("ticker")
+      .eq("status", "closed")
+      .neq("mode", "investment")
+      .not("exit_date", "is", null)
+      .is("dollar_pl", null)
+      .order("id", { ascending: true })
+      .range(from, to),
+  );
+  const noDollar = rows.filter((r) => hasNoDollar(r.ticker)).length;
+  return { incomplete: rows.length - noDollar, noDollar };
+}
+
+/** The sentences under the report for those trades. */
+export function withoutPLMessage({ incomplete, noDollar }: TradesWithoutPL): string | null {
+  const parts = [
+    incomplete > 0 &&
+      `${countOf(incomplete, "closed trade")} left out because ${incomplete === 1 ? "it has" : "they have"} no P/L yet. Add the prices and size to count ${incomplete === 1 ? "it" : "them"}.`,
+    noDollar > 0 &&
+      `${countOf(noDollar, "closed trade")} left out because the pair has no dollar in it, so there is no P/L in dollars.`,
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(" ") : null;
 }

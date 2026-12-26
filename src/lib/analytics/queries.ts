@@ -156,6 +156,9 @@ export async function getAnalyticsSummary(
 
   let totalPL = 0;
   let wins = 0;
+  // Trades with a P/L. One without isn't a loss, so the win rate leaves it out,
+  // as Insights does (lib/segments/engine.ts).
+  let decided = 0;
   let losses = 0;
   let grossWin = 0;
   let grossLoss = 0;
@@ -168,8 +171,8 @@ export async function getAnalyticsSummary(
   const equityCurve: EquityPoint[] = [];
 
   const rBuckets = new Map<string, number>();
-  const byDirectionMap = new Map<string, { trades: number; wins: number; totalPL: number }>();
-  const byTagMap = new Map<string, { trades: number; wins: number; totalPL: number }>();
+  const byDirectionMap = new Map<string, { trades: number; decided: number; wins: number; totalPL: number }>();
+  const byTagMap = new Map<string, { trades: number; decided: number; wins: number; totalPL: number }>();
   const byMonthMap = new Map<string, number>();
 
   let currentStreakType: "win" | "loss" | null = null;
@@ -186,6 +189,8 @@ export async function getAnalyticsSummary(
 
   for (const row of rows) {
     const pl = row.dollar_pl ?? 0;
+    const hasPL = row.dollar_pl != null;
+    if (hasPL) decided += 1;
     totalPL += pl;
     if (pl > 0) {
       wins += 1;
@@ -244,8 +249,9 @@ export async function getAnalyticsSummary(
     equityCurve.push({ date: row.exit_date, dollar_pl: pl, equity, drawdown });
 
     const direction = row.direction ?? "unknown";
-    const bucket = byDirectionMap.get(direction) ?? { trades: 0, wins: 0, totalPL: 0 };
+    const bucket = byDirectionMap.get(direction) ?? { trades: 0, decided: 0, wins: 0, totalPL: 0 };
     bucket.trades += 1;
+    if (hasPL) bucket.decided += 1;
     if (pl > 0) bucket.wins += 1;
     bucket.totalPL += pl;
     byDirectionMap.set(direction, bucket);
@@ -258,8 +264,9 @@ export async function getAnalyticsSummary(
       .map((s) => s?.name)
       .filter((name): name is string => typeof name === "string" && name.trim() !== "");
     for (const tag of tags.length > 0 ? tags : ["Untagged"]) {
-      const tagBucket = byTagMap.get(tag) ?? { trades: 0, wins: 0, totalPL: 0 };
+      const tagBucket = byTagMap.get(tag) ?? { trades: 0, decided: 0, wins: 0, totalPL: 0 };
       tagBucket.trades += 1;
+      if (hasPL) tagBucket.decided += 1;
       if (pl > 0) tagBucket.wins += 1;
       tagBucket.totalPL += pl;
       byTagMap.set(tag, tagBucket);
@@ -272,7 +279,7 @@ export async function getAnalyticsSummary(
       direction,
       trades: stats.trades,
       wins: stats.wins,
-      winRate: stats.trades > 0 ? stats.wins / stats.trades : null,
+      winRate: stats.decided > 0 ? stats.wins / stats.decided : null,
       totalPL: stats.totalPL,
     }),
   );
@@ -282,7 +289,7 @@ export async function getAnalyticsSummary(
       tag,
       trades: stats.trades,
       wins: stats.wins,
-      winRate: stats.trades > 0 ? stats.wins / stats.trades : null,
+      winRate: stats.decided > 0 ? stats.wins / stats.decided : null,
       totalPL: stats.totalPL,
     }))
     .sort((a, b) => b.trades - a.trades);
@@ -304,7 +311,7 @@ export async function getAnalyticsSummary(
   return {
     totalPL,
     closedCount,
-    winRate: closedCount > 0 ? wins / closedCount : null,
+    winRate: decided > 0 ? wins / decided : null,
     profitFactor: grossLoss > 0 ? grossWin / grossLoss : null,
     expectancy: rCount > 0 ? rSum / rCount : null,
     avgWin: wins > 0 ? grossWin / wins : null,

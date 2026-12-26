@@ -16,7 +16,7 @@ import {
 } from "lightweight-charts";
 import { Panel } from "@/components/ui/Panel";
 import type { Candle, CandlesResponse } from "@/app/api/market-data/candles/route";
-import { guessYahooSymbol } from "@/lib/market-data/yahoo";
+import { chartYahooSymbol, isFuturesStandIn } from "@/lib/market-data/yahoo";
 import type { BarsResponse } from "@/app/api/market-data/bars/route";
 import {
   chooseBars,
@@ -60,10 +60,6 @@ export interface PriceSnapshot {
 function overrideKey(ticker: string) {
   return `price_chart_symbol_override:${ticker.trim().toUpperCase()}`;
 }
-
-// Shared with the scheduled auto-execution job so both resolve symbols the
-// same way -- see the doc comment on guessYahooSymbol.
-const guessSymbol = guessYahooSymbol;
 
 // Single chart combining what used to be two: real daily candles (fetched
 // server-side from Yahoo Finance via /api/market-data/candles) plus
@@ -180,7 +176,7 @@ export function PriceChart({
     // localStorage isn't available during SSR, so the saved override has to
     // be read here rather than computed during render.
     const saved = window.localStorage.getItem(overrideKey(debouncedTicker));
-    const resolved = saved ?? guessSymbol(debouncedTicker, debouncedAssetType);
+    const resolved = saved ?? chartYahooSymbol(debouncedTicker, debouncedAssetType);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSymbol(resolved);
     setDraft(resolved);
@@ -195,6 +191,12 @@ export function PriceChart({
   // Which data the series holds, so a price poll knows whether its daily bar
   // belongs on it (4C: the holding-period view may be intraday).
   const sourceRef = useRef<"daily" | "holding">("daily");
+
+  const standIn = isFuturesStandIn(ticker, symbol);
+  const standInRef = useRef(standIn);
+  useEffect(() => {
+    standInRef.current = standIn;
+  }, [standIn]);
 
   const load = useCallback(
     (isPoll: boolean) => {
@@ -231,6 +233,8 @@ export function PriceChart({
           setCurrentPrice(data.currentPrice);
           setQuoteTime(data.quoteTime ? new Date(data.quoteTime) : null);
           setFailed(false);
+          // Gold futures aren't the price of spot gold: drawn, never acted on.
+          if (standInRef.current) return;
           onPriceUpdateRef.current?.({
             currentPrice: data.currentPrice,
             dayHigh: data.dayHigh,
@@ -658,7 +662,7 @@ export function PriceChart({
         <div
           role="group"
           aria-label="Timeframe"
-          className="flex gap-4 overflow-x-auto pb-2"
+          className="flex gap-4 overflow-x-auto overflow-y-hidden pb-2"
         >
           {availability.map(({ interval, ...a }) => {
             // The size on screen, which is daily after a fallback.
@@ -680,6 +684,12 @@ export function PriceChart({
             );
           })}
         </div>
+      )}
+      {standIn && (
+        <p className="pb-2 text-xs text-zinc-500 dark:text-zinc-400">
+          Futures prices ({symbol}). They run a little apart from your broker&apos;s spot price, so stops and targets
+          aren&apos;t closed automatically on this trade.
+        </p>
       )}
       {fallbackNote && (
         <p className="pb-2 text-xs text-zinc-500 dark:border-subtle dark:text-zinc-400">{fallbackNote}</p>

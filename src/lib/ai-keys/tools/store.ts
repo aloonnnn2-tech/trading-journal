@@ -52,11 +52,14 @@ export class TradeStore {
           .order("id", { ascending: false })
           .range(from, to) as unknown as PromiseLike<{ data: Row[] | null; error: { code?: string } | null }>,
       );
-    // Partial sells (0079) when the column exists; before that, none.
-    this.tradesP ??= load(`${ROW_COLUMNS}, partial_exits`).catch((error: unknown) => {
+    // Lots (0084) and partial sells (0079) when the columns exist.
+    const older = (columns: string) => (error: unknown) => {
       if (!isMissingColumnError(error)) throw error;
-      return load(ROW_COLUMNS);
-    });
+      return load(columns);
+    };
+    this.tradesP ??= load(`${ROW_COLUMNS}, partial_exits, lots, contract_size`)
+      .catch(older(`${ROW_COLUMNS}, partial_exits`))
+      .catch(older(ROW_COLUMNS));
     return this.tradesP;
   }
 

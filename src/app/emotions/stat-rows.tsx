@@ -68,7 +68,7 @@ export function PhaseTabs({ byPhase }: { byPhase: Record<Phase, EmotionRow[]> })
   const rows = byPhase[phase];
   return (
     <div className="flex flex-col gap-3">
-      <div role="tablist" aria-label="When the emotion was logged" className="flex gap-5 overflow-x-auto">
+      <div role="tablist" aria-label="When the emotion was logged" className="flex gap-5 overflow-x-auto overflow-y-hidden">
         {(Object.keys(PHASE_LABELS) as Phase[]).map((p) => (
           <button
             key={p}

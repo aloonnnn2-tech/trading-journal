@@ -169,7 +169,7 @@ export default async function StrategiesPage({
 
       {!activeStrategy && scorecardPane}
 
-      <div className="flex gap-5 overflow-x-auto bg-band-raised px-4 pt-1.5 [scrollbar-width:thin] sm:px-5">
+      <div className="flex gap-5 overflow-x-auto overflow-y-hidden bg-band-raised px-4 pt-1.5 [scrollbar-width:thin] sm:px-5">
         <TabLink href="/strategies" label="Manage strategies" active={!activeStrategy} />
         {strategies.map((strategy) => (
           <TabLink

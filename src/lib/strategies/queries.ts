@@ -187,14 +187,15 @@ export async function getStrategyBreakdown(supabase: SupabaseClient): Promise<St
   // express that without generated types and reports it as an array
   // either way, so this normalizes both possible shapes rather than
   // trusting either one.
-  const stats = new Map<string, { trades: number; closed: number; wins: number; totalPL: number }>();
+  const stats = new Map<string, { trades: number; decided: number; wins: number; totalPL: number }>();
   for (const row of rows) {
     const tradeRow = Array.isArray(row.trades) ? row.trades[0] : row.trades;
-    const bucket = stats.get(row.strategy_id) ?? { trades: 0, closed: 0, wins: 0, totalPL: 0 };
+    const bucket = stats.get(row.strategy_id) ?? { trades: 0, decided: 0, wins: 0, totalPL: 0 };
     bucket.trades += 1;
     if (tradeRow?.status === "closed") {
       const pl = tradeRow.dollar_pl ?? 0;
-      bucket.closed += 1;
+      // No P/L is not a loss (lib/segments/engine.ts).
+      if (tradeRow.dollar_pl != null) bucket.decided += 1;
       if (pl > 0) bucket.wins += 1;
       bucket.totalPL += pl;
     }
@@ -202,11 +203,11 @@ export async function getStrategyBreakdown(supabase: SupabaseClient): Promise<St
   }
 
   return strategies.map((strategy) => {
-    const s = stats.get(strategy.id) ?? { trades: 0, closed: 0, wins: 0, totalPL: 0 };
+    const s = stats.get(strategy.id) ?? { trades: 0, decided: 0, wins: 0, totalPL: 0 };
     return {
       strategy,
       trades: s.trades,
-      winRate: s.closed > 0 ? s.wins / s.closed : null,
+      winRate: s.decided > 0 ? s.wins / s.decided : null,
       totalPL: s.totalPL,
     };
   });

@@ -40,7 +40,7 @@ export interface SegmentableTrade {
 export interface SegmentStats {
   trades: number;
   wins: number;
-  /** Null only when the segment is empty. */
+  /** Of the trades with a P/L. Null when none has one. */
   winRate: number | null;
   /** Average R per trade. Null when no trade in the segment carries one. */
   expectancy: number | null;
@@ -124,6 +124,9 @@ export function summariseSegment(trades: SegmentableTrade[]): SegmentStats {
   // factor here and the account's there mean the same thing.
   let wins = 0;
   let losses = 0;
+  // A closed trade with no P/L (no size, or EURGBP, which has no dollar value)
+  // is not a loss: it counts as a trade but not in the win rate.
+  const decided = trades.filter((t) => t.dollar_pl != null).length;
   let grossWin = 0;
   let grossLoss = 0;
   let equity = 0;
@@ -149,7 +152,7 @@ export function summariseSegment(trades: SegmentableTrade[]): SegmentStats {
   return {
     trades: trades.length,
     wins,
-    winRate: trades.length > 0 ? wins / trades.length : null,
+    winRate: decided > 0 ? wins / decided : null,
     expectancy: withR.length > 0 ? totalR / withR.length : null,
     withR: withR.length,
     totalR,

@@ -358,7 +358,7 @@ export async function POST(request: Request) {
         // requires a watched trade to carry a share count, so dollar_pl can
         // come back null. It then keeps a result the user already picked, and
         // otherwise records break-even instead of a "closed" + "open" pair.
-        const result = merged.status !== "closed" ? undefined : settleClosedResult(derived.dollar_pl, merged.result);
+        const result = merged.status !== "closed" ? undefined : settleClosedResult(derived.dollar_pl, merged.result, merged);
 
         if (!dryRun) {
           const { error: updateError } = await supabase

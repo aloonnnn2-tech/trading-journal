@@ -86,9 +86,7 @@ export function TradeTimeline({ replay }: { replay: Replay }) {
           </p>
         )}
         <p className="mt-1.5">
-          Partial exits and strategy changes aren&apos;t shown: this app records a single entry
-          and exit per trade, and strategy tags aren&apos;t versioned, so neither leaves a record
-          to replay.
+          Partial sells have their own panel, and strategy changes aren&apos;t recorded, so neither is shown here.
         </p>
       </div>
     </Pane>

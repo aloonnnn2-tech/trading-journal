@@ -1,3 +1,4 @@
+import { quoteToUsd } from "./lots";
 import type { TradeResult } from "./types";
 
 // Single source of truth for mapping a net dollar P/L to the `result` enum.
@@ -45,10 +46,34 @@ export function resultForClosedTrade(pl: number | null | undefined): TradeResult
 // user's own Win/Loss/Break even is the only record there is, so it stands:
 // falling back to break-even here used to undo it on the next autosave of any
 // other field. Only "open" is replaced, since a closed trade can't be open.
+//
+// A pair with no dollar in it (EURGBP) never gets a dollar P/L, but its prices
+// still say whether it won, so they decide.
 export function settleClosedResult(
   pl: number | null | undefined,
   current: TradeResult | null | undefined,
+  trade?: PricedTrade,
 ): TradeResult {
   if (typeof pl === "number") return resultFromPL(pl);
+  const byPrice = trade && resultByPrice(trade);
+  if (byPrice) return byPrice;
   return current && current !== "open" ? current : resultForClosedTrade(pl);
+}
+
+export interface PricedTrade {
+  ticker?: unknown;
+  lots?: unknown;
+  direction?: unknown;
+  entry_price?: unknown;
+  exit_price?: unknown;
+}
+
+/** Win or loss from the prices alone, for a trade whose P/L can't be turned
+ *  into dollars. Null for every other trade: those go by their P/L. */
+export function resultByPrice(trade: PricedTrade): TradeResult | null {
+  const { ticker, lots, direction, entry_price: entry, exit_price: exit } = trade;
+  if (lots == null || !Number(lots) || typeof ticker !== "string") return null;
+  if (typeof entry !== "number" || typeof exit !== "number") return null;
+  if (quoteToUsd(ticker, exit) != null) return null;
+  return resultFromPL((exit - entry) * (direction === "short" ? -1 : 1));
 }

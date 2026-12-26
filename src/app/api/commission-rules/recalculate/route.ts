@@ -120,7 +120,7 @@ export async function POST() {
         // for anything not closed -- settleClosedResult's job is deciding
         // a *finished* trade's outcome, not overwriting "open"/"pending".
         const resultPatch =
-          trade.status === "closed" ? { result: settleClosedResult(derived.dollar_pl, trade.result) } : {};
+          trade.status === "closed" ? { result: settleClosedResult(derived.dollar_pl, trade.result, trade) } : {};
 
         const { error: updateError } = await supabase
           .from("trades")

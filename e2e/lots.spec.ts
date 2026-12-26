@@ -79,7 +79,7 @@ test("Quick trade takes lots for a currency pair", async ({ page }) => {
 test("yen P/L is in dollars, a pair with no dollar has none, and Insights says it was left out", async ({ page }) => {
   await signIn(page, user);
   const headers = { origin: new URL(page.url()).origin };
-  const log = async (core: object) => {
+  const log = async (core: Record<string, unknown>) => {
     const res = await page.request.post("/api/trades", {
       headers,
       data: { core: { direction: "long", status: "closed", exit_date: "2026-12-02", entry_date: "2026-12-01", ...core } },
@@ -90,10 +90,59 @@ test("yen P/L is in dollars, a pair with no dollar has none, and Insights says i
   const yen = await log({ ticker: "USDJPY", lots: 1, entry_price: 150, exit_price: 151 });
   expect(yen).toMatchObject({ shares: 100_000, contract_size: 100_000, result: "win" });
   expect(yen.dollar_pl).toBeCloseTo(662.25, 2);
-  const cross = await log({ ticker: "EURGBP", lots: 1, entry_price: 0.85, exit_price: 0.86, result: "win" });
-  // No P/L to go by: the user's own Result stands.
+  const cross = await log({ ticker: "EURGBP", lots: 1, entry_price: 0.85, exit_price: 0.86 });
+  // No P/L in dollars, but the prices still say it won.
   expect(cross).toMatchObject({ dollar_pl: null, result: "win" });
 
   await page.goto("/insights");
-  await expect(page.getByTestId("without-pl")).toContainText("1 closed trade left out because it has no P/L yet");
+  await expect(page.getByTestId("without-pl")).toContainText("1 closed trade left out because the pair has no dollar in it");
+});
+
+test("retyping the ticker keeps the lots, and an old yen trade can be turned into dollars", async ({ page }) => {
+  await signIn(page, user);
+  const headers = { origin: new URL(page.url()).origin };
+  const log = async (core: Record<string, unknown>) => {
+    const data: Record<string, unknown> = { core: { direction: "long", ...core } };
+    const res = await page.request.post("/api/trades", { headers, data });
+    expect(res.status(), await res.text()).toBe(201);
+    return res.json();
+  };
+  const settled = (id: string, want: Record<string, unknown>) =>
+    expect
+      .poll(async () => (await page.request.get(`/api/trades/${id}`)).json(), { timeout: 20_000 })
+      .toMatchObject(want);
+
+  const gold = await log({ ticker: "XAUUSD", status: "open", entry_price: 50, lots: 0.1, contract_size: 100 });
+  await page.goto(`/trades/${gold.id}`);
+  await expect(page.getByText(/autosave on/i).first()).toBeVisible({ timeout: 30_000 });
+  const ticker = page.getByPlaceholder("AAPL").first();
+  await ticker.click();
+  await page.keyboard.press("End");
+  // Slower than the autosave, so the half-typed ticker is saved on the way.
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Backspace", { delay: 50 });
+  await page.waitForTimeout(1500);
+  await page.keyboard.type("GUSD", { delay: 100 });
+  await page.keyboard.press("Tab");
+  await expect(page.getByTestId("lots-field").locator("input")).toHaveValue("0.1");
+  await settled(gold.id, { ticker: "XAGUSD", lots: 0.1, contract_size: 5000, shares: 500 });
+
+  const yen = await log({
+    ticker: "USDJPY", status: "closed", entry_price: 150, exit_price: 151, stop_loss: 149, shares: 10_000, risk_amount: 10_000,
+    entry_date: "2026-12-01", exit_date: "2026-12-02",
+  });
+  // As it was saved before lots existed: units only, yen counted as dollars.
+  const old = await page.request.patch(`/api/trades/${yen.id}`, {
+    headers,
+    data: { core: { lots: null, contract_size: null, shares: 10_000 } },
+  });
+  expect(await old.json()).toMatchObject({ lots: null, dollar_pl: 10_000 });
+  await page.goto(`/trades/${yen.id}`);
+  const notice = page.getByTestId("old-size");
+  await notice.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("old-size.png") });
+  await notice.getByRole("button", { name: "Convert to dollars" }).click();
+  await expect(page.getByTestId("old-size")).toHaveCount(0);
+  await settled(yen.id, { lots: 0.1, shares: 10_000, risk_amount: 67.11, result: "win" });
+  const after = await (await page.request.get(`/api/trades/${yen.id}`)).json();
+  expect(after.dollar_pl).toBeCloseTo(66.23, 2);
 });

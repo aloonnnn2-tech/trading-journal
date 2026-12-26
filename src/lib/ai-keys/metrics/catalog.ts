@@ -65,7 +65,7 @@ export const METRICS: MetricEntry[] = [
     name: "Win rate",
     aliases: ["winrate", "hit rate", "win %", "percentage of winners"],
     where: "Analytics, Trades summary strip",
-    definition: "Winning trades (P/L above zero) divided by ALL closed trades. A break-even trade counts in the total but not as a win.",
+    definition: "Winning trades (P/L above zero) divided by all closed trades that have a P/L. A break-even trade counts in the total but not as a win; a trade whose P/L can't be worked out is left out.",
     howToRead: "Meaningless without payoff: 35% wins with 3R winners is excellent, 70% wins with tiny winners and big losers is not. Commonly cited: trend-following often runs 30-45%, mean-reversion 55-70%. Judge it together with average win vs average loss and expectancy.",
     caveats: `${CLOSED} Under ~30 trades it swings a lot from luck alone. ${STRIP_FLOOR}`,
     source: { kind: "summary", fields: ["winRate", "closedCount"] },

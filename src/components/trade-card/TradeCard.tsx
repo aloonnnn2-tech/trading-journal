@@ -40,18 +40,20 @@ import { getMissingFields, type MissingField } from "@/lib/trades/missing-fields
 import { localToday } from "@/lib/trades/local-today";
 import { deriveBatchedMoneyFields } from "@/lib/trades/derive-inputs";
 import { pendingReason } from "@/lib/trades/pending-reason";
-import { resultFromPL } from "@/lib/trades/result";
+import { resultByPrice, resultFromPL } from "@/lib/trades/result";
 import {
   deriveLotMoney,
   feeView,
   findInstrument,
   lotInstrument,
-  lotsFromScan,
+  oldSizeProblem,
   positionValue,
   pricedInUsd,
   rememberContractSize,
   rememberedContractSize,
-  settleLots,
+  retypeTicker,
+  sizeFromScan,
+  type SizeBeforeTicker,
 } from "@/lib/trades/lots";
 import { entryPriceLabels } from "@/lib/trades/order-labels";
 import { nextNumberFieldState } from "@/lib/trades/number-field-input";
@@ -65,6 +67,7 @@ import {
 import type { CommissionRule } from "@/lib/commissions/types";
 import type { EditableCoreField, Trade } from "@/lib/trades/types";
 import { formatMoney } from "@/lib/format/money";
+import { formatWorkedOutPrice } from "@/lib/format/price";
 import { fillQuestion } from "@/lib/trades/fill-check";
 import { FillPricePrompt } from "./FillPricePrompt";
 import { PartialSellsPanel } from "./partial-sells-panel";
@@ -245,12 +248,18 @@ export function TradeCard({
         ? { contract_size: rememberedContractSize(trade.ticker) ?? instrument?.contractSize }
         : {}),
     });
-  // Changing what is traded changes what a lot is.
+  // Changing what is traded changes what a lot is. Kept across keystrokes, so a
+  // half-typed ticker doesn't cost the size (retypeTicker).
+  const sizeBeforeTicker = useRef<SizeBeforeTicker | null>(null);
   const updateTicker = (ticker: string) => {
-    const settled = "lots" in trade && !isInvestment ? settleLots(trade, { ticker }) : {};
-    if (Object.keys(settled).length > 0) applyLotEdits({ ticker });
+    if (!("lots" in trade) || isInvestment) return updateCoreField("ticker", ticker);
+    const { edits, memory } = retypeTicker(trade, ticker, sizeBeforeTicker.current);
+    sizeBeforeTicker.current = memory;
+    if (edits) applyLotEdits({ ticker, ...edits });
     else updateCoreField("ticker", ticker);
   };
+  // A pair saved without lots: what's wrong with its size, and the fix.
+  const oldSize = "lots" in trade && !isInvestment ? oldSizeProblem(trade) : null;
 
   const applyMoneyFieldEdits = (edits: [EditableCoreField, unknown][]) => {
     if (instrument && trade.lots != null) return applyLotEdits(Object.fromEntries(edits));
@@ -452,7 +461,8 @@ export function TradeCard({
   const pl = trade.dollar_pl;
   // A closed trade with a P/L has its result decided by it, here and on the
   // server (settleClosedResult), so there is nothing to choose.
-  const resultIsCalculated = trade.status === "closed" && pl != null;
+  const calculatedResult =
+    trade.status !== "closed" ? null : pl != null ? resultFromPL(pl) : resultByPrice(trade);
 
   // A resting order filled: ask at what price (src/lib/trades/fill-check.ts).
   // A new price goes through the normal edit path (P/L and R recomputed);
@@ -679,8 +689,10 @@ export function TradeCard({
                 tooltip={
                   isPending
                     ? "A resting order has no result yet. This unlocks when the order fills."
-                    : resultIsCalculated
-                      ? "Worked out from this trade's P/L, after fees."
+                    : calculatedResult
+                      ? pl != null
+                        ? "Worked out from this trade's P/L, after fees."
+                        : "Worked out from the entry and exit price. This pair has no dollar in it, so there is no P/L in dollars."
                       : trade.status === "closed"
                         ? "Pick it yourself for now. Once the trade has its prices and size, it's worked out from the P/L."
                         : undefined
@@ -693,9 +705,9 @@ export function TradeCard({
                   <select className={inputClass} value="pending" disabled aria-label="Result: pending order">
                     <option value="pending">Pending order</option>
                   </select>
-                ) : resultIsCalculated ? (
+                ) : calculatedResult ? (
                   <p className="px-0.5 py-2 text-sm text-zinc-900 dark:text-zinc-100" data-testid="calculated-result">
-                    {RESULT_LABELS[resultFromPL(pl)]}
+                    {RESULT_LABELS[calculatedResult]}
                   </p>
                 ) : (
                   <select
@@ -753,7 +765,7 @@ export function TradeCard({
         </div>
 
         {/* Everything secondary lives behind these chips. */}
-        <div className="mt-6 flex gap-x-5 overflow-x-auto border-b border-zinc-200 dark:border-subtle">
+        <div className="mt-6 flex gap-x-5 overflow-x-auto overflow-y-hidden border-b border-zinc-200 dark:border-subtle">
           {extras
             .filter((e) => e.show)
             .map((extra) => {
@@ -942,14 +954,10 @@ export function TradeCard({
               ][];
               // A quantity read off a forex or gold screenshot is lots.
               const ticker = typeof fields.ticker === "string" ? fields.ticker : trade.ticker;
-              const lots = typeof fields.shares === "number" ? lotsFromScan(ticker, fields.shares) : null;
-              if (lots != null && "lots" in trade && !isInvestment) {
+              const size = typeof fields.shares === "number" ? sizeFromScan(ticker, fields.shares) : null;
+              if (size && "lots" in trade && !isInvestment) {
                 const { shares: _shares, dollar_amount: _amount, ...rest } = Object.fromEntries(edits);
-                applyLotEdits({
-                  ...rest,
-                  lots,
-                  contract_size: rememberedContractSize(ticker) ?? lotInstrument(ticker)?.contractSize,
-                });
+                applyLotEdits({ ...rest, ...size });
                 return;
               }
               applyMoneyFieldEdits(edits);
@@ -1015,12 +1023,14 @@ export function TradeCard({
               label={trade.direction === "short" ? "Covers Entry Fee At" : "Covers Buy Fee At"}
               tooltip="The price that pays back only the fee you paid to get in. Past it the trade is no longer underwater for what it has cost so far -- but the exit fee is still to come, so the full break-even is the next figure."
               value={entryCoverPrice}
+              text={formatWorkedOutPrice(entryCoverPrice, trade.ticker)}
               pending={pendingReason("breakeven_price", pendingInputs)}
             />
             <ReadOnlyField
               label="Breakeven Price"
               tooltip={`The price this trade has to reach before it's actually profitable, once the full round trip of commission is paid${commissionPreview.exitFee === 0 && commissionRule ? " (including the exit fee not yet charged)" : ""}. Shown as a dashed line on the chart.`}
               value={breakevenPrice}
+              text={formatWorkedOutPrice(breakevenPrice, trade.ticker)}
               pending={pendingReason("breakeven_price", pendingInputs)}
             />
             </div>
@@ -1246,6 +1256,34 @@ export function TradeCard({
               />
             )}
           </div>
+          {oldSize && (
+            <div
+              data-testid="old-size"
+              className="mt-4 flex flex-col items-start gap-2 border-l-2 border-amber-500 pl-3 text-sm text-zinc-700 dark:text-zinc-300"
+            >
+              {oldSize.kind === "tiny" && (
+                <p>
+                  This trade&apos;s size is saved as {trade.shares} {instrument?.unit === "oz" ? "oz" : instrument?.base}, not
+                  lots. Did you mean {oldSize.lots} lots?
+                </p>
+              )}
+              {oldSize.kind === "currency" && (
+                <p>This trade&apos;s P/L is in {oldSize.quote} but counted as dollars. Converting keeps the size the same.</p>
+              )}
+              {oldSize.kind === "no-rate" && (
+                <p>This trade&apos;s P/L is in {oldSize.quote}, not dollars. The app can&apos;t convert this pair yet.</p>
+              )}
+              {oldSize.kind !== "no-rate" && (
+                <button
+                  type="button"
+                  onClick={() => applyLotEdits({ lots: oldSize.lots, contract_size: oldSize.contract_size })}
+                  className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-200"
+                >
+                  {oldSize.kind === "tiny" ? `Use ${oldSize.lots} lots` : "Convert to dollars"}
+                </button>
+              )}
+            </div>
+          )}
           {commissionRules.length > 0 && !isHidden("commission") && (
             // Pick the fee: for someone with two brokers or accounts, or a
             // trade the automatic match gets wrong.
@@ -1377,12 +1415,15 @@ const RESULT_LABELS: Record<Trade["result"], string> = {
 function ReadOnlyField({
   label,
   value,
+  text,
   suffix = "",
   tooltip,
   pending,
 }: {
   label: string;
   value: number | null;
+  /** How the value reads, when two decimals don't suit it: a price. */
+  text?: string;
   suffix?: string;
   tooltip?: string;
   /** Why there's no value yet, shown in place of a bare dash. */
@@ -1405,7 +1446,7 @@ function ReadOnlyField({
             {pending ?? "—"}
           </span>
         ) : (
-          <Num>{`${value.toFixed(2)}${suffix}`}</Num>
+          <Num>{text ?? `${value.toFixed(2)}${suffix}`}</Num>
         )}
       </div>
     </Field>

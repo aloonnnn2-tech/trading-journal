@@ -84,11 +84,13 @@ export function summariseCohort(trades: MistakeTrade[]): CohortStats {
   const withR = trades.filter((t) => t.r_multiple != null);
   const rSum = withR.reduce((sum, t) => sum + (t.r_multiple ?? 0), 0);
   const wins = trades.filter((t) => (t.dollar_pl ?? 0) > 0).length;
+  const decided = trades.filter((t) => t.dollar_pl != null).length;
 
   return {
     trades: trades.length,
     wins,
-    winRate: trades.length > 0 ? wins / trades.length : null,
+    // Of the trades with a P/L, as everywhere else (lib/segments/engine.ts).
+    winRate: decided > 0 ? wins / decided : null,
     expectancy: withR.length > 0 ? rSum / withR.length : null,
     withR: withR.length,
     totalPL: trades.reduce((sum, t) => sum + (t.dollar_pl ?? 0), 0),

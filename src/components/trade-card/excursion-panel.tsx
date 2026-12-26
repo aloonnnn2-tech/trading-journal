@@ -3,7 +3,7 @@ import { formatR as r, formatSigned } from "@/lib/format/figure";
 import Link from "next/link";
 import { captureRatio } from "@/lib/excursions/calculate";
 import type { ExcursionRow } from "@/lib/excursions/queries";
-import { formatMoney } from "@/lib/format/money";
+import { formatFeedPrice, formatTypedPrice, priceDigits } from "@/lib/format/price";
 import { Num } from "@/components/ui/Num";
 
 // MAE / MFE and exit efficiency for one trade.
@@ -46,7 +46,7 @@ export function TradeExcursionPanel({
 }: {
   /** Null when this trade has never been measured. */
   excursion: ExcursionRow | null;
-  trade: { entry_price: number | null; exit_price: number | null; direction: string | null };
+  trade: { ticker: string | null; entry_price: number | null; exit_price: number | null; direction: string | null };
   isPaid: boolean;
 }) {
   if (!isPaid) return null;
@@ -99,18 +99,18 @@ export function TradeExcursionPanel({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Figure
           label="Worst against you"
-          price={formatMoney(excursion.mae_price)}
+          price={formatFeedPrice(excursion.mae_price, trade.ticker)}
           detail={`${pct(excursion.mae_percent)} · ${r(excursion.mae_r)}`}
         />
         <Figure
           label="Best in your favour"
-          price={formatMoney(excursion.mfe_price)}
+          price={formatFeedPrice(excursion.mfe_price, trade.ticker)}
           detail={`${pct(excursion.mfe_percent)} · ${r(excursion.mfe_r)}`}
         />
         <Figure
           label="You exited at"
-          price={formatMoney(trade.exit_price)}
-          detail={realised === null ? "—" : `${formatSigned(realised)} move`}
+          price={formatTypedPrice(trade.exit_price, trade.ticker)}
+          detail={realised === null ? "—" : `${formatSigned(realised, { digits: priceDigits(trade.ticker, trade.exit_price ?? 1) })} move`}
         />
         <Figure
           label="Captured"

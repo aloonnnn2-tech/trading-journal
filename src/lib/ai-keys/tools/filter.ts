@@ -67,6 +67,9 @@ export interface Row {
   stop_loss: number | null;
   take_profit: number | null;
   shares: number | null;
+  /** Forex, gold and silver (0084). Absent before it. */
+  lots?: number | null;
+  contract_size?: number | null;
   position_size: number | null;
   dollar_amount: number | null;
   risk_amount: number | null;
@@ -171,7 +174,8 @@ export interface StatBlock {
 }
 
 export function computeBlock(rows: Row[]): StatBlock {
-  const pls = rows.map((r) => (typeof r.dollar_pl === "number" ? r.dollar_pl : 0));
+  // No P/L is not a zero: those trades are counted but not averaged.
+  const pls = rows.map((r) => r.dollar_pl).filter((p): p is number => typeof p === "number");
   const winPls = pls.filter((p) => p > 0);
   const lossPls = pls.filter((p) => p < 0);
   const grossWin = winPls.reduce((a, b) => a + b, 0);
@@ -183,9 +187,9 @@ export function computeBlock(rows: Row[]): StatBlock {
     trades: rows.length,
     wins: winPls.length,
     losses: lossPls.length,
-    winRate: rows.length ? round(winPls.length / rows.length, 4) : null,
+    winRate: pls.length ? round(winPls.length / pls.length, 4) : null,
     totalPL: round(total) ?? 0,
-    avgPL: rows.length ? round(total / rows.length) : null,
+    avgPL: pls.length ? round(total / pls.length) : null,
     medianPL: round(median(pls)),
     avgWin: winPls.length ? round(grossWin / winPls.length) : null,
     avgLoss: lossPls.length ? round(-grossLoss / lossPls.length) : null,

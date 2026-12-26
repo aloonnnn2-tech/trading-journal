@@ -1,5 +1,6 @@
 import { movingAverage, movingAverageName, type MovingAverageType } from "@/lib/indicators/moving-average";
 import { tradeMoment, zoneOffset, type Bar } from "@/lib/market-data/trade-window";
+import { quoteToUsd } from "@/lib/trades/lots";
 import { readPartialExits } from "@/lib/trades/partial-exits";
 import type { Trade } from "@/lib/trades/types";
 import type { CheckDetail, OverallRule, RuleCheck } from "./types";
@@ -20,7 +21,7 @@ export interface DailyClose {
 export type MarketTrade = Pick<
   Trade,
   "direction" | "status" | "entry_price" | "exit_price" | "shares" | "entry_date" | "exit_date"
-> & { partial_exits?: unknown };
+> & { ticker?: string | null; partial_exits?: unknown };
 
 /** The exchange's calendar day of a unix time. */
 export function exchangeDay(time: number, timeZone: string): string {
@@ -232,10 +233,17 @@ export function costOfHolding(trade: MarketTrade, deadline: DailyClose, finalPri
   if (held <= 0) return null;
   const laterShares = later.reduce((sum, s) => sum + s.shares, 0);
   const rest = held - laterShares;
-  const followProceeds = held * deadline.close;
-  const actualProceeds = later.reduce((sum, s) => sum + s.price * s.shares, 0) + rest * finalPrice;
-  // A long gains by selling higher; a short by buying back lower.
-  return trade.direction === "short" ? actualProceeds - followProceeds : followProceeds - actualProceeds;
+  // Each move in dollars at its own price: USDJPY moves in yen. None for a pair
+  // without a dollar in it.
+  const entry = trade.entry_price;
+  const sign = trade.direction === "short" ? -1 : 1;
+  const made = (price: number, shares: number) => {
+    const rate = quoteToUsd(trade.ticker, price);
+    return rate == null ? NaN : (price - entry) * shares * sign * rate;
+  };
+  const actual = later.reduce((sum, s) => sum + made(s.price, s.shares), 0) + made(finalPrice, rest);
+  const cost = made(deadline.close, held) - actual;
+  return Number.isFinite(cost) ? cost : null;
 }
 
 /**

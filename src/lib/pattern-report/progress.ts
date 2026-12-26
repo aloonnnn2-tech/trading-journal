@@ -2,6 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { log } from "@/lib/observability/log";
 import { isMissingColumnError } from "@/lib/settings/queries";
 import { REPORT_TRADES } from "@/lib/trades/backfill";
+import { hasNoDollar } from "@/lib/trades/lots";
 import { getPatternReportSeenAt } from "./queries";
 
 // How far an account is from its first pattern report. Counts exactly the
@@ -13,6 +14,8 @@ export interface ReportProgress {
   closed: number;
   /** Closed trades left out for want of an exit date or a P/L. */
   leftOut: number;
+  /** Closed pairs with no dollar in them (EURGBP), which can never count. */
+  noDollar?: number;
   /** Open trades of the user's own: they count once closed. */
   open: number;
   /** The journal also holds demo trades, which don't count. */
@@ -36,10 +39,12 @@ export function progressSentence(closed: number): string {
 }
 
 /** What else is worth saying under the bar, or null. */
-export function progressNote({ open, leftOut, hasDemo }: Omit<ReportProgress, "closed">): string | null {
+export function progressNote({ open, leftOut, noDollar = 0, hasDemo }: Omit<ReportProgress, "closed">): string | null {
   const parts = [
     leftOut === 1 && "1 closed trade doesn't count yet: it needs an exit date and a profit or loss.",
     leftOut > 1 && `${leftOut} closed trades don't count yet: they need an exit date and a profit or loss.`,
+    noDollar === 1 && "1 closed trade can't count: its pair has no dollar in it, so it has no profit or loss in dollars.",
+    noDollar > 1 && `${noDollar} closed trades can't count: their pairs have no dollar in them, so they have no profit or loss in dollars.`,
     open === 1 && "1 open trade will count once it closes.",
     open > 1 && `${open} open trades will count once they close.`,
     hasDemo && "Demo trades don't count.",
@@ -67,6 +72,18 @@ async function countTrades(
   return count ?? 0;
 }
 
+/** The user's own closed pairs with no dollar in them and so no P/L. */
+async function countNoDollar(supabase: SupabaseClient, demoMarked = true): Promise<number> {
+  let q = supabase.from("trades").select("ticker");
+  if (demoMarked) q = q.eq("is_demo", false);
+  const { data, error } = await q.eq("status", "closed").neq("mode", "investment").is("dollar_pl", null).limit(1000);
+  if (error) {
+    if (demoMarked && isMissingColumnError(error)) return countNoDollar(supabase, false);
+    throw error;
+  }
+  return ((data ?? []) as { ticker: string | null }[]).filter((t) => hasNoDollar(t.ticker)).length;
+}
+
 /** Null when there is nothing to show. Never throws: a bar isn't worth a page. */
 export async function getReportProgress(
   supabase: SupabaseClient,
@@ -75,14 +92,15 @@ export async function getReportProgress(
   try {
     const seenAt = await getPatternReportSeenAt(supabase, userId);
     if (seenAt) return null;
-    const [closed, allClosed, open, demo] = await Promise.all([
+    const [closed, allClosed, open, demo, noDollar] = await Promise.all([
       countTrades(supabase, "closed", true),
       countTrades(supabase, "allClosed", true),
       countTrades(supabase, "open", true),
       countTrades(supabase, "demo", true),
+      countNoDollar(supabase),
     ]);
     const stage = progressStage(closed, seenAt);
-    return stage && { stage, closed, leftOut: Math.max(0, allClosed - closed), open, hasDemo: demo > 0 };
+    return stage && { stage, closed, leftOut: Math.max(0, allClosed - closed - noDollar), noDollar, open, hasDemo: demo > 0 };
   } catch (error) {
     log.warn("pattern_report.progress_failed", { error });
     return null;

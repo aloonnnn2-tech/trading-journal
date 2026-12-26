@@ -37,6 +37,9 @@ export type PhoneDock = "strip" | "top" | "bottom";
 
 /** Space between the card and the screen edge (or the tab bar). */
 export const PHONE_EDGE = 8;
+/** How much of a target too tall for the screen must show above a card at the
+ *  bottom: its heading and a line or two. */
+const HEADING = 80;
 /** The card's ring padding plus a little air, so the ring isn't covered either. */
 const RING = 10;
 
@@ -52,8 +55,10 @@ export function phoneDock({ viewportH, tabBarH, cardH, target, dialogOpen }: Pho
   if (targetBottom <= bottomCardTop) return "bottom";
   if (targetTop >= topCardBottom) return "top";
 
-  // It overlaps either way (a target taller than the room left): cover as
-  // little of it as possible.
+  // It overlaps either way (a target taller than the room left): keep its
+  // heading in view, which is where phoneScrollDelta puts it. The card used to
+  // go wherever it covered less, and hid the heading it was talking about.
+  if (targetTop >= 0 && targetTop + HEADING <= bottomCardTop) return "bottom";
   const overlapBottom = targetBottom - bottomCardTop;
   const overlapTop = topCardBottom - targetTop;
   return overlapTop < overlapBottom ? "top" : "bottom";

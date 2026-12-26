@@ -1,7 +1,7 @@
 import type { OcrCoreField, ParseResult } from "@/lib/ocr/types";
 import { shouldAutofill } from "@/lib/ocr/types";
 import { deriveBatchedMoneyFields } from "./derive-inputs";
-import { deriveLotMoney, lotInstrument, lotsFromScan, rememberedContractSize } from "./lots";
+import { deriveLotMoney, isUnits, lotInstrument, sizeFromScan } from "./lots";
 import type { EditableCoreField } from "./types";
 
 // The screenshot importer's form: which fields it shows, how a reading fills
@@ -65,7 +65,7 @@ export function missingRequired(values: FormValues): OcrCoreField[] {
 
 /** Whether the size is read as lots: forex, gold and silver, unless it's plainly units. */
 export function sizedInLots(values: FormValues): boolean {
-  return lotInstrument(values.ticker) != null && !(Number(values.shares) >= 1000);
+  return lotInstrument(values.ticker) != null && !isUnits(Number(values.shares));
 }
 
 export const ORDER_TYPE_OPTIONS: [string, string][] = [
@@ -123,12 +123,11 @@ export function buildCore(
 
   // MetaTrader and most forex apps print lots: 0.50 of EURUSD is 50,000
   // units, not half a unit (./lots.ts).
-  const lots = typeof core.shares === "number" ? lotsFromScan(values.ticker, core.shares) : null;
-  if (lots != null) {
+  const size = typeof core.shares === "number" ? sizeFromScan(values.ticker, core.shares) : null;
+  if (size) {
     delete core.shares;
     delete core.dollar_amount;
-    core.lots = lots;
-    core.contract_size = rememberedContractSize(values.ticker) ?? lotInstrument(values.ticker)?.contractSize;
+    Object.assign(core, size);
     const blank = {
       ticker: values.ticker, entry_price: null, stop_loss: null, shares: null, dollar_amount: null, risk_amount: null, risk_percent: null,
     };

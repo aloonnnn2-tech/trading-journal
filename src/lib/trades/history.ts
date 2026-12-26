@@ -102,7 +102,7 @@ export async function restoreTradeVersion(
     ...rest,
     commission,
     ...derived,
-    ...(rest.status === "closed" ? { result: settleClosedResult(derived.dollar_pl, rest.result) } : {}),
+    ...(rest.status === "closed" ? { result: settleClosedResult(derived.dollar_pl, rest.result, rest) } : {}),
   };
 
   const { data, error } = await supabase
@@ -133,7 +133,7 @@ export async function restoreTradeVersion(
   const withoutCommission: Record<string, unknown> = {
     ...rest,
     ...grossDerived,
-    ...(rest.status === "closed" ? { result: settleClosedResult(grossDerived.dollar_pl, rest.result) } : {}),
+    ...(rest.status === "closed" ? { result: settleClosedResult(grossDerived.dollar_pl, rest.result, rest) } : {}),
   };
   delete withoutCommission.commission;
   delete withoutCommission.commission_manual;

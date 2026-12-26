@@ -21,11 +21,12 @@ describe("phoneDock", () => {
     expect(phoneDock({ ...base, target: { top: 400, height: 120 } })).toBe("top");
   });
 
-  it("covers as little as it can of a target taller than the room left", () => {
-    // Most of it is in the lower part of the screen: covering the top costs less.
-    expect(phoneDock({ ...base, target: { top: 150, height: 450 } })).toBe("top");
-    // Most of it is in the upper part: covering the bottom costs less.
-    expect(phoneDock({ ...base, target: { top: 60, height: 420 } })).toBe("bottom");
+  it("keeps the heading of a target taller than the room left in view", () => {
+    // Insights' Mistakes section with trades in it, as phoneScrollDelta leaves it.
+    expect(phoneDock({ ...base, cardH: 196, target: { top: 71, height: 521 } })).toBe("bottom");
+    expect(phoneDock({ ...base, target: { top: 150, height: 450 } })).toBe("bottom");
+    // Its heading is above the screen: cover as little as possible.
+    expect(phoneDock({ ...base, target: { top: -300, height: 750 } })).toBe("bottom");
   });
 
   it("goes to the bottom when there is nothing to point at", () => {

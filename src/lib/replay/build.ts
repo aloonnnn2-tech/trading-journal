@@ -1,6 +1,6 @@
 import { HISTORY_RETENTION_LIMIT } from "@/lib/trades/adjustments";
 import type { Trade } from "@/lib/trades/types";
-import { formatMoney } from "@/lib/format/money";
+import { formatTypedPrice } from "@/lib/format/price";
 
 // Turning a trade's edit snapshots into a readable timeline.
 //
@@ -15,11 +15,9 @@ import { formatMoney } from "@/lib/format/money";
 // **No second history system.** Everything here reads the snapshots migration
 // 0008's trigger already writes; nothing new is stored.
 //
-// **Two things in the brief cannot be represented and are omitted rather than
-// approximated:**
-//   - PARTIAL EXITS. The schema holds one entry_price, one exit_price and one
-//     `shares`. There is no scale-out model anywhere in this app, so a partial
-//     exit event would be invented.
+// **Two things are left out:**
+//   - PARTIAL SELLS. They have dates and a panel of their own on the trade
+//     page (0079), so they are not repeated here.
 //   - STRATEGY SELECTION. Strategies live in the `trade_strategies` join
 //     table, which has no history trigger. The snapshot is the `trades` row
 //     alone, so tagging and untagging leave no record to replay.
@@ -60,11 +58,11 @@ export interface ReplaySnapshot {
 
 // Takes `unknown` because a replay reads whatever a historical snapshot row
 // happens to hold. The parsing stays here; the rendering is the app-wide one.
-function money(value: unknown): string {
+function price(value: unknown, trade: Trade): string {
   if (value == null || value === "") return "not set";
   const n = Number(value);
   if (!Number.isFinite(n)) return String(value);
-  return formatMoney(n);
+  return formatTypedPrice(n, trade.ticker);
 }
 
 function plain(value: unknown): string {
@@ -85,12 +83,13 @@ function quantity(value: unknown): string {
  * `custom_fields` is not a decision anyone replays, and showing it would bury
  * the four events that matter in noise.
  */
-const TRACKED: { key: keyof Trade; label: string; format: (v: unknown) => string }[] = [
+const TRACKED: { key: keyof Trade; label: string; format: (v: unknown, trade: Trade) => string }[] = [
   { key: "status", label: "Status", format: plain },
-  { key: "entry_price", label: "Entry price", format: money },
-  { key: "stop_loss", label: "Stop loss", format: money },
-  { key: "take_profit", label: "Target", format: money },
-  { key: "exit_price", label: "Exit price", format: money },
+  { key: "entry_price", label: "Entry price", format: price },
+  { key: "stop_loss", label: "Stop loss", format: price },
+  { key: "take_profit", label: "Target", format: price },
+  { key: "exit_price", label: "Exit price", format: price },
+  { key: "lots", label: "Lots", format: quantity },
   { key: "shares", label: "Quantity", format: quantity },
   { key: "result", label: "Result", format: plain },
 ];
@@ -125,6 +124,8 @@ export function buildReplay(trade: Trade, snapshots: ReplaySnapshot[]): Replay {
   }
 
   for (const field of TRACKED) {
+    // One change of size, said once: in lots where the trade has them.
+    if (field.key === "shares" && trade.lots != null) continue;
     for (let i = 0; i < snapshots.length; i++) {
       const beforeSnap = snapshots[i].snapshot;
       const afterSnap = i + 1 < snapshots.length ? snapshots[i + 1].snapshot : null;
@@ -151,8 +152,8 @@ export function buildReplay(trade: Trade, snapshots: ReplaySnapshot[]): Replay {
         at: snapshots[i].createdAt,
         recorded: true,
         label: field.label,
-        from: field.format(before),
-        to: field.format(after),
+        from: field.format(before, trade),
+        to: field.format(after, trade),
       });
     }
   }

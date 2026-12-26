@@ -199,6 +199,7 @@ export default async function TradeDetailPage({
           key={`excursion-${id}`}
           excursion={excursion}
           trade={{
+            ticker: trade.ticker,
             entry_price: trade.entry_price,
             exit_price: trade.exit_price,
             direction: trade.direction,

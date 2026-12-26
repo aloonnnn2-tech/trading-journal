@@ -20,6 +20,9 @@ export function compactRow(t: Row): Record<string, unknown> {
     "exit_price",
     "stop_loss",
     "take_profit",
+    // Forex, gold and silver: shares is then the units these lots come to.
+    "lots",
+    "contract_size",
     "shares",
     "risk_percent",
     "dollar_pl",
