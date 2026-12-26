@@ -71,7 +71,7 @@ async function openScreenshotImport(page: import("@playwright/test").Page) {
   // First visit asks about a demo journal, then offers the tour; both
   // overlays swallow clicks (same as trade-autosave.spec.ts).
   await page
-    .getByRole("button", { name: /no thanks, start empty/i })
+    .getByRole("button", { name: /log my own trades/i })
     .click({ timeout: 8_000 })
     .catch(() => {});
   await page

@@ -46,7 +46,7 @@ async function newTrade(page: import("@playwright/test").Page): Promise<string> 
   // both overlays swallow clicks. Starting empty keeps this user's journal
   // to the trades these tests create.
   await page
-    .getByRole("button", { name: /no thanks, start empty/i })
+    .getByRole("button", { name: /log my own trades/i })
     .click({ timeout: 8_000 })
     .catch(() => {});
   await page

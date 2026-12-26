@@ -36,7 +36,7 @@ test("a market-data outage reads as an outage, with a way to retry", async ({ pa
   );
 
   await page.goto(`/trades/${id}`);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 10_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
 
   // The chart is further down the page and loads when it comes into view.

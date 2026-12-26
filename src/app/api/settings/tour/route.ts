@@ -10,9 +10,7 @@ import {
   setTourCompleted,
 } from "@/lib/settings/queries";
 import { isPaidUser } from "@/lib/settings/plan";
-import { getDemoState, hasAnyTrades } from "@/lib/demo/queries";
-import { shouldOfferDemo } from "@/lib/demo/state";
-import { demoKeepsOwnTrades } from "@/lib/demo/keeps-own-trades";
+import { hasAnyTrades } from "@/lib/demo/queries";
 import { shouldAskHeardFrom } from "@/lib/onboarding/heard-from";
 
 // A snooze hides the offer until a real instant, never absurdly far off (the
@@ -41,24 +39,13 @@ export async function GET() {
   const supabase = await createClient();
 
   const settings = await getUserSettings(supabase, userId);
-  // First run (Alon, 2026-11-19): welcome card with the demo-data question,
+  // First run (Alon, 2026-11-19): welcome card (with the sample report),
   // "How did you hear about us?", then "Log your first trade" for an account
   // with no trades yet. All of it is only worked out while first run is still
   // ahead. A failed trade count reads as "has trades": better to skip the
   // first-trade screen than to show it over a journal that exists.
   const hasTrades = settings.has_completed_tour ? true : await hasAnyTrades(supabase).catch(() => true);
   const firstTrade = !settings.has_completed_tour && !hasTrades;
-  const offerDemo = settings.has_completed_tour
-    ? false
-    : shouldOfferDemo({
-        demoState: await getDemoState(supabase, userId).catch(() => "unavailable" as const),
-        hasTrades,
-        hasCompletedTour: settings.has_completed_tour,
-      });
-  // Choosing demo data still leads to "Log your first trade" once the demo
-  // keeps the user's own trades (0082); before that it would be deleted with
-  // the demo, so demo users skip the screen.
-  const demoKeepsTrades = offerDemo ? await demoKeepsOwnTrades(supabase) : false;
   // A failed lookup means "don't ask".
   const askHeardFrom = settings.has_completed_tour
     ? false
@@ -68,8 +55,6 @@ export async function GET() {
         .catch(() => false);
   return NextResponse.json({
     hasCompletedTour: settings.has_completed_tour,
-    offerDemo,
-    demoKeepsTrades,
     askHeardFrom,
     firstTrade,
     isPaid: isPaidUser(settings),

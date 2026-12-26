@@ -26,7 +26,7 @@ test.afterAll(async () => {
 test("rules on the Strategies page are checked on the trade and added up for the month", async ({ page }) => {
   test.setTimeout(150_000);
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 10_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
 
   // ---- The rules, made through the page -----------------------------------

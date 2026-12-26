@@ -25,7 +25,7 @@ test.afterAll(async () => {
 test("a stop-limit filled in the background keeps the stop, asks for the fill, and the answer saves", async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 10_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
 
   const { id } = (await (await page.request.post("/api/trades")).json()) as { id: string };

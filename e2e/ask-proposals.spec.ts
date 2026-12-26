@@ -83,7 +83,7 @@ test("a suggested change shows its diff, applies on a click with no content, and
   });
 
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 15_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 15_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.goto("/ask");
 
@@ -113,7 +113,7 @@ test("the card fits a phone screen", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 760 });
   await fakeTurn(page);
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 15_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 15_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.goto("/ask");
   await page.getByPlaceholder(/Ask anything/).fill("Add the missing stop");
@@ -131,7 +131,7 @@ test("the card fits a phone screen", async ({ page }) => {
 test("Apply on a saved conversation's card really changes the trade (real route, real database)", async ({ page }) => {
   test.setTimeout(120_000);
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 15_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 15_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
 
   // A trade with no take profit, made through the app's own API.

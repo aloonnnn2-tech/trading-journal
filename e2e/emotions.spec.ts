@@ -25,7 +25,7 @@ test.afterAll(async () => {
 
 async function open(page: import("@playwright/test").Page) {
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 10_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.goto("/emotions");
 }

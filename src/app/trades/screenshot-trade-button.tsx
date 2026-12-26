@@ -30,6 +30,7 @@ import { ScreenshotField } from "./screenshot-field";
 import { MAX_UPLOAD_BYTES, UPLOAD_TOO_LARGE } from "@/lib/http/upload-limits";
 import { newIdempotencyKey } from "@/lib/http/idempotency-key";
 import { failureMessage } from "@/lib/api/failure-message";
+import { IMPORT_SCREENSHOTS_HASH } from "@/lib/tour/signals";
 
 type Step = "pick" | "scanning" | "review" | "batch";
 
@@ -68,6 +69,21 @@ export function ScreenshotTradeButton({
   );
 }
 
+/** Opens the screenshot import when Trades is reached with
+ *  #import-screenshots: "Clear sample and log my own trades". */
+export function OpenScreenshotImport({ accountBalance = null }: { accountBalance?: number | null }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (window.location.hash !== IMPORT_SCREENSHOTS_HASH) return;
+    const timer = window.setTimeout(() => {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+      setOpen(true);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+  return <ScreenshotTradeDialog open={open} onClose={() => setOpen(false)} accountBalance={accountBalance} />;
+}
+
 /**
  * A new account's first screen: the same dialog, asking for the last 10
  * closed trades at once (Dec 2026; it asked for one trade before), with a
@@ -78,6 +94,7 @@ export interface FirstRunHandlers {
   onCreated: (path: "screenshot" | "sample") => void;
   onTypeInstead: () => void;
   onSkip: () => void;
+  onSample: () => void;
 }
 
 export function ScreenshotTradeDialog({
@@ -466,6 +483,16 @@ export function ScreenshotTradeDialog({
                       <p className="text-center text-xs text-zinc-500">
                         Or type a trade in yourself: a ticker, long or short, and a price is all it needs.
                       </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          reset();
+                          firstRun.onSample();
+                        }}
+                        className="text-sm font-medium text-primary hover:underline"
+                      >
+                        See a sample report first
+                      </button>
                       <div className="flex items-center justify-between pt-1 text-sm">
                         <button
                           type="button"

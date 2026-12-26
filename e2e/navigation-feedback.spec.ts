@@ -37,7 +37,7 @@ async function feedbackWithin(page: Page, budgetMs: number): Promise<number> {
 
 /** A fresh account is asked about a demo journal, then offered the tour: answer both. */
 async function skipFirstVisit(page: Page) {
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 15_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 15_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
   await expect(page.locator('[role="dialog"][aria-modal="true"]')).toHaveCount(0, { timeout: 10_000 });
 }

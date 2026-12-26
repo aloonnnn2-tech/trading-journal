@@ -23,7 +23,7 @@ import type { Trade } from "@/lib/trades/types";
 import { ORDER_TYPE_LABELS } from "@/lib/trades/order-labels";
 import { tradesHref, type TradesSearchParams } from "@/lib/trades/active-filters";
 import { AddTradeButton, QuickTradeButton } from "./new-trade-button";
-import { ScreenshotTradeButton } from "./screenshot-trade-button";
+import { OpenScreenshotImport, ScreenshotTradeButton } from "./screenshot-trade-button";
 import { TradeFilters } from "./trade-filters";
 import { TradeList } from "./trade-list";
 import { SummaryStrip } from "./summary-strip";
@@ -158,6 +158,7 @@ export default async function TradesPage({
         </div>
       }
     >
+      <OpenScreenshotImport accountBalance={accountBalance} />
       {/* Phase 4D: an empty journal says how to start it. */}
       {counts.all === 0 && (
         <PaneBody>

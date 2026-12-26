@@ -33,7 +33,7 @@ const patched = (page: Page) =>
 test("a refused share count is explained, and the stop moved after it still saves", async ({ page }) => {
   test.setTimeout(180_000);
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 10_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
 
   // 100 bought at 50, 40 of them sold. A symbol with no market data, so

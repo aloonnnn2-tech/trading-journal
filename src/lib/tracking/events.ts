@@ -46,6 +46,7 @@ const NAV_PAGES: Record<string, string> = Object.fromEntries(
 const OTHER_PAGES: Record<string, string> = {
   "/account": "Account",
   "/trades/import": "Import",
+  "/sample-report": "Sample report",
   "/admin/analytics": "Admin: Analytics",
   "/admin/activity": "Admin: Activity",
   "/admin/users": "Admin: Users",
@@ -109,6 +110,7 @@ export const CLICK_LABELS: Record<string, string> = {
   "fill-price-save": "Answered **at what price an order filled**",
   "fill-price-keep": "Kept the **assumed fill price** of an order",
   "trade link": "Opened **a trade** from a list",
+  "clear-sample": "Cleared the **sample report** to log their own trades",
 
   // Setup pages.
   "strategies-add": "Clicked **Add strategy**",
@@ -282,6 +284,12 @@ export const CLIENT_EVENTS = {
     countLabel: "First pattern reports opened",
     props: z.object({ trades: z.number().int().min(0).max(100_000) }).strict(),
     sentence: (p) => `Opened their first **pattern report** (${num(p.trades) ?? "?"} closed trades)`,
+  },
+  sample_report_opened: {
+    category: "tour",
+    countLabel: "Sample reports opened",
+    props: NONE,
+    sentence: () => "Looked at the **sample report**",
   },
   tour_skipped: {
     category: "tour",
