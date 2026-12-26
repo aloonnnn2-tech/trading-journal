@@ -21,7 +21,8 @@ import { listFeaturedReviews } from "@/lib/reviews/queries";
 // The homepage.
 //
 // It is static on purpose: every section is complete in the server HTML and
-// nothing fades, slides, rotates or loops. Colour is one gray scale plus blue
+// nothing fades, slides, rotates or loops, except the turning cards in How it
+// works (Alon's request, 25 Dec 2026). Colour is one gray scale plus blue
 // for the primary button and links; green and red appear only on P/L figures.
 // (The unslop redesign, 2026-12. See docs/design-audit.md for what it
 // replaced.)
