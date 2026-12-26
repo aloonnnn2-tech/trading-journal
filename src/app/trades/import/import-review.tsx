@@ -100,8 +100,15 @@ export function ImportReview({
     return () => window.removeEventListener("beforeunload", onLeave);
   }, []);
 
+  // Both ways back read the file again, so fixes made here would be gone.
+  const edited = useRef(false);
+  const leave = (go: () => void) => {
+    if (!edited.current || window.confirm("Lose the changes you made to these trades?")) go();
+  };
+
   const change = (update: (rows: Row[]) => Row[]) => {
     saveKey.current = newIdempotencyKey();
+    edited.current = true;
     setRows(update);
   };
   const patch = (key: string, edit: ReviewChange) =>
@@ -124,7 +131,7 @@ export function ImportReview({
   const blocked = fresh.filter((r) => checked.get(r.key)!.problems.length > 0).length;
   const counting = fresh.filter((r) => countsTowardReport(r.values)).length;
   const sideless = (r: Row) => !r.values.direction && !checked.get(r.key)!.duplicate;
-  const sizeless = (r: Row) => !r.values.shares && !r.extras.lots && !checked.get(r.key)!.duplicate;
+  const sizeless = (r: Row) => !r.values.shares && !checked.get(r.key)!.duplicate;
   const noSide = rows.filter(sideless).length;
   const noSize = rows.filter(sizeless).length;
 
@@ -192,7 +199,7 @@ export function ImportReview({
         <p className="mt-1 text-sm text-zinc-500">
           Not used: {unused.slice(0, 6).join(", ")}
           {unused.length > 6 && ` and ${unused.length - 6} more`}.{" "}
-          <button type="button" onClick={onColumns} disabled={saving} className="font-medium text-primary hover:underline">
+          <button type="button" onClick={() => leave(onColumns)} disabled={saving} className="font-medium text-primary hover:underline">
             Match columns
           </button>
         </p>
@@ -300,7 +307,7 @@ export function ImportReview({
       <div className="sticky bottom-0 z-10 mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-200 bg-background py-3 dark:border-subtle max-sm:bottom-[var(--tabbar-h,0px)]">
         <button
           type="button"
-          onClick={onBack}
+          onClick={() => leave(onBack)}
           disabled={saving}
           className="text-sm text-zinc-500 hover:text-zinc-900 disabled:opacity-50 dark:hover:text-zinc-100"
         >

@@ -53,6 +53,13 @@ function tooBig(bytes: number): string {
   return `That is ${mb(bytes)}. The limit is ${mb(MAX_IMPORT_BYTES)}: split it and import one part at a time.`;
 }
 
+/** Excel's "Unicode Text" and MetaTrader write UTF-16, which file.text() garbles. */
+async function textOf(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const encoding = bytes[0] === 0xff && bytes[1] === 0xfe ? "utf-16le" : bytes[0] === 0xfe && bytes[1] === 0xff ? "utf-16be" : "utf-8";
+  return new TextDecoder(encoding).decode(bytes);
+}
+
 type Step = "input" | "columns" | "review" | "done";
 
 export function ImportWizard({
@@ -125,6 +132,8 @@ export function ImportWizard({
       return;
     }
     const guessed = guessMapping(next.headers, [...tradeFieldDefinitions, ...investmentFieldDefinitions]);
+    // No field to keep notes in: say the column goes unused.
+    if (!notesField) for (const h of next.headers) if (guessed[h] === "notes") guessed[h] = "ignore";
     setTable(next);
     setMapping(guessed);
     const dates = next.headers
@@ -135,7 +144,14 @@ export function ImportWizard({
     else setStep("columns");
   }
 
-  const readText = (text: string) => openTable(Papa.parse<string[]>(text.trim(), { header: false, skipEmptyLines: true }).data);
+  function readText(raw: string) {
+    // Blank lines only: a tab in front is an empty first cell, and losing it
+    // would put every name over the wrong column.
+    const text = raw.replace(/^(?:[^\S\t]*[\r\n])+/, "").trimEnd();
+    // Tabs mean a spreadsheet copy, whatever commas its cells hold.
+    const delimiter = text.split(/[\r\n]/, 1)[0].includes("\t") ? "\t" : undefined;
+    openTable(Papa.parse<string[]>(text, { header: false, skipEmptyLines: true, delimiter }).data);
+  }
 
   async function handleFile(file: File) {
     startOver();
@@ -148,7 +164,7 @@ export function ImportWizard({
     const extension = file.name.split(".").pop()?.toLowerCase();
     try {
       if (extension === "csv" || extension === "tsv" || extension === "txt") {
-        readText(await file.text());
+        readText(await textOf(file));
       } else if (extension === "xlsx") {
         const formData = new FormData();
         formData.append("file", file);
@@ -157,10 +173,11 @@ export function ImportWizard({
           setError(await failureMessage(res, "That Excel file couldn't be read. Check it opens correctly."));
           return;
         }
-        const data = (await res.json()) as { headers: string[]; rows: Record<string, string>[] };
-        openTable([data.headers, ...data.rows.map((r) => data.headers.map((h) => r[h] ?? ""))]);
+        const data = (await res.json()) as { cells: string[][]; truncated?: boolean };
+        if (data.truncated) setError(`That file has more than ${MAX_ROWS.toLocaleString("en-US")} rows. Split it and import one part at a time.`);
+        else openTable(data.cells);
       } else if (extension === "json") {
-        const parsed: unknown = JSON.parse(await file.text());
+        const parsed: unknown = JSON.parse(await textOf(file));
         jsonKey.current = newIdempotencyKey();
         setJsonRows((Array.isArray(parsed) ? parsed : [parsed]) as Record<string, unknown>[]);
       } else {

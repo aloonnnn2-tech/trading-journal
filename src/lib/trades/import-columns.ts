@@ -77,9 +77,13 @@ export function isCalculated(header: string): boolean {
   return CALCULATED.has(plain(header));
 }
 
-/** A guess for every column. Two columns can't fill one field: the first wins. */
+/** "Entry Time" beside "Entry Date" is only the hour. */
+const isTime = (header: string) => /time$/.test(plain(header)) && !/date/.test(plain(header));
+
+/** A guess for every column. Two columns can't fill one field: the first wins,
+ *  but a date column beats a time. */
 export function guessMapping(headers: string[], custom: { id: string; key: string; label: string }[] = []): Record<string, ImportTarget> {
-  const used = new Set<ImportTarget>();
+  const owner = new Map<ImportTarget, string>();
   const mapping: Record<string, ImportTarget> = {};
   for (const header of headers) {
     let target = guessColumn(header);
@@ -88,8 +92,13 @@ export function guessMapping(headers: string[], custom: { id: string; key: strin
       const field = custom.find((f) => plain(f.label) === plain(header) || plain(f.key) === plain(header));
       if (field && plain(header)) target = `custom:${field.id}`;
     }
-    mapping[header] = used.has(target) ? "ignore" : target;
-    if (target !== "ignore") used.add(target);
+    const before = owner.get(target);
+    if (target !== "ignore" && before !== undefined) {
+      if (isTime(before) && !isTime(header)) mapping[before] = "ignore";
+      else target = "ignore";
+    }
+    mapping[header] = target;
+    if (target !== "ignore") owner.set(target, header);
   }
   return mapping;
 }

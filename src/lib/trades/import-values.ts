@@ -15,7 +15,8 @@ export function readNumber(raw: string): number | null {
     // Both: the last one is the decimal point.
     s = comma > dot ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   } else if (comma !== -1) {
-    s = /^[+-]?\d{1,3}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s.replace(",", ".");
+    // "0,123" is a decimal: no thousands start with a zero.
+    s = /^[+-]?[1-9]\d{0,2}(,\d{3})+$/.test(s) ? s.replace(/,/g, "") : s.replace(",", ".");
   } else if (/^[+-]?\d{1,3}(\.\d{3}){2,}$/.test(s)) {
     s = s.replace(/\./g, "");
   }

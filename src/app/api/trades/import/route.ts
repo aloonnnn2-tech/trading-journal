@@ -18,11 +18,10 @@ import { resolveCommission } from "@/lib/commissions/calculate";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { enforceDailyCap } from "@/lib/rate-limits/daily";
 import { log } from "@/lib/observability/log";
-import { isRowLimitError, ROW_LIMIT_IMPORT_MESSAGE } from "@/lib/limits";
+import { ROW_LIMIT_IMPORT_MESSAGE } from "@/lib/limits";
 import { isInJournal, loadJournalIndex } from "@/lib/trades/import-duplicates";
+import { failedMessage, insertTrades, NOTHING_SAVED_MESSAGE, REFUSED_MESSAGE } from "@/lib/trades/import-insert";
 import { linkSetups } from "@/lib/trades/import-setups";
-
-const BATCH_SIZE = 500;
 
 // Bounds the JSON body: the rows array arrives straight from the client with
 // no limit of its own, so without this one request can hold an unbounded
@@ -133,6 +132,8 @@ async function runImport(request: Request): Promise<Response> {
   const [commissionRules, journal] = await Promise.all([listCommissionRules(supabase), loadJournalIndex(supabase)]);
 
   const toInsert: (Record<string, unknown> & { id: string })[] = [];
+  /** The file's row number for each of toInsert. */
+  const rowOf: number[] = [];
   const setups = new Map<string, string>();
   let skipped = 0;
   const rowErrors: { row: number; message: string }[] = [];
@@ -194,6 +195,7 @@ async function runImport(request: Request): Promise<Response> {
     // Made here, so each row's setup can be linked to it after the insert.
     const id = randomUUID();
     if (result.setup) setups.set(id, result.setup);
+    rowOf.push(index + 1);
     toInsert.push({
       id,
       user_id: userId,
@@ -206,24 +208,19 @@ async function runImport(request: Request): Promise<Response> {
     });
   });
 
-  let imported = 0;
+  const { saved, refused, failed, limitReached } = await insertTrades(supabase, toInsert);
+  const imported = saved.length;
+  // Nothing went in and trying again may work: a failure, so the page keeps
+  // the rows and the request key is freed for the retry.
+  if (imported === 0 && failed > 0) return NextResponse.json({ error: NOTHING_SAVED_MESSAGE }, { status: 503 });
+  for (const i of refused) rowErrors.push({ row: rowOf[i], message: REFUSED_MESSAGE });
+  if (failed > 0) rowErrors.push({ row: -1, message: failedMessage(failed) });
+  if (limitReached) rowErrors.push({ row: -1, message: ROW_LIMIT_IMPORT_MESSAGE });
+
   const savedSetups = new Map<string, string>();
-  for (let i = 0; i < toInsert.length; i += BATCH_SIZE) {
-    const batch = toInsert.slice(i, i + BATCH_SIZE);
-    const { error, count } = await supabase.from("trades").insert(batch, { count: "exact" });
-    if (isRowLimitError(error)) {
-      // 0067's cap on trades per account: every later batch would fail the
-      // same way, so stop and say why.
-      rowErrors.push({ row: -1, message: ROW_LIMIT_IMPORT_MESSAGE });
-      break;
-    }
-    if (error) {
-      log.error("import.batch_failed", { error });
-      rowErrors.push({ row: -1, message: "batch insert failed" });
-      continue;
-    }
-    imported += count ?? batch.length;
-    for (const { id } of batch) if (setups.has(id)) savedSetups.set(id, setups.get(id)!);
+  for (const i of saved) {
+    const setup = setups.get(toInsert[i].id);
+    if (setup) savedSetups.set(toInsert[i].id, setup);
   }
 
   if (savedSetups.size > 0) {

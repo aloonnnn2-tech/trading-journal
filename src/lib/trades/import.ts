@@ -1,5 +1,6 @@
 import type { FieldDefinition } from "@/lib/fields/types";
 import { computeDerivedFields } from "./compute";
+import { readNumber } from "./import-values";
 import { settleLots } from "./lots";
 import { resultForClosedTrade } from "./result";
 import {
@@ -113,8 +114,7 @@ function parseCustomValue(field: FieldDefinition, raw: string): unknown {
     case "currency":
     case "percentage":
     case "rating": {
-      const num = Number(trimmed);
-      return Number.isFinite(num) ? num : null;
+      return readNumber(trimmed);
     }
     case "checkbox":
       return ["true", "1", "yes", "y"].includes(trimmed.toLowerCase());

@@ -14,12 +14,10 @@ const MAX_BYTES = MAX_UPLOAD_BYTES; // the same cap as every upload (upload-limi
 // real broker export is a few thousand rows; 20k leaves generous room.
 const MAX_ROWS = 20_000;
 const MAX_COLUMNS = 200;
-// Header text becomes a JSON key echoed back to the client and used as a
-// mapping key, so it needs its own bound -- a sheet can carry megabytes in a
-// single cell.
-const MAX_HEADER_LENGTH = 200;
-// Same reasoning for cell values: the response is built entirely from
-// attacker-controlled text.
+/** The header, and any title lines above it. */
+const HEADER_ROOM = 20;
+// A sheet can carry megabytes in a single cell, and the response is built
+// entirely from attacker-controlled text.
 const MAX_CELL_LENGTH = 10_000;
 
 // The first bytes of every zip archive, and therefore of every .xlsx. Checked
@@ -27,7 +25,8 @@ const MAX_CELL_LENGTH = 10_000;
 // this route with a clear 400 rather than inside the parser.
 const ZIP_MAGIC = [0x50, 0x4b];
 
-function cell(value: unknown, max: number): string {
+function cell(value: unknown): string {
+  const max = MAX_CELL_LENGTH;
   if (value === undefined || value === null) return "";
   // Rich text and formula cells deserialize to objects; String() on those
   // yields "[object Object]", so pull the readable text where ExcelJS
@@ -36,6 +35,7 @@ function cell(value: unknown, max: number): string {
     const o = value as { text?: unknown; result?: unknown; richText?: { text?: string }[] };
     if (Array.isArray(o.richText)) return o.richText.map((r) => r?.text ?? "").join("").slice(0, max);
     if (typeof o.text === "string") return o.text.slice(0, max);
+    if (o.result instanceof Date) return o.result.toISOString(); // a date worked out by a formula
     if (o.result !== undefined && typeof o.result !== "object") return String(o.result).slice(0, max);
     if (value instanceof Date) return value.toISOString();
     return "";
@@ -95,41 +95,28 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Could not read this file as an Excel workbook" }, { status: 400 });
   }
-  const sheet = workbook.worksheets[0];
+  // A cover sheet with nothing on it isn't the trades.
+  const sheet = workbook.worksheets.find((s) => s.actualRowCount > 0);
+  if (!sheet) return NextResponse.json({ cells: [] });
 
-  if (!sheet) {
-    return NextResponse.json({ headers: [], rows: [] });
-  }
-
-  const headerRow = sheet.getRow(1);
-  const headers = (headerRow.values as unknown[])
-    .slice(1, MAX_COLUMNS + 1)
-    .map((v) => cell(v, MAX_HEADER_LENGTH));
-
-  const rows: Record<string, string>[] = [];
+  // Plain rows of cells: which one is the header is the page's to work out
+  // (toTable), as for CSV. Keying cells by the first row's names lost every
+  // column of a file that opens with a title, and those with no name.
+  const cells: string[][] = [];
   let truncated = false;
-  sheet.eachRow((row, rowNumber) => {
-    if (rowNumber === 1) return;
+  sheet.eachRow((row) => {
     // eachRow has no early exit, so the cap is enforced by skipping rather
     // than breaking -- without it a bombed sheet builds an unbounded array
     // here even though the file itself passed the byte check.
-    if (rows.length >= MAX_ROWS) {
+    if (cells.length >= MAX_ROWS + HEADER_ROOM) {
       truncated = true;
       return;
     }
-    const values = (row.values as unknown[]).slice(1, MAX_COLUMNS + 1);
-    const record: Record<string, string> = {};
-    headers.forEach((header, i) => {
-      record[header] = cell(values[i], MAX_CELL_LENGTH);
-    });
-    rows.push(record);
+    // Array.from, not map: blank cells are holes, which map leaves as holes.
+    cells.push(Array.from((row.values as unknown[]).slice(1, MAX_COLUMNS + 1), cell));
   });
 
   // Reported rather than silently dropped: an import that quietly stops at row
   // 20,000 looks like successful data loss.
-  return NextResponse.json({
-    headers,
-    rows,
-    ...(truncated ? { truncated: true, maxRows: MAX_ROWS } : {}),
-  });
+  return NextResponse.json({ cells, ...(truncated ? { truncated: true, maxRows: MAX_ROWS } : {}) });
 }

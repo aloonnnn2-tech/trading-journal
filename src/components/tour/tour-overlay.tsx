@@ -555,8 +555,12 @@ export function TourOverlay() {
       };
     }
     if (!arrived.current) return;
-    arrived.current = false;
-    const timer = setTimeout(afterWelcome, 0);
+    // Cleared as it runs, not before: a re-render in between cancels the timer,
+    // and the next one has to know there is still something to carry on with.
+    const timer = setTimeout(() => {
+      arrived.current = false;
+      afterWelcome();
+    }, 0);
     return () => clearTimeout(timer);
   }, [phase, pathname, router, afterWelcome, endFirstRun]);
 

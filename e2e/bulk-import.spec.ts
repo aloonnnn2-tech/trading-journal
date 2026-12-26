@@ -1,3 +1,4 @@
+import ExcelJS from "exceljs";
 import { expect, test, type Page } from "@playwright/test";
 import { createTestUser, deleteTestUser, getTrades, signIn, type TestUser } from "./fixtures/test-user";
 
@@ -145,4 +146,46 @@ test("a new account can go from its first screen to a pasted import, which ends 
   await page.reload();
   await page.waitForTimeout(2000);
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("an Excel file with a title and a blank column name, a paste with an empty first cell, and one row the database refuses", async ({ page }) => {
+  test.setTimeout(180_000);
+  const user = await createTestUser();
+  try {
+    await signIn(page, user);
+    const workbook = new ExcelJS.Workbook();
+    const sheet = workbook.addWorksheet("Trades");
+    sheet.addRow(["My broker"]);
+    sheet.addRow([null, "Symbol", "Side", "Entry Date", "Entry", "Exit Date", "Exit", "Qty", "Result"]);
+    sheet.addRow([1, "ZXA", "Buy", new Date("2026-11-02T00:00:00Z"), 100, new Date("2026-11-05T00:00:00Z"), 110, 5, "$50.00"]);
+    await page.goto("/trades/import");
+    await page.getByLabel("Or upload a file").setInputFiles({
+      name: "broker.xlsx",
+      mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      buffer: Buffer.from(await workbook.xlsx.writeBuffer()),
+    });
+    await expect(list(page)).toContainText("1 trade read. Check them, then save.", { timeout: 30_000 });
+    await list(page).getByRole("button", { name: "Save 1 trade" }).click();
+    await expect(done(page)).toContainText("Added 1 trade.", { timeout: 30_000 });
+    await expect(done(page).getByText("imported with issues")).toHaveCount(0);
+
+    await page.goto("/trades/import");
+    await page.getByLabel("Paste your trades").fill(
+      ["\tSymbol\tCompany\tSide\tEntry Date\tEntry\tExit Date\tExit\tQty", "1\tZXB\tFine\tBuy\t2026-11-02\t10\t2026-11-05\t11\t5", `2\tZXC\t${"x".repeat(500)}\tBuy\t2026-11-02\t10\t2026-11-05\t11\t5`].join("\n"),
+    );
+    await page.getByRole("button", { name: "Read these rows" }).click();
+    // Fixes aren't thrown away without asking.
+    await list(page).getByRole("button", { name: "Edit ZXB" }).click();
+    await list(page).getByRole("listitem", { name: "ZXB" }).getByLabel("Shares").fill("7");
+    page.once("dialog", (d) => void d.dismiss());
+    await list(page).getByRole("button", { name: "Start over" }).click();
+    await list(page).getByRole("button", { name: "Save 2 trades" }).click();
+    await expect(done(page)).toContainText("Added 1 trade.", { timeout: 30_000 });
+    await expect(done(page)).toContainText("ZXC: not saved: one of its values is too long or out of range");
+    const saved = await getTrades(user.id);
+    expect(saved.map((t) => t.ticker).sort()).toEqual(["ZXA", "ZXB"]);
+    expect(saved.find((t) => t.ticker === "ZXB")).toMatchObject({ shares: 7, entry_price: 10 });
+  } finally {
+    await deleteTestUser(user.id);
+  }
 });
