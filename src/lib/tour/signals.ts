@@ -51,3 +51,25 @@ export function requestQuickTrade(): boolean {
   window.dispatchEvent(new CustomEvent(OPEN_QUICK_TRADE_EVENT, { detail }));
   return detail.handled;
 }
+
+// The sample report (/sample-report). Its "Clear sample" button hands over to
+// first run while that is under way; otherwise nobody answers, and the button
+// opens the screenshot import on Trades through the hash.
+export const SAMPLE_REPORT_PATH = "/sample-report";
+export const LEAVE_SAMPLE_EVENT = "trading-lens:leave-sample";
+export const IMPORT_SCREENSHOTS_HASH = "#import-screenshots";
+
+export function requestLeaveSample(): boolean {
+  const detail = { handled: false };
+  window.dispatchEvent(new CustomEvent(LEAVE_SAMPLE_EVENT, { detail }));
+  return detail.handled;
+}
+
+// Trades came in from a file or pasted rows (/trades/import). First run, if
+// the user went there from its import screen, ends on it.
+export const IMPORT_PATH = "/trades/import";
+export const TRADES_IMPORTED_EVENT = "trading-lens:trades-imported";
+
+export function signalTradesImported() {
+  window.dispatchEvent(new CustomEvent(TRADES_IMPORTED_EVENT));
+}

@@ -50,7 +50,7 @@ const Say = ({ children }: { children: ReactNode }) => (
   <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{children}</p>
 );
 
-function Setup({ finding }: { finding: SetupFinding }) {
+function Setup({ finding, sample }: { finding: SetupFinding; sample: boolean }) {
   const label = "Best setup";
   if (finding.kind === "untagged") {
     return (
@@ -85,7 +85,7 @@ function Setup({ finding }: { finding: SetupFinding }) {
         {setup.averagedOver < setup.trades && <> (average from the {setup.averagedOver} with a stop)</>}.
         {compared === 1 && <> The only setup with {PATTERN_MIN_TRADES} or more trades so far.</>}
       </Basis>
-      {setup.url && (
+      {setup.url && !sample && (
         <Link href={setup.url} className={`mt-1 inline-block text-sm ${LINK}`}>
           See the trades
         </Link>
@@ -123,7 +123,7 @@ function Mistake({ finding }: { finding: MistakeFinding }) {
   );
 }
 
-function Rules({ finding, closedTrades }: { finding: RulesFinding; closedTrades: number }) {
+function Rules({ finding, closedTrades, sample }: { finding: RulesFinding; closedTrades: number; sample: boolean }) {
   const label = "Rules followed";
   if (finding.kind === "not_judged") {
     return (
@@ -141,7 +141,7 @@ function Rules({ finding, closedTrades }: { finding: RulesFinding; closedTrades:
   return (
     <Finding label={label} title={<Num>{`${Math.round(finding.rate * 100)}%`}</Num>}>
       <Say>
-        You followed your rules on {finding.followed} of {countOf(finding.judged, "trade")}.
+        {sample ? "The rules were followed" : "You followed your rules"} on {finding.followed} of {countOf(finding.judged, "trade")}.
       </Say>
       <Basis trades={finding.judged}>
         {finding.judged < closedTrades
@@ -152,7 +152,16 @@ function Rules({ finding, closedTrades }: { finding: RulesFinding; closedTrades:
   );
 }
 
-export function PatternReportView({ report, firstTime = false }: { report: Report; firstTime?: boolean }) {
+export function PatternReportView({
+  report,
+  firstTime = false,
+  sample = false,
+}: {
+  report: Report;
+  firstTime?: boolean;
+  /** Made-up trades (/sample-report): says so, and links to nothing. */
+  sample?: boolean;
+}) {
   if (!report.unlocked) {
     return (
       <PaneBody data-tour-id="pattern-report">
@@ -161,22 +170,22 @@ export function PatternReportView({ report, firstTime = false }: { report: Repor
     );
   }
   return (
-    <section data-tour-id="pattern-report" data-shot="patterns">
+    <section data-tour-id={sample ? undefined : "pattern-report"} data-shot={sample ? undefined : "patterns"}>
       {firstTime && <ReportSeen trades={report.closedTrades} />}
       <Pane
-        title="Your pattern report"
+        title={sample ? "Sample pattern report" : "Your pattern report"}
         description={
           <>
-            Built from your {countOf(report.closedTrades, "closed trade")}. A setup or a mistake needs{" "}
+            Built from {sample ? `${report.closedTrades} sample trades` : `your ${countOf(report.closedTrades, "closed trade")}`}. A setup or a mistake needs{" "}
             {PATTERN_MIN_TRADES} trades to be named here. Anything resting on fewer than {EARLY_READ_UNDER} is an early
             read: treat it as something to watch, not a conclusion.
           </>
         }
       >
         <div className="grid gap-x-10 gap-y-7 md:grid-cols-3">
-          <Setup finding={report.setup} />
+          <Setup finding={report.setup} sample={sample} />
           <Mistake finding={report.mistake} />
-          <Rules finding={report.rules} closedTrades={report.closedTrades} />
+          <Rules finding={report.rules} closedTrades={report.closedTrades} sample={sample} />
         </div>
       </Pane>
     </section>

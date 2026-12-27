@@ -1,5 +1,6 @@
 import type { FieldDefinition } from "@/lib/fields/types";
 import { computeDerivedFields } from "./compute";
+import { readNumber } from "./import-values";
 import { isUnits, lotInstrument, settleLots } from "./lots";
 import { settleClosedResult } from "./result";
 import {
@@ -46,11 +47,15 @@ const ENUM_CORE_FIELDS: Record<string, string[]> = {
   time_in_force: ["gtc", "day"],
 };
 
-export type ImportTarget = "ignore" | EditableCoreField | `custom:${string}`;
+/** "setup" is the trade's strategy, by name. "notes" is only a choice on the
+ *  page, which sends it on as the notes field's own custom:<id>. */
+export type ImportTarget = "ignore" | "setup" | "notes" | EditableCoreField | `custom:${string}`;
 
 export interface ImportRowResult {
   core: Record<string, unknown>;
   custom_fields: Record<string, unknown>;
+  /** The strategy named on the row, or null. */
+  setup: string | null;
   error: string | null;
 }
 
@@ -109,8 +114,7 @@ function parseCustomValue(field: FieldDefinition, raw: string): unknown {
     case "currency":
     case "percentage":
     case "rating": {
-      const num = Number(trimmed);
-      return Number.isFinite(num) ? num : null;
+      return readNumber(trimmed);
     }
     case "checkbox":
       return ["true", "1", "yes", "y"].includes(trimmed.toLowerCase());
@@ -135,10 +139,16 @@ export function buildRowFromMapping(
   const core: Record<string, unknown> = {};
   const custom_fields: Record<string, unknown> = {};
   const errors: string[] = [];
+  let setup: string | null = null;
 
   for (const [sourceColumn, target] of Object.entries(mapping)) {
     if (target === "ignore") continue;
     const raw = row[sourceColumn] ?? "";
+
+    if (target === "setup") {
+      setup = raw.trim().slice(0, 80) || null;
+      continue;
+    }
 
     if (target.startsWith("custom:")) {
       const fieldId = target.slice("custom:".length);
@@ -168,9 +178,10 @@ export function buildRowFromMapping(
   }
   if (core.lots != null) Object.assign(core, settleLots({}, core));
 
+  if (typeof core.ticker === "string") core.ticker = core.ticker.toUpperCase();
   if (!core.ticker) errors.push("missing ticker");
 
-  return { core, custom_fields, error: errors.length > 0 ? errors.join("; ") : null };
+  return { core, custom_fields, setup, error: errors.length > 0 ? errors.join("; ") : null };
 }
 
 // Imports used to hard-code every row as `status: "closed", result: "open"`,

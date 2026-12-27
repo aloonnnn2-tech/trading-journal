@@ -28,7 +28,7 @@ test("asked after the welcome, answered with one tap, saved, and not asked again
   await signIn(page, fresh);
   await expect(welcome(page)).toBeVisible({ timeout: 30_000 });
   await expect(question(page)).toHaveCount(0);
-  await welcome(page).getByRole("button", { name: "No thanks, start empty" }).click();
+  await welcome(page).getByRole("button", { name: "Log my own trades" }).click();
 
   await expect(question(page)).toBeVisible({ timeout: 15_000 });
   for (const label of ["YouTube", "Instagram", "TikTok", "Google search", "Other"]) {
@@ -52,7 +52,7 @@ test("asked after the welcome, answered with one tap, saved, and not asked again
 test("Escape skips it, and the skip is remembered", async ({ page }) => {
   await signIn(page, skipper);
   await expect(welcome(page)).toBeVisible({ timeout: 30_000 });
-  await welcome(page).getByRole("button", { name: "No thanks, start empty" }).click();
+  await welcome(page).getByRole("button", { name: "Log my own trades" }).click();
   await expect(question(page)).toBeVisible({ timeout: 15_000 });
   await page.keyboard.press("Escape");
   await expect(question(page)).toBeHidden();

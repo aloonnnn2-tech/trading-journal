@@ -216,6 +216,7 @@ export async function seenColumnExists(): Promise<boolean> {
 }
 
 export interface StoredTrade {
+  entry_date: string | null;
   ticker: string;
   status: string;
   result: string;

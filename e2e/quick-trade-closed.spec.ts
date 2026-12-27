@@ -21,7 +21,7 @@ test.afterAll(async () => {
 test("a closed trade logged from Quick trade counts everywhere, with no moved stop", async ({ page }) => {
   test.setTimeout(240_000);
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 10_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
 
   await page.getByRole("button", { name: "Quick trade" }).click();
@@ -97,7 +97,7 @@ test("a closed trade logged from Quick trade counts everywhere, with no moved st
 test("a closed trade with no exit date is named on the dashboard instead of contradicting it", async ({ page }) => {
   test.setTimeout(180_000);
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 10_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
 
   // Straight through the API, the way an import or an older trade gets here.
@@ -119,7 +119,7 @@ test("a closed trade with no exit date is named on the dashboard instead of cont
 test("closing a trade on its page fills in today's exit date and shows it", async ({ page }) => {
   test.setTimeout(180_000);
   await signIn(page, user);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 10_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 10_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 10_000 }).catch(() => {});
 
   const { id } = (await (await page.request.post("/api/trades")).json()) as { id: string };

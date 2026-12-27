@@ -142,7 +142,7 @@ function AddSheet() {
         data-tour-id="trades-import"
         className="flex items-center justify-center gap-2 rounded-lg border border-zinc-300 py-3 text-sm font-medium text-zinc-700 dark:border-zinc-700 dark:text-zinc-200"
       >
-        <FileUp className="h-4 w-4" /> From a file (CSV, Excel)
+        <FileUp className="h-4 w-4" /> Paste or upload a file
       </Link>
     </div>
   );

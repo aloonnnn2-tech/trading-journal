@@ -29,6 +29,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   first_trade: { path: "sample", seconds: 48 },
   backfill_finished: { trades: 10, closed: 9, seconds: 240 },
   pattern_report_opened: { trades: 10 },
+  sample_report_opened: {},
   dashboard_viewed: {},
   analytics_panel_viewed: {},
   settings_viewed: {},

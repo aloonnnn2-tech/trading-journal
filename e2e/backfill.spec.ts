@@ -51,7 +51,7 @@ test("a new account imports several screenshots and lands on a journal that has 
   // Five pictures: three good (the reader is busy once), one repeat, one unreadable.
   await stubReader(page, [closed("ZZA", 100, 110), 429, closed("ZZB", 50, 45), closed("ZZA", 100, 110), reading({}), closed("ZZC", 20, 22)]);
   await signIn(page, newUser);
-  await page.getByRole("button", { name: "No thanks, start empty" }).click({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Log my own trades" }).click({ timeout: 30_000 });
   await page.getByRole("button", { name: "YouTube", exact: true }).click();
 
   const drop = page.getByRole("dialog", { name: "Drop screenshots of your last 10 closed trades" });

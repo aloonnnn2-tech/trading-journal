@@ -3,7 +3,7 @@ import { AddTradeButton } from "./new-trade-button";
 import { ScreenshotTradeButton } from "./screenshot-trade-button";
 
 // Shown on the Dashboard and Trades pages while the journal is empty (Phase
-// 4D; the spec's banner). "From a file", not the spec's "CSV": the importer
+// 4D; the spec's banner). "A file", not the spec's "CSV": the importer
 // takes files, but no broker's CSV export is confirmed, and the wording
 // shouldn't read as if one were. Each option is the real control, not a link
 // to a page that has it.
@@ -18,7 +18,10 @@ export function ImportFirstTrade({ accountBalance }: { accountBalance: number | 
           Bring in your last 10 closed trades
         </h2>
         <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">
-          Drop all the screenshots at once. Ten closed trades unlock your first pattern report.
+          Drop all the screenshots at once, or paste them from a spreadsheet. Ten closed trades unlock your first pattern report.{" "}
+          <Link href="/sample-report" className="font-medium text-primary hover:underline">
+            See a sample report
+          </Link>
         </p>
       </div>
       <div className="flex flex-wrap items-start gap-2">
@@ -27,7 +30,7 @@ export function ImportFirstTrade({ accountBalance }: { accountBalance: number | 
           href="/trades/import"
           className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:border-zinc-500 dark:border-zinc-700 dark:text-zinc-200"
         >
-          From a file
+          Paste or upload a file
         </Link>
         <AddTradeButton label="Enter it manually" />
       </div>

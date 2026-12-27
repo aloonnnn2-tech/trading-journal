@@ -8,6 +8,10 @@ version (see docs/production-readiness.md, item 50).
 ## 0.2.0 — unreleased
 
 ### Added
+- **Sample report.** A new account can open a finished pattern report built from 15 made-up trades before logging
+  anything. They live on their own page and never enter the journal. It replaces the demo journal offer.
+- **Bulk import.** Paste rows or upload a CSV or Excel file, match any column that wasn't recognised, fix what
+  couldn't be read, and save everything at once. Trades already in the journal are skipped and counted.
 - **Partial sells.** Sell part of an open trade (before earnings, to cut risk, to take some profit) and keep
   the rest: "Sell part" on the trade, with 25/50/75% buttons and a reason. Each sale counts in the trade's
   P&L, frees its cash at once, gets its own fee and chart marker, and the AI review and Ask judge each one.

@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
@@ -17,9 +18,10 @@ import { resolveCommission } from "@/lib/commissions/calculate";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { enforceDailyCap } from "@/lib/rate-limits/daily";
 import { log } from "@/lib/observability/log";
-import { isRowLimitError, ROW_LIMIT_IMPORT_MESSAGE } from "@/lib/limits";
-
-const BATCH_SIZE = 500;
+import { ROW_LIMIT_IMPORT_MESSAGE } from "@/lib/limits";
+import { isInJournal, loadJournalIndex } from "@/lib/trades/import-duplicates";
+import { failedMessage, insertTrades, NOTHING_SAVED_MESSAGE, REFUSED_MESSAGE } from "@/lib/trades/import-insert";
+import { linkSetups } from "@/lib/trades/import-setups";
 
 // Bounds the JSON body: the rows array arrives straight from the client with
 // no limit of its own, so without this one request can hold an unbounded
@@ -125,9 +127,15 @@ async function runImport(request: Request): Promise<Response> {
     [...tradeFieldDefinitions, ...investmentFieldDefinitions].map((f) => [f.id, f]),
   );
 
-  const commissionRules = await listCommissionRules(supabase);
+  // The journal as it is now: rows already in it are left out below. The page
+  // marks them too, but it was loaded before another tab may have saved.
+  const [commissionRules, journal] = await Promise.all([listCommissionRules(supabase), loadJournalIndex(supabase)]);
 
-  const toInsert: Record<string, unknown>[] = [];
+  const toInsert: (Record<string, unknown> & { id: string })[] = [];
+  /** The file's row number for each of toInsert. */
+  const rowOf: number[] = [];
+  const setups = new Map<string, string>();
+  let skipped = 0;
   const rowErrors: { row: number; message: string }[] = [];
 
   const built = rows.map((row) => buildRowFromMapping(row, mapping, fieldDefinitionsById));
@@ -135,6 +143,10 @@ async function runImport(request: Request): Promise<Response> {
 
   rows.forEach((_row, index) => {
     const result = built[index];
+    if (isInJournal(result.core, journal)) {
+      skipped += 1;
+      return;
+    }
     if (result.error) {
       if (!result.core.ticker) {
         // No ticker to anchor the row to -- skipped entirely, not inserted.
@@ -180,7 +192,12 @@ async function runImport(request: Request): Promise<Response> {
         });
 
     const withDerived = withDerivedFields(result.core, commission);
+    // Made here, so each row's setup can be linked to it after the insert.
+    const id = randomUUID();
+    if (result.setup) setups.set(id, result.setup);
+    rowOf.push(index + 1);
     toInsert.push({
+      id,
       user_id: userId,
       mode: "trade",
       ...withDerived,
@@ -191,27 +208,33 @@ async function runImport(request: Request): Promise<Response> {
     });
   });
 
-  let imported = 0;
-  for (let i = 0; i < toInsert.length; i += BATCH_SIZE) {
-    const batch = toInsert.slice(i, i + BATCH_SIZE);
-    const { error, count } = await supabase.from("trades").insert(batch, { count: "exact" });
-    if (isRowLimitError(error)) {
-      // 0067's cap on trades per account: every later batch would fail the
-      // same way, so stop and say why.
-      rowErrors.push({ row: -1, message: ROW_LIMIT_IMPORT_MESSAGE });
-      break;
+  const { saved, refused, failed, limitReached } = await insertTrades(supabase, toInsert);
+  const imported = saved.length;
+  // Nothing went in and trying again may work: a failure, so the page keeps
+  // the rows and the request key is freed for the retry.
+  if (imported === 0 && failed > 0) return NextResponse.json({ error: NOTHING_SAVED_MESSAGE }, { status: 503 });
+  for (const i of refused) rowErrors.push({ row: rowOf[i], message: REFUSED_MESSAGE });
+  if (failed > 0) rowErrors.push({ row: -1, message: failedMessage(failed) });
+  if (limitReached) rowErrors.push({ row: -1, message: ROW_LIMIT_IMPORT_MESSAGE });
+
+  const savedSetups = new Map<string, string>();
+  for (const i of saved) {
+    const setup = setups.get(toInsert[i].id);
+    if (setup) savedSetups.set(toInsert[i].id, setup);
+  }
+
+  if (savedSetups.size > 0) {
+    try {
+      await linkSetups(supabase, userId, savedSetups);
+    } catch (error) {
+      log.error("import.setups_failed", { error });
+      rowErrors.push({ row: -1, message: "The trades are saved, but some of their setups aren't. Add those on the Trades page." });
     }
-    if (error) {
-      log.error("import.batch_failed", { error });
-      rowErrors.push({ row: -1, message: "batch insert failed" });
-      continue;
-    }
-    imported += count ?? batch.length;
   }
 
   void logEvent(userId, SERVER_SESSION_ID, "import_used", {
     imported,
     errors: rowErrors.length,
   });
-  return NextResponse.json({ imported, errors: rowErrors });
+  return NextResponse.json({ imported, skipped, errors: rowErrors });
 }

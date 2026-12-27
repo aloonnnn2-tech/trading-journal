@@ -19,7 +19,7 @@ const TICKER = 'input[placeholder="AAPL"]';
 
 async function open(page: Page, url: string) {
   await page.goto(url);
-  await page.getByRole("button", { name: /no thanks, start empty/i }).click({ timeout: 5_000 }).catch(() => {});
+  await page.getByRole("button", { name: /log my own trades/i }).click({ timeout: 5_000 }).catch(() => {});
   await page.getByRole("button", { name: /explore on my own/i }).click({ timeout: 5_000 }).catch(() => {});
   await expect(page.locator(TICKER)).toBeVisible({ timeout: 30_000 });
 }

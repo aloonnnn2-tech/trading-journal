@@ -46,6 +46,7 @@ const NAV_PAGES: Record<string, string> = Object.fromEntries(
 const OTHER_PAGES: Record<string, string> = {
   "/account": "Account",
   "/trades/import": "Import",
+  "/sample-report": "Sample report",
   "/admin/analytics": "Admin: Analytics",
   "/admin/activity": "Admin: Activity",
   "/admin/users": "Admin: Users",
@@ -109,6 +110,7 @@ export const CLICK_LABELS: Record<string, string> = {
   "fill-price-save": "Answered **at what price an order filled**",
   "fill-price-keep": "Kept the **assumed fill price** of an order",
   "trade link": "Opened **a trade** from a list",
+  "clear-sample": "Cleared the **sample report** to log their own trades",
 
   // Setup pages.
   "strategies-add": "Clicked **Add strategy**",
@@ -189,11 +191,12 @@ const PATH = z.string().min(1).max(300).regex(/^\//);
 const UUID_LIKE = z.string().max(64);
 const TOUR = z.enum(["basics", "features", "paid"]);
 // How a new account's first-run screen ended (onboarding, 2026-11-19).
-const FIRST_TRADE_PATH = z.enum(["screenshot", "sample", "typed", "skipped"]);
+const FIRST_TRADE_PATH = z.enum(["screenshot", "sample", "typed", "file", "skipped"]);
 function firstTradeWords(path: unknown): string {
   if (path === "screenshot") return "from a **screenshot**";
   if (path === "sample") return "with the **sample trade**";
   if (path === "typed") return "by **typing it in**";
+  if (path === "file") return "from a **file or pasted rows**";
   return "";
 }
 const NONE = z.object({}).strict();
@@ -282,6 +285,12 @@ export const CLIENT_EVENTS = {
     countLabel: "First pattern reports opened",
     props: z.object({ trades: z.number().int().min(0).max(100_000) }).strict(),
     sentence: (p) => `Opened their first **pattern report** (${num(p.trades) ?? "?"} closed trades)`,
+  },
+  sample_report_opened: {
+    category: "tour",
+    countLabel: "Sample reports opened",
+    props: NONE,
+    sentence: () => "Looked at the **sample report**",
   },
   tour_skipped: {
     category: "tour",

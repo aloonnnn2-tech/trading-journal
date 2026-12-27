@@ -11,10 +11,10 @@ import { listCommissionRules } from "@/lib/commissions/queries";
 import { resolveCommission } from "@/lib/commissions/calculate";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { enforceDailyCap } from "@/lib/rate-limits/daily";
-import { log } from "@/lib/observability/log";
-import { isRowLimitError, ROW_LIMIT_IMPORT_MESSAGE } from "@/lib/limits";
+import { ROW_LIMIT_IMPORT_MESSAGE } from "@/lib/limits";
+import { failedMessage, insertTrades, NOTHING_SAVED_MESSAGE, REFUSED_MESSAGE } from "@/lib/trades/import-insert";
+import { isInJournal, loadJournalIndex } from "@/lib/trades/import-duplicates";
 
-const BATCH_SIZE = 500;
 
 // Bounds the JSON body: the rows array arrives straight from the client with
 // no limit of its own, so without this one request can hold an unbounded
@@ -94,10 +94,13 @@ async function runImport(request: Request): Promise<Response> {
     );
   }
 
-  const commissionRules = await listCommissionRules(supabase);
+  const [commissionRules, journal] = await Promise.all([listCommissionRules(supabase), loadJournalIndex(supabase)]);
+  let skipped = 0;
 
   const errors: { row: number; message: string }[] = [];
   const toInsert: Record<string, unknown>[] = [];
+  /** The file's row number for each of toInsert. */
+  const rowOf: number[] = [];
 
   rows.forEach((row, index) => {
     if (!row.ticker) {
@@ -109,6 +112,10 @@ async function runImport(request: Request): Promise<Response> {
       if (row[key] !== undefined) core[key] = row[key];
     }
     if (core.lots != null) Object.assign(core, settleLots({}, core));
+    if (isInJournal(core, journal)) {
+      skipped += 1;
+      return;
+    }
     // A JSON export round-trip carries the commission it was exported with,
     // so it's preserved verbatim (and pinned) rather than re-priced against
     // whatever rules happen to exist now -- re-importing your own backup
@@ -136,6 +143,7 @@ async function runImport(request: Request): Promise<Response> {
     }
 
     const withDerived = withDerivedFields(core, commission);
+    rowOf.push(index + 1);
     toInsert.push({
       user_id: userId,
       mode: core.mode ?? "trade",
@@ -147,27 +155,18 @@ async function runImport(request: Request): Promise<Response> {
     });
   });
 
-  let imported = 0;
-  for (let i = 0; i < toInsert.length; i += BATCH_SIZE) {
-    const batch = toInsert.slice(i, i + BATCH_SIZE);
-    const { error, count } = await supabase.from("trades").insert(batch, { count: "exact" });
-    if (isRowLimitError(error)) {
-      // 0067's cap on trades per account: every later batch would fail the
-      // same way, so stop and say why.
-      errors.push({ row: -1, message: ROW_LIMIT_IMPORT_MESSAGE });
-      break;
-    }
-    if (error) {
-      log.error("import_json.batch_failed", { error });
-      errors.push({ row: -1, message: "batch insert failed" });
-      continue;
-    }
-    imported += count ?? batch.length;
-  }
+  const { saved, refused, failed, limitReached } = await insertTrades(supabase, toInsert);
+  const imported = saved.length;
+  // Nothing went in and trying again may work: a failure, so the page keeps
+  // the rows and the request key is freed for the retry.
+  if (imported === 0 && failed > 0) return NextResponse.json({ error: NOTHING_SAVED_MESSAGE }, { status: 503 });
+  for (const i of refused) errors.push({ row: rowOf[i], message: REFUSED_MESSAGE });
+  if (failed > 0) errors.push({ row: -1, message: failedMessage(failed) });
+  if (limitReached) errors.push({ row: -1, message: ROW_LIMIT_IMPORT_MESSAGE });
 
   void logEvent(userId, SERVER_SESSION_ID, "import_used", {
     imported,
     errors: errors.length,
   });
-  return NextResponse.json({ imported, errors });
+  return NextResponse.json({ imported, skipped, errors });
 }
