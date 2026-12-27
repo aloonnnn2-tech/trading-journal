@@ -60,10 +60,15 @@ const geistMono = Geist_Mono({
 //
 // Plex Sans is loaded variable so V2 can use the 550 weight its type scale
 // calls for. Plex Mono ships only fixed weights, hence the explicit pair.
+//
+// Not preloaded: V2 is off unless ?design=v2 asks for it, and preloading made
+// every page download 60 KB of faces it never drew. A V2 preview still loads
+// them, when its CSS first uses them.
 const plexSans = IBM_Plex_Sans({
   variable: "--font-plex-sans",
   subsets: ["latin"],
   display: "swap",
+  preload: false,
 });
 
 const plexMono = IBM_Plex_Mono({
@@ -71,6 +76,7 @@ const plexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "600"],
   display: "swap",
+  preload: false,
 });
 
 // The defaults every page inherits. The title stays the bare name on
