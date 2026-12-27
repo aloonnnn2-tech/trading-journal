@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { withSentryConfig } from "@sentry/nextjs";
+import { withSentryConfig } from "@sentry/nextjs/config";
 import { BUILD_REQUIRED, missingEnv, missingEnvMessage } from "./src/lib/env/required";
 
 // `next build` stops here, naming the variable, rather than shipping an app
@@ -24,6 +24,13 @@ const nextConfig: NextConfig = {
     // Cost: every build compiles from cold. `npm run check:cache-secrets`
     // confirms nothing lands there after a build.
     turbopackFileSystemCacheForBuild: false,
+  },
+  // exceljs depends on unzipper, which since 0.12 has a helper for reading
+  // zips out of Amazon S3 and require()s the AWS client inside it. Nothing
+  // here calls that helper and the client isn't installed, but the bundler
+  // resolves every require() it sees, so the build fails without this.
+  turbopack: {
+    resolveAlias: { "@aws-sdk/client-s3": "./src/lib/empty-module.ts" },
   },
   // Security headers applied to every response, including the static assets
   // and cron routes the proxy matcher deliberately skips. The
