@@ -189,3 +189,19 @@ test("an Excel file with a title and a blank column name, a paste with an empty 
     await deleteTestUser(user.id);
   }
 });
+
+test("a file picked before the page has started up is still read", async ({ page }) => {
+  await signIn(page, uploader);
+  // Hold the page's scripts back until the file is in.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/\/_next\/static\/.*\.js/, async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/trades/import", { waitUntil: "commit" });
+  const csv = "Symbol,Side,Entry Date,Entry,Exit Date,Exit,Qty\nZZEARLY,long,2026-11-02,50,2026-11-05,55,10";
+  await page.locator('input[type="file"]').setInputFiles({ name: "early.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  release();
+  await expect(list(page)).toContainText("1 trade read.", { timeout: 30_000 });
+});

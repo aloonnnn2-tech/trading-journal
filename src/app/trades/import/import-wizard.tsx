@@ -3,7 +3,7 @@
 import Papa from "papaparse";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FormError } from "@/components/form-error";
 import { choiceClass, MAIN_BUTTON } from "@/components/ui/choice";
 import { failureMessage } from "@/lib/api/failure-message";
@@ -195,6 +195,21 @@ export function ImportWizard({
       setParsing(false);
     }
   }
+
+  function takeFile(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    // So picking the same file again still counts as a change.
+    input.value = "";
+    if (file) void handleFile(file);
+  }
+
+  // A file picked before the page had started up fired its change at nobody:
+  // its name showed and nothing happened. Taken here instead.
+  const fileInput = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (fileInput.current?.files?.length) takeFile(fileInput.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, on arrival
+  }, []);
 
   function finish(result: ImportOutcome) {
     setOutcome(result);
@@ -448,12 +463,8 @@ export function ImportWizard({
           id={`${id}-file`}
           type="file"
           accept=".csv,.tsv,.txt,.xlsx,.json"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            // So picking the same file again still counts as a change.
-            e.target.value = "";
-            if (file) void handleFile(file);
-          }}
+          ref={fileInput}
+          onChange={(e) => takeFile(e.target)}
           className="mt-2 block text-sm text-zinc-700 file:mr-3 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-zinc-300 file:bg-transparent file:px-4 file:py-2 file:text-sm file:font-medium file:text-zinc-700 hover:file:border-zinc-500 dark:text-zinc-300 dark:file:border-zinc-700 dark:file:text-zinc-200"
         />
         {parsing && <p className="mt-2 text-sm text-zinc-500">Reading {fileName}…</p>}
