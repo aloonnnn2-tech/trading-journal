@@ -24,16 +24,19 @@ export interface TradeAdherenceInput {
 }
 
 export interface TradeAdherenceResult {
-  /** Also what the tag suggestions need, so the trade page reuses it. */
+  /** What the edit history says about the stop and target. */
   adjustments: TradeAdjustments;
   /** One per tagged strategy that has at least one enabled rule. */
   adherences: StrategyAdherence[];
 }
 
-export function planAdherenceFor(input: TradeAdherenceInput): TradeAdherenceResult {
-  const { trade, strategyIds, strategies, rulesByStrategy, history } = input;
-
-  const adjustments = detectAdjustments(
+/**
+ * What the edit history says about the stop and target. On its own because it
+ * needs no strategy rules: the trade page starts the work that depends on it
+ * without waiting for them.
+ */
+export function adjustmentsFor(trade: Trade, history: TradeHistoryEntry[]): TradeAdjustments {
+  return detectAdjustments(
     // The detector wants oldest-first.
     [...history].reverse().map((entry) => ({
       stop_loss: entry.snapshot?.stop_loss ?? null,
@@ -41,6 +44,12 @@ export function planAdherenceFor(input: TradeAdherenceInput): TradeAdherenceResu
     })),
     trade,
   );
+}
+
+export function planAdherenceFor(input: TradeAdherenceInput): TradeAdherenceResult {
+  const { trade, strategyIds, strategies, rulesByStrategy, history } = input;
+
+  const adjustments = adjustmentsFor(trade, history);
 
   const adherences = strategyIds
     .filter((strategyId) => (rulesByStrategy[strategyId] ?? []).some((rule) => rule.enabled))

@@ -28,7 +28,7 @@ import { TagSuggestionsPanel } from "@/components/trade-card/tag-suggestions-pan
 import { buildReplay } from "@/lib/replay/build";
 import { getExcursion } from "@/lib/excursions/queries";
 import { listRulesForStrategies } from "@/lib/plan-rules/queries";
-import { planAdherenceFor } from "@/lib/plan-rules/trade-adherence";
+import { adjustmentsFor, planAdherenceFor } from "@/lib/plan-rules/trade-adherence";
 import { getTradeSuggestions } from "@/lib/mistakes/trade-suggestions";
 import { listTradeHistory } from "@/lib/trades/history";
 
@@ -41,11 +41,33 @@ export default async function TradeDetailPage({
   const userId = await requireUserId();
   const supabase = await createClient();
   // Monthly costs (0057) that have come due are taken from cash before
-  // the balance is read, so it is right the moment it is shown.
-  await takeDueMonthlyCosts(supabase, userId);
-
-  const trade = await getTrade(supabase, id);
+  // the balance is read, so it is right the moment it is shown. Runs beside
+  // the trade's own read, but always finishes before anything below, a missing
+  // trade included: it writes, and must not be cut off half-way.
+  const monthlyCosts = takeDueMonthlyCosts(supabase, userId);
+  const trade = await getTrade(supabase, id).finally(() => monthlyCosts);
   if (!trade) notFound();
+
+  // Everything below goes out in one batch. A read that needs another's
+  // result is chained onto that one alone, never onto the whole batch: one
+  // after another they were ten round trips in a row (measured 2026-12-27).
+
+  const imagesPromise = listTradeImages(supabase, id);
+  const strategyIdsPromise = listTradeStrategyIds(supabase, id);
+  // The AI review panel's inputs (this, the keys and the consents below).
+  // Each falls back to "nothing" rather than throwing, because all three read
+  // tables added by hand-applied migrations (0029/0031/0032) -- on an
+  // environment where one is still pending, the panel must degrade to its
+  // empty state instead of taking the whole trade page down with it. The
+  // generate route reports a missing migration properly, which is where a
+  // user can act on it.
+  const aiReviewPromise = getTradeReview(supabase, id).catch(() => null);
+  // Fetched once and shared three ways: the plan-rule engine needs it for
+  // "stop was moved", the timeline needs it for every change, and the tag
+  // suggestions need it for the same two adjustments. Three reads of the same
+  // rows would be two queries too many on a page that already makes a dozen.
+  const historyPromise = listTradeHistory(supabase, id).catch(() => []);
+  const adjustmentsPromise = historyPromise.then((entries) => adjustmentsFor(trade, entries));
 
   const [
     fieldDefinitions,
@@ -61,80 +83,81 @@ export default async function TradeDetailPage({
     aiReview,
     apiKeys,
     consentedProviders,
+    history,
+    excursion,
+    reviewThread,
+    rulesByStrategy,
+    overallRules,
+    suggestions,
+    signedUrls,
   ] = await Promise.all([
     listFieldDefinitions(supabase, trade.mode),
     getUserSettings(supabase, userId),
     listFolders(supabase),
     listTradeFolderIds(supabase, id),
-    listTradeImages(supabase, id),
+    imagesPromise,
     listStrategies(supabase),
-    listTradeStrategyIds(supabase, id),
+    strategyIdsPromise,
     listAllStrategyFieldDefinitions(supabase, trade.mode),
     listCommissionRules(supabase),
     getAccountBalance(supabase),
-    // The AI review panel's three inputs. Each falls back to "nothing" rather
-    // than throwing, because all three read tables added by hand-applied
-    // migrations (0029/0031/0032) -- on an environment where one is still
-    // pending, the panel must degrade to its empty state instead of taking
-    // the whole trade page down with it. The generate route reports a missing
-    // migration properly, which is where a user can act on it.
-    getTradeReview(supabase, id).catch(() => null),
+    aiReviewPromise,
     listApiKeys(supabase).catch(() => []),
     listConsentedProviders(supabase).catch(() => []),
+    historyPromise,
+    // This trade's excursion, if it has been measured. RLS-scoped, and it
+    // degrades to null before migration 0035 so the panel shows "not measured
+    // yet" rather than breaking the page.
+    getExcursion(supabase, id).catch(() => null),
+    // The discussion under the review (0071); "unavailable" until it's applied.
+    aiReviewPromise.then((review) =>
+      review
+        ? getReviewThread(supabase, review.id).catch(() => ({ available: false, messages: [], versions: [] }))
+        : { available: false, messages: [], versions: [] },
+    ),
+    strategyIdsPromise.then((strategyIds) => listRulesForStrategies(supabase, strategyIds)),
+    // The user's overall rules (0081): field rules live, moving-average rules
+    // from real daily prices (worked out now if missing or stale). Never the
+    // reason the page fails.
+    trade.mode === "investment"
+      ? { ready: false, checks: [], hasRules: false }
+      : adjustmentsPromise
+          .then((adjustments) => loadTradeRuleChecks(supabase, userId, trade, adjustments))
+          .catch(() => ({ ready: false, checks: [], hasRules: false })),
+    // Tags the app can offer on this trade. Degrades to none rather than
+    // throwing: it reads the journal for the trader's median risk, and a
+    // suggestion strip is not worth taking the trade page down for.
+    adjustmentsPromise.then((adjustments) => getTradeSuggestions(supabase, trade, adjustments)).catch(() => []),
+    // Signed URLs for all images in one batched Storage call (1-hour expiry,
+    // server-side only) rather than one round trip per image -- with several
+    // screenshots on a trade, N sequential API calls was a real chunk of this
+    // page's load time.
+    imagesPromise.then(async (images) => {
+      if (images.length === 0) return [];
+      const { data } = await supabase.storage
+        .from("trade-images")
+        .createSignedUrls(images.map((img) => img.storage_path), 3600);
+      return data ?? [];
+    }),
   ]);
-
-  // This trade's excursion, if it has been measured. RLS-scoped, and it
-  // degrades to null before migration 0035 so the panel shows "not measured
-  // yet" rather than breaking the page.
-  const excursion = await getExcursion(supabase, id).catch(() => null);
-
-  // The discussion under the review (0071); "unavailable" until it's applied.
-  const reviewThread = aiReview
-    ? await getReviewThread(supabase, aiReview.id).catch(() => ({ available: false, messages: [], versions: [] }))
-    : { available: false, messages: [], versions: [] };
 
   // ---- Plan adherence ----------------------------------------------------
   //
   // Computed here rather than stored: it is a pure function of the trade, its
   // strategies' rules and its edit history, so recomputing on every render is
   // both cheap and the only way it can never be stale. See 0033.
-  const rulesByStrategy = await listRulesForStrategies(supabase, initialStrategyIds);
-
-  // Fetched once and shared three ways: the plan-rule engine needs it for
-  // "stop was moved", the timeline needs it for every change, and the tag
-  // suggestions need it for the same two adjustments. Three reads of the same
-  // rows would be two queries too many on a page that already makes a dozen.
-  const history = await listTradeHistory(supabase, id).catch(() => []);
-
+  //
   // Computed unconditionally now that the history is always read: it is a pure
   // function over rows already in memory, so there is nothing left to save by
   // deciding in advance whether a rule will ask for it. Shared with the trade
   // side panel on /trades, so the two can't score a trade differently.
-  const { adjustments, adherences } = planAdherenceFor({
+  const { adherences } = planAdherenceFor({
     trade,
     strategyIds: initialStrategyIds,
     strategies,
     rulesByStrategy,
     history,
   });
-
-  // The user's overall rules (0081): field rules live, moving-average rules
-  // from real daily prices (worked out now if missing or stale). Never the
-  // reason the page fails.
-  const overallRules =
-    trade.mode === "investment"
-      ? { ready: false, checks: [], hasRules: false }
-      : await loadTradeRuleChecks(supabase, userId, trade, adjustments).catch(() => ({
-          ready: false,
-          checks: [],
-          hasRules: false,
-        }));
-
-  // Tags the app can offer on this trade. Needs the same adjustments, so it
-  // sits after them. Degrades to none rather than throwing: it reads the
-  // journal for the trader's median risk, and a suggestion strip is not worth
-  // taking the trade page down for.
-  const suggestions = await getTradeSuggestions(supabase, trade, adjustments).catch(() => []);
 
   // Same rows, oldest-first, diffed into a readable sequence of events.
   const replay = buildReplay(
@@ -145,17 +168,7 @@ export default async function TradeDetailPage({
     })),
   );
 
-  // Generate signed URLs for all images in one batched Storage call (1-hour
-  // expiry, server-side only) rather than one round trip per image -- with
-  // several screenshots on a trade, N sequential API calls was a real chunk
-  // of this page's load time.
-  const signedUrls =
-    rawImages.length > 0
-      ? await supabase.storage
-          .from("trade-images")
-          .createSignedUrls(rawImages.map((img) => img.storage_path), 3600)
-      : { data: [] };
-  const urlByPath = new Map(signedUrls.data?.map((r) => [r.path, r.signedUrl]) ?? []);
+  const urlByPath = new Map(signedUrls.map((r) => [r.path, r.signedUrl]));
   const initialImages = rawImages.map((img) => ({
     id: img.id,
     storagePath: img.storage_path,
