@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { isMissingTableError } from "@/lib/supabase/errors";
 
 // Account deletion's clean-up of what doesn't cascade with the auth user
 // (security gaps pass, 5.3). Table rows go with the user (every user_id
@@ -69,4 +70,16 @@ export async function removeWaitlistEmail(admin: SupabaseClient, email: string):
   const { error: deleteError } = await admin.from("waitlist").delete().in("id", ids);
   if (deleteError) throw deleteError;
   return ids.length;
+}
+
+/**
+ * Removes the email-funnel contact for this address (0086). One linked to the
+ * account goes with it; one from the checklist form, not linked yet, would not.
+ * Addresses are stored in lower case. Its sends go with it.
+ */
+export async function removeEmailContact(admin: SupabaseClient, email: string): Promise<void> {
+  const wanted = email.trim().toLowerCase();
+  if (!wanted) return;
+  const { error } = await admin.from("email_contacts").delete().eq("email", wanted);
+  if (error && !isMissingTableError(error)) throw error;
 }

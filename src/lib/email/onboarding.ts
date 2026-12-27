@@ -3,8 +3,8 @@ import { SITE_URL } from "@/lib/site";
 /**
  * The two onboarding emails (2026-11-20): a day-0 welcome that points at
  * screenshot import, and a day-2 nudge for accounts that still have no trade
- * of their own. Plain text, written as one person to another, signed without
- * a name (the founder asked for none).
+ * of their own. Plain text, signed "Trading Lenz" and
+ * nothing else (no name, no "founder").
  *
  * Pure: the cron route (src/app/api/cron/onboarding-emails) feeds in each
  * account and sends whatever `pickOnboardingEmail` returns.
@@ -33,8 +33,8 @@ export function onboardingEmail(kind: OnboardingEmailKind, unsubscribeUrl: strin
         `The quickest way to start: take a screenshot of a trade in your broker app and drop it in. ` +
         `Trading Lenz reads the ticker and prices for you, so you just check them and save.\n\n` +
         `${DASHBOARD_URL}\n\n` +
-        `If anything is confusing, just reply. I read every email myself.\n\n` +
-        `- The founder of Trading Lenz` +
+        `If anything is confusing, just reply. Every email gets read.\n\n` +
+        `Trading Lenz` +
         footer(unsubscribeUrl),
     };
   }
@@ -46,7 +46,7 @@ export function onboardingEmail(kind: OnboardingEmailKind, unsubscribeUrl: strin
       `If you have one recent trade, screenshot it in your broker app and drop it in. That's all it takes.\n\n` +
       `${DASHBOARD_URL}\n\n` +
       `If something didn't work or felt off, hit reply and tell me. Honest feedback helps a lot.\n\n` +
-      `- The founder of Trading Lenz` +
+      `Trading Lenz` +
       footer(unsubscribeUrl),
   };
 }

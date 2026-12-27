@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { log } from "@/lib/observability/log";
 import { recordAudit } from "@/lib/admin/audit";
-import { removeUserFiles, removeWaitlistEmail } from "@/lib/account/delete-account";
+import { removeEmailContact, removeUserFiles, removeWaitlistEmail } from "@/lib/account/delete-account";
 import { deletionProof, PROOF_MESSAGES } from "@/lib/account/deletion-proof";
 
 export async function DELETE(request: Request) {
@@ -78,7 +78,10 @@ export async function DELETE(request: Request) {
   let waitlistRemoved = false;
   try {
     const { data } = await admin.auth.admin.getUserById(userId);
-    if (data?.user?.email) waitlistRemoved = (await removeWaitlistEmail(admin, data.user.email)) > 0;
+    if (data?.user?.email) {
+      waitlistRemoved = (await removeWaitlistEmail(admin, data.user.email)) > 0;
+      await removeEmailContact(admin, data.user.email);
+    }
   } catch (error) {
     log.warn("account.delete_waitlist_failed", { error });
   }

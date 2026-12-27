@@ -7,6 +7,7 @@ const getUserIdFromHeader = vi.fn();
 const enforceRateLimit = vi.fn();
 const removeUserFiles = vi.fn();
 const removeWaitlistEmail = vi.fn();
+const removeEmailContact = vi.fn();
 const recordAudit = vi.fn();
 const deleteUser = vi.fn();
 const getUserById = vi.fn();
@@ -25,6 +26,7 @@ vi.mock("@/lib/admin/audit", () => ({ recordAudit: (...a: unknown[]) => recordAu
 vi.mock("@/lib/account/delete-account", () => ({
   removeUserFiles: (...a: unknown[]) => removeUserFiles(...a),
   removeWaitlistEmail: (...a: unknown[]) => removeWaitlistEmail(...a),
+  removeEmailContact: (...a: unknown[]) => removeEmailContact(...a),
 }));
 // The emailed-link proof (2026-10-20) is tested on its own in
 // src/lib/account/deletion-proof.test.ts; here only its verdict matters.
@@ -82,6 +84,7 @@ describe("DELETE /api/account/delete", () => {
     expect(res.status).toBe(200);
     expect(removeUserFiles).toHaveBeenCalledWith(admin.storage, "user-1", ["user-1/t/a.png"]);
     expect(removeWaitlistEmail).toHaveBeenCalledWith(admin, "t@example.com");
+    expect(removeEmailContact).toHaveBeenCalledWith(admin, "t@example.com");
     expect(deleteUser).toHaveBeenCalledWith("user-1");
     expect(recordAudit).toHaveBeenCalledWith(
       { actorId: "user-1", action: "account_delete", target: "user-1", detail: { files: 1, waitlist: true } },

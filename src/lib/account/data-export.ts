@@ -176,6 +176,25 @@ export const EXPORT_SECTIONS: ExportSection[] = [
       return data ?? [];
     },
   },
+  {
+    // The email funnel (0086): the address we email and what was sent to it.
+    // Service-role only. Read leniently: the tables arrive with 0086.
+    name: "emails_from_us",
+    rows: async ({ admin, userId }) => {
+      if (!admin) return [];
+      const { data, error } = await admin
+        .from("email_contacts")
+        .select(
+          "email, source, source_path, segment, unsubscribed_at, bounced_at, winback_sent_at, created_at, email_sends(email_key, status, created_at, sent_at, opened_at, clicked_at)",
+        )
+        .eq("user_id", userId);
+      if (error) {
+        if (isMissingTableError(error)) return [];
+        throw error;
+      }
+      return data ?? [];
+    },
+  },
 ];
 
 /**
@@ -188,6 +207,7 @@ export const EXCLUDED_TABLES: Record<string, string> = {
   schema_migrations: "Not user data.",
   admin_audit_log:
     "The operator's security record of admin actions and exports (0072): who did what, when -- ids and paths only, no journal contents.",
+  email_settings: "On/off switches for the email funnel; nothing per person.",
   waitlist: "Not linked to an account (anyone can join with any address).",
   public_page_views: "Anonymous daily totals; nothing per person.",
   account_deletion_requests:
@@ -227,4 +247,6 @@ export const EXPORTED_TABLES = [
   "analytics_events",
   "analytics_sessions",
   "help_requests",
+  "email_contacts",
+  "email_sends",
 ];

@@ -81,6 +81,11 @@ export const TABLES = [
   // Backed up since 2026-10-19 (Alon's decision, gaps report Q13); losing it
   // lost the list for good. No foreign keys.
   "waitlist",
+  // The email funnel (0086). Losing these would lose who unsubscribed and
+  // what was already sent, so everyone could be emailed again.
+  "email_settings",
+  "email_contacts",
+  "email_sends",
   // The Get help form (0075). user_id is null for requests sent signed out.
   "help_requests",
 
