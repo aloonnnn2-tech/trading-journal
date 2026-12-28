@@ -252,6 +252,9 @@ export async function getDashboardStats(
   const { year, month, day } = localDateParts(now, timezone);
   const tz = timezone ?? "UTC";
 
+  // Sent beside the RPC, not after it: used only when the RPC finds cash
+  // entries, which is nearly every account that tracks cash. Never throws.
+  const ownCashEntries = hasOwnCashEntries(supabase);
   const { data, error } = await supabase.rpc("dashboard_stats", {
     p_today_start: startOfLocalDayIso(year, month, day, timezone),
     p_today_end: startOfLocalDayIso(year, month, day + 1, timezone),
@@ -275,7 +278,7 @@ export async function getDashboardStats(
     // The RPC counts every ledger row, monthly-cost withdrawals included;
     // those alone mustn't switch cash tracking on (see getAccountBalance).
     let hasTransactions = Boolean(row.has_transactions);
-    if (hasTransactions) hasTransactions = (await hasOwnCashEntries(supabase)) ?? hasTransactions;
+    if (hasTransactions) hasTransactions = (await ownCashEntries) ?? hasTransactions;
 
     return {
       counts: {

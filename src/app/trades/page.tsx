@@ -47,12 +47,13 @@ export default async function TradesPage({
   const userId = await requireUserId();
   const supabase = await createClient();
   // Monthly costs (0057) that have come due are taken from cash before
-  // the balance is read, so it is right the moment it is shown.
-  await takeDueMonthlyCosts(supabase, userId);
+  // the balance is read, so it is right the moment it is shown. Only the cash
+  // reads below wait for it; it never throws.
+  const monthlyCosts = takeDueMonthlyCosts(supabase, userId);
   // Setup -> Settings can turn the summary strip off (0052). Unknown (0052
   // unapplied, or a failed read) shows it, as before. Off also skips its
   // query, not just its markup.
-  const showSummary = (await getShowTradeSummary(supabase, userId).catch(() => null)) !== false;
+  const showSummary = getShowTradeSummary(supabase, userId).then((show) => show !== false, () => true);
 
   // Validated rather than cast. `status` goes straight into .eq("status", …)
   // against a Postgres enum, so ?status=anything-else came back as a 22P02
@@ -93,7 +94,7 @@ export default async function TradesPage({
     await Promise.all([
       listTradesPage(supabase, { ...filters, sortBy, sortDir, page, pageSize: PAGE_SIZE }),
       // Every closed trade matching the filters, across all pages (4B).
-      showSummary ? listFilteredClosedTrades(supabase, filters) : Promise.resolve(null),
+      showSummary.then((show) => (show ? listFilteredClosedTrades(supabase, filters) : null)),
       getStatusCounts(supabase),
       listFolders(supabase),
       listStrategies(supabase),
@@ -101,10 +102,11 @@ export default async function TradesPage({
       listDistinctEmotions(supabase),
       listDistinctMarkets(supabase),
       listFieldDefinitions(supabase, "trade"),
-      getAccountBalance(supabase),
+      monthlyCosts.then(() => getAccountBalance(supabase)),
       getReportProgress(supabase, userId),
       getClosedMissingExitDate(supabase),
-    ]);
+    // A failed read must not end the request while a withdrawal is half-written.
+    ]).finally(() => monthlyCosts);
   const accountBalance = account.hasTransactions ? account.balance : null;
 
   const strategyNameById = new Map(strategies.map((s) => [s.id, s.name]));

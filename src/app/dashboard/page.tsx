@@ -39,8 +39,9 @@ export default async function DashboardPage() {
   const userId = await requireUserId();
   const supabase = await createClient();
   // Monthly costs (0057) that have come due are taken from cash before
-  // the balance is read, so it is right the moment it is shown.
-  await takeDueMonthlyCosts(supabase, userId);
+  // the balance is read, so it is right the moment it is shown. Only the cash
+  // reads below wait for it; it never throws.
+  const monthlyCosts = takeDueMonthlyCosts(supabase, userId);
 
   const now = new Date();
   // The stats RPC buckets "today" and "this month" in the user's own timezone,
@@ -57,14 +58,16 @@ export default async function DashboardPage() {
       settingsPromise,
       getRecentTrades(supabase, 8),
       getPerformanceSeries(supabase, PERFORMANCE_TRADES),
-      listAccountTransactions(supabase),
+      monthlyCosts.then(() => listAccountTransactions(supabase)),
       listTradesForStreak(supabase),
-      settingsPromise.then((s) => getDashboardStats(supabase, s.timezone)),
+      // Its account balance counts the withdrawals.
+      Promise.all([settingsPromise, monthlyCosts]).then(([s]) => getDashboardStats(supabase, s.timezone)),
       getClosedMissingExitDate(supabase),
       getReportProgress(supabase, userId),
       listReviewedDays(supabase),
       session && !reviewHidden ? getDailyReviewState(supabase, session.date) : null,
-    ]);
+    // A failed read must not end the request while a withdrawal is half-written.
+    ]).finally(() => monthlyCosts);
 
   const { year: localYear, month: localMonth } = localDateParts(now, settings.timezone);
   const { counts, todayPL, monthlyPL, accountBalance } = stats;
