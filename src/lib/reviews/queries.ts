@@ -1,7 +1,8 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { FeaturedReview, MyReview, ReviewInput } from "./types";
+import type { MyReview, ReviewInput } from "./types";
 
-// Reviews of Trading Lenz (migration 0064). Every read and write here goes
+// Reviews of Trading Lenz (migration 0064). The homepage's list is in
+// featured.ts. Every read and write here goes
 // through the caller's own RLS client: a user's review is theirs alone, and
 // the admin functions check is_admin in the database themselves.
 
@@ -64,24 +65,6 @@ export async function saveMyReview(supabase: SupabaseClient, userId: string, inp
 export async function deleteMyReview(supabase: SupabaseClient, userId: string): Promise<void> {
   const { error } = await supabase.from("app_reviews").delete().eq("user_id", userId);
   if (error && !isMissingReviews(error)) throw error;
-}
-
-/** The homepage's reviews: only those Alon picked (4-5 stars, a quote, the
- *  writer's permission). Callable signed out. Never throws: no reviews is a
- *  normal state, and the homepage must render either way. */
-export async function listFeaturedReviews(supabase: SupabaseClient): Promise<FeaturedReview[]> {
-  try {
-    const { data, error } = await supabase.rpc("public_featured_reviews");
-    if (error || !Array.isArray(data)) return [];
-    return (data as { rating: number; comment: string; display_name: string | null; reviewed_at: string }[]).map((r) => ({
-      rating: r.rating,
-      comment: r.comment,
-      displayName: r.display_name,
-      reviewedAt: r.reviewed_at,
-    }));
-  } catch {
-    return [];
-  }
 }
 
 export interface AdminReview {

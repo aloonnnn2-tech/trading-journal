@@ -15,8 +15,7 @@ import { Faq } from "@/components/landing/v2/Faq";
 import { ClosingCTA } from "@/components/landing/v2/ClosingCTA";
 import { Band } from "@/components/landing/v2/Band";
 import { PublicViewBeacon } from "@/components/public-view-beacon";
-import { createClient } from "@/lib/supabase/server";
-import { listFeaturedReviews } from "@/lib/reviews/queries";
+import { listFeaturedReviews } from "@/lib/reviews/featured";
 
 // The homepage.
 //
@@ -34,9 +33,8 @@ export async function HomeV2() {
     redirect("/dashboard");
   }
 
-  // Reviews Alon picked (0064). Signed out, so the anonymous client: the
-  // function returns only what a homepage card shows. Never throws.
-  const reviews = await listFeaturedReviews(await createClient());
+  // Reviews Alon picked (0064), cached. Never throws.
+  const reviews = await listFeaturedReviews();
 
   return (
     <div data-v2-home className="relative flex flex-1 flex-col overflow-x-clip">

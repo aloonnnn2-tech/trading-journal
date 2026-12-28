@@ -5,6 +5,7 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { logEvent, SERVER_SESSION_ID } from "@/lib/tracking/log";
 import { deleteMyReview, getMyReview, getPromptState, isMissingReviews, saveMyReview } from "@/lib/reviews/queries";
 import { reviewInputSchema } from "@/lib/reviews/schema";
+import { refreshFeaturedReviews } from "@/lib/reviews/featured";
 import { log } from "@/lib/observability/log";
 
 // The caller's own review of Trading Lenz (migration 0064): read, write or
@@ -53,6 +54,8 @@ export async function PUT(request: Request) {
   }
   try {
     const review = await saveMyReview(supabase, userId, parsed.data);
+    // An edit takes a picked review off the homepage (0064).
+    refreshFeaturedReviews();
     void logEvent(userId, SERVER_SESSION_ID, "review_submitted", {
       rating: parsed.data.rating,
       allowPublic: parsed.data.allowPublic,
@@ -75,5 +78,6 @@ export async function DELETE() {
   const limited = await enforceRateLimit(`reviews:${userId}`, 10, 60_000);
   if (limited) return limited;
   await deleteMyReview(await createClient(), userId);
+  refreshFeaturedReviews();
   return NextResponse.json({ ok: true });
 }

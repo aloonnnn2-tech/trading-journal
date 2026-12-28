@@ -6,6 +6,7 @@ import { log } from "@/lib/observability/log";
 import { recordAudit } from "@/lib/admin/audit";
 import { removeUserFiles, removeWaitlistEmail } from "@/lib/account/delete-account";
 import { deletionProof, PROOF_MESSAGES } from "@/lib/account/deletion-proof";
+import { refreshFeaturedReviews } from "@/lib/reviews/featured";
 
 export async function DELETE(request: Request) {
   const userId = await getUserIdFromHeader();
@@ -88,6 +89,9 @@ export async function DELETE(request: Request) {
     log.error("account.delete_failed", { error: deleteError });
     return NextResponse.json({ error: "Could not delete the account." }, { status: 500 });
   }
+
+  // Their review went with the account; it must leave the homepage too.
+  refreshFeaturedReviews();
 
   // The id only (no email): enough to answer "was this account deleted, and
   // when", which is the question a deletion request comes back with.

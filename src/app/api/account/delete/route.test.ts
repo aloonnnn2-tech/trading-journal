@@ -9,6 +9,7 @@ const removeUserFiles = vi.fn();
 const removeWaitlistEmail = vi.fn();
 const recordAudit = vi.fn();
 const deleteUser = vi.fn();
+const refreshFeaturedReviews = vi.fn();
 const getUserById = vi.fn();
 const createAdminClient = vi.fn();
 
@@ -22,6 +23,7 @@ vi.mock("@/lib/supabase/auth", () => ({ getUserIdFromHeader: () => getUserIdFrom
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => createAdminClient() }));
 vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: (...a: unknown[]) => enforceRateLimit(...a) }));
 vi.mock("@/lib/admin/audit", () => ({ recordAudit: (...a: unknown[]) => recordAudit(...a) }));
+vi.mock("@/lib/reviews/featured", () => ({ refreshFeaturedReviews: () => refreshFeaturedReviews() }));
 vi.mock("@/lib/account/delete-account", () => ({
   removeUserFiles: (...a: unknown[]) => removeUserFiles(...a),
   removeWaitlistEmail: (...a: unknown[]) => removeWaitlistEmail(...a),
@@ -83,6 +85,8 @@ describe("DELETE /api/account/delete", () => {
     expect(removeUserFiles).toHaveBeenCalledWith(admin.storage, "user-1", ["user-1/t/a.png"]);
     expect(removeWaitlistEmail).toHaveBeenCalledWith(admin, "t@example.com");
     expect(deleteUser).toHaveBeenCalledWith("user-1");
+    // Their review leaves the homepage with them.
+    expect(refreshFeaturedReviews).toHaveBeenCalledOnce();
     expect(recordAudit).toHaveBeenCalledWith(
       { actorId: "user-1", action: "account_delete", target: "user-1", detail: { files: 1, waitlist: true } },
       admin,

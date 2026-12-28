@@ -6,6 +6,7 @@ import { isAdmin } from "@/lib/tracking/admin-queries";
 import { recordAudit } from "@/lib/admin/audit";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { setReviewFeatured } from "@/lib/reviews/queries";
+import { refreshFeaturedReviews } from "@/lib/reviews/featured";
 
 // Admin -> Reviews: put a review on the homepage, or take it off. The
 // database function checks is_admin again and its constraint refuses any
@@ -49,6 +50,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
     return NextResponse.json({ error: "Couldn't update that review." }, { status: 500 });
   }
+  refreshFeaturedReviews();
   await recordAudit({ actorId: userId, action: "review_featured", target: id, detail: { featured: parsed.data.featured } });
   return NextResponse.json({ ok: true });
 }
