@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { renderEmail, type ContactSource, type EmailContent } from "./message";
 import { SendRefused, type SendMail } from "./send";
+import { clickUrl, openUrl } from "./tracking";
 import { contactUnsubscribeUrl, oneClickContactUnsubscribeUrl } from "./unsubscribe-token";
 
 /**
@@ -73,9 +74,11 @@ export async function sendOnce(
   }
   const row = claim.data.id as string;
 
-  const mail = renderEmail(content, {
+  const button = { ...content.button, url: clickUrl(row, content.button.url, secret) };
+  const mail = renderEmail({ ...content, button }, {
     unsubscribeUrl: contactUnsubscribeUrl(contact.id, secret),
     source: contact.source,
+    openUrl: openUrl(row, secret),
   });
   try {
     await send({

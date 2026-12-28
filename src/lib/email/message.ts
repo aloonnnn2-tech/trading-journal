@@ -33,7 +33,7 @@ export function escapeHtml(s: string): string {
 
 export function renderEmail(
   content: EmailContent,
-  { unsubscribeUrl, source }: { unsubscribeUrl: string; source: ContactSource },
+  { unsubscribeUrl, source, openUrl }: { unsubscribeUrl: string; source: ContactSource; openUrl?: string },
 ): { subject: string; text: string; html: string } {
   const { subject, before, button, after = [] } = content;
 
@@ -64,6 +64,7 @@ export function renderEmail(
     `<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e4e4e7;font-size:12px;color:#71717a">` +
     `${escapeHtml(REASON[source])} ` +
     `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#71717a;text-decoration:underline">Unsubscribe</a></p>` +
+    (openUrl ? `<img src="${escapeHtml(openUrl)}" width="1" height="1" alt="" style="display:block">` : "") +
     `</td></tr></table></td></tr></table></body></html>`;
 
   return { subject, text, html };

@@ -2,6 +2,7 @@ import { progressNote } from "@/lib/pattern-report/progress";
 import { SITE_URL } from "@/lib/site";
 import { REPORT_TRADES } from "@/lib/trades/backfill";
 import type { EmailContent } from "./message";
+import { COLD_AFTER_MS } from "./segment";
 
 /**
  * The three emails for people who stopped on the way to their first pattern
@@ -14,7 +15,7 @@ export type AbandonmentKey = "report-ready" | "trades-away" | "log-one-trade";
 
 export interface JournalState {
   signedUpAt: string;
-  /** Last time in the app, as far as anything here can tell. */
+  /** Last time in the app, or opening an email from us (segment.ts). */
   lastActiveAt: string;
   /** Any trade of their own, investments too. Demo ones never count. */
   ownTrades: number;
@@ -36,14 +37,13 @@ const DAY = 24 * 3600_000;
 /** After the welcome series (days 0, 2 and 4), with a day to spare. */
 export const LOG_ONE_AFTER_MS = 6 * DAY;
 export const STUCK_AFTER_MS = 3 * DAY;
-/** Away for longer than this is "cold": the comeback email's job, not these. */
-export const ACTIVE_WITHIN_MS = 30 * DAY;
 
 /** The one email this person is due, most important first; null for none. */
 export function pickAbandonment(s: JournalState, now: Date): AbandonmentKey | null {
   const since = (iso: string) => now.getTime() - new Date(iso).getTime();
-  // Written so that an unreadable date sends nothing.
-  if (!(since(s.lastActiveAt) <= ACTIVE_WITHIN_MS)) return null;
+  // Longer than that is cold: the comeback email's job, not these. Written so
+  // that an unreadable date sends nothing.
+  if (!(since(s.lastActiveAt) <= COLD_AFTER_MS)) return null;
   if (s.closed >= REPORT_TRADES) return s.reportSeen ? null : "report-ready";
   // Opened it once, then deleted trades: they know what the report is.
   if (s.reportSeen) return null;

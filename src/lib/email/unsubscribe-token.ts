@@ -1,5 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import { SITE_URL } from "@/lib/site";
+import { hmac, matches } from "./signature";
 
 /**
  * The unsubscribe link in onboarding emails: /unsubscribe?u=<user id>&t=<token>.
@@ -8,16 +8,6 @@ import { SITE_URL } from "@/lib/site";
  * (already set wherever the sender runs) with its own label, so the token
  * says nothing about the secret and cannot be reused elsewhere.
  */
-function hmac(label: string, secret: string): string {
-  return createHmac("sha256", secret).update(label).digest("base64url");
-}
-
-function matches(token: string, expected: string): boolean {
-  const a = Buffer.from(token);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 function tokenFor(userId: string, secret: string): string {
   return hmac(`unsubscribe-onboarding:${userId}`, secret);
 }

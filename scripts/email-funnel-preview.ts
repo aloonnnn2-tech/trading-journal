@@ -4,18 +4,35 @@
  * one on. Addresses are masked.
  *
  *   npm run email:preview       (the LIVE database, from .env.local)
+ *
+ * With GMAIL_SCRIPT_URL and GMAIL_SCRIPT_SECRET set it also asks the mailbox
+ * who already got the win-back email by hand, as a real run does.
  */
 import { createClient } from "@supabase/supabase-js";
-import { describeDue, enabledParts, findDue } from "../src/lib/email/run-funnel";
+import { describeDue, enabledParts, reviewFunnel, SENDING_PARTS } from "../src/lib/email/run-funnel";
+import { funnelSender, type CheckAddress } from "../src/lib/email/send";
 
 async function main() {
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const [parts, due] = await Promise.all([enabledParts(admin), findDue(admin, new Date(), new Set(["abandonment", "welcome"]))]);
+  const [parts, { due, counts }, sender] = await Promise.all([
+    enabledParts(admin),
+    reviewFunnel(admin, new Date(), new Set(SENDING_PARTS)),
+    funnelSender(),
+  ]);
+  // Two at a time: the Gmail script gets slow when asked for more.
+  const known: (Awaited<ReturnType<CheckAddress>> | undefined)[] = [];
+  for (let i = 0; sender && i < due.length; i += 2) {
+    known.push(...(await Promise.all(due.slice(i, i + 2).map((d) => sender.check(d.email)))));
+  }
   console.log(`Switched on: ${[...parts].join(", ") || "nothing"}`);
-  console.log(`${due.length} due:`);
-  for (const line of describeDue(due)) console.log(`  ${line}`);
+  console.log(`Engaged: ${counts.engaged}, cold: ${counts.cold}`);
+  console.log(`${due.length} due${sender ? "" : " (mailbox not checked)"}:`);
+  describeDue(due).forEach((line, i) => {
+    const skip = known[i]?.bounced ? "  SKIPPED: address bounces" : due[i].key === "comeback" && known[i]?.winback ? "  SKIPPED: got your win-back email" : "";
+    console.log(`  ${line}${skip}`);
+  });
 }
 
 main().catch((err) => {
