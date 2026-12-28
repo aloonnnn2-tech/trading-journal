@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const SECTION_HEADING = "mt-8 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50";
 const BODY = "mt-3 leading-relaxed text-zinc-600 dark:text-zinc-400";
-const LAST_UPDATED = "September 2026";
+const LAST_UPDATED = "December 2026";
 
 // **This page is a factual description of what the running application
 // actually stores, written by reading the code -- not a template.** Every item
@@ -112,6 +112,11 @@ export default function CookiesPage() {
                 name="tl-waitlist-joined"
                 type="Local storage (preference)"
                 purpose="Remembers that you joined the paid-plan waitlist from this browser, so the page keeps saying so after a refresh. It holds no email address."
+              />
+              <Row
+                name="tl-checklist-popup"
+                type="Local storage (preference)"
+                purpose="Remembers that the stop-loss checklist was already offered in this browser, so it is never offered twice. It holds no email address."
               />
               <Row
                 name="tl-tour"

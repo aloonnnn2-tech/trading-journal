@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ChecklistPopup } from "@/components/landing/checklist-popup";
 import { HomeV2 } from "@/components/landing/v2/HomeV2";
 import { BASE_OPEN_GRAPH, HOME_DESCRIPTION, HOME_TITLE, siteJsonLd } from "@/lib/site";
 
@@ -47,6 +48,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(siteJsonLd()).replace(/</g, "\\u003c") }}
       />
       <HomeV2 />
+      <ChecklistPopup path="/" />
     </>
   );
 }

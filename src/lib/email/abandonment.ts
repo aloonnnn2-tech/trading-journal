@@ -33,8 +33,8 @@ export interface JournalState {
 }
 
 const DAY = 24 * 3600_000;
-/** After the day-2 welcome email, so the two never share a day. */
-export const LOG_ONE_AFTER_MS = 3 * DAY;
+/** After the welcome series (days 0, 2 and 4), with a day to spare. */
+export const LOG_ONE_AFTER_MS = 6 * DAY;
 export const STUCK_AFTER_MS = 3 * DAY;
 /** Away for longer than this is "cold": the comeback email's job, not these. */
 export const ACTIVE_WITHIN_MS = 30 * DAY;

@@ -1,3 +1,4 @@
+import { CHECKLIST_PATH } from "@/lib/checklist-popup/constants";
 import { SITE_URL } from "@/lib/site";
 import { MAX_BATCH, REPORT_TRADES } from "@/lib/trades/backfill";
 import type { EmailContent } from "./message";
@@ -7,9 +8,6 @@ import type { EmailContent } from "./message";
  * an account and for someone who only asked for the checklist. Pure.
  */
 export type WelcomeKey = "welcome-0" | "welcome-2" | "welcome-4";
-
-/** The page the checklist popup promises (part 4 of the funnel). */
-export const CHECKLIST_PATH = "/stop-loss-checklist";
 
 const DAY = 24 * 3600_000;
 /** [due from, never after], since the start. A "welcome" is never sent late,

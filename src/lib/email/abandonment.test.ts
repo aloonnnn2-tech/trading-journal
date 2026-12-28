@@ -24,9 +24,9 @@ const logged = (closed: number, over: Partial<JournalState> = {}) =>
 const pick = (s: JournalState) => pickAbandonment(s, NOW);
 
 describe("pickAbandonment", () => {
-  it("no trades: from day 3, unless the earlier nudge already asked", () => {
-    expect(pick(state({ signedUpAt: daysAgo(2.9), lastActiveAt: daysAgo(2.9) }))).toBeNull();
-    expect(pick(state({ signedUpAt: daysAgo(3), lastActiveAt: daysAgo(3) }))).toBe("log-one-trade");
+  it("no trades: from day 6, unless the earlier nudge already asked", () => {
+    expect(pick(state({ signedUpAt: daysAgo(5.9), lastActiveAt: daysAgo(5.9) }))).toBeNull();
+    expect(pick(state({ signedUpAt: daysAgo(6), lastActiveAt: daysAgo(6) }))).toBe("log-one-trade");
     expect(pick(state({ nudgedBefore: true }))).toBeNull();
   });
 
