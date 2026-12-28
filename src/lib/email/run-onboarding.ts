@@ -33,6 +33,8 @@ interface Options {
   secret: string;
   now: Date;
   dryRun: boolean;
+  /** The funnel's "log one trade" email (0086) is on and replaces the nudge. */
+  skipNudge?: boolean;
 }
 
 async function listAllUsers(admin: SupabaseClient): Promise<User[]> {
@@ -68,7 +70,7 @@ async function hasOwnTrade(admin: SupabaseClient, userId: string, demoMarked: bo
  * the account BEFORE sending and undoes the record if the send is refused, so a
  * failed write can never cause the same email to go out every hour.
  */
-export async function runOnboardingEmails({ admin, send, secret, now, dryRun }: Options): Promise<OnboardingRunResult> {
+export async function runOnboardingEmails({ admin, send, secret, now, dryRun, skipNudge }: Options): Promise<OnboardingRunResult> {
   const result: OnboardingRunResult = { dryRun, welcome: 0, nudge: 0, nudgeNotNeeded: 0, failures: [] };
   const [users, excluded] = await Promise.all([listAllUsers(admin), excludedIds(admin)]);
   let demoMarked: boolean | null = null;
@@ -88,7 +90,7 @@ export async function runOnboardingEmails({ admin, send, secret, now, dryRun }: 
       },
       now,
     );
-    if (!due) continue;
+    if (!due || (skipNudge && due !== "welcome")) continue;
 
     let kind: OnboardingEmailKind = "welcome";
     if (due === "nudge-if-no-trade") {

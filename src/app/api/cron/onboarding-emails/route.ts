@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { serverSecret } from "@/lib/server-env";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { emailSender } from "@/lib/email/send";
+import { enabledParts } from "@/lib/email/run-funnel";
 import { runOnboardingEmails } from "@/lib/email/run-onboarding";
 import { onboardingEmail } from "@/lib/email/onboarding";
 import { HELP_EMAIL } from "@/lib/help/config";
@@ -54,7 +55,10 @@ export async function POST(request: Request) {
   const dryRun = params.get("dryRun") === "1" || send === null;
 
   try {
-    const result = await runOnboardingEmails({ admin: createAdminClient(), send, secret, now: new Date(), dryRun });
+    const admin = createAdminClient();
+    // Can't tell: send no nudge, rather than two emails saying the same.
+    const skipNudge = await enabledParts(admin).then((parts) => parts.has("abandonment"), () => true);
+    const result = await runOnboardingEmails({ admin, send, secret, now: new Date(), dryRun, skipNudge });
     return NextResponse.json({ ...result, senderConfigured: send !== null });
   } catch (err) {
     console.error("[cron/onboarding-emails]", err instanceof Error ? err.message : err);

@@ -104,6 +104,14 @@ describe("runOnboardingEmails", () => {
     expect(sent.map((m) => m.to)).toEqual(["empty@gmail.com"]);
   });
 
+  it("leaves the nudge to the funnel once that is on, but still welcomes", async () => {
+    const welcomed = { onboarding_emails: { welcome_sent_at: hoursAgo(49) } };
+    const { admin } = fakeAdmin([user("empty", { created_at: hoursAgo(50), app_metadata: welcomed }), user("new1")]);
+    const sent: OutgoingMail[] = [];
+    await runOnboardingEmails({ admin, send: async (m) => void sent.push(m), secret: "s", now: NOW, dryRun: false, skipNudge: true });
+    expect(sent.map((m) => m.to)).toEqual(["new1@gmail.com"]);
+  });
+
   it("undoes the record when the send is refused, so the next run tries again", async () => {
     const { admin, updates } = fakeAdmin([user("new1")]);
     const res = await runOnboardingEmails({

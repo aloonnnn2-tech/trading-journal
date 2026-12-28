@@ -34,6 +34,7 @@
     "check:ai-models": "tsx --env-file-if-exists=.env.local scripts/check-ai-models.ts",
     "ask:bench": "tsx --conditions=react-server --env-file-if-exists=.env.local scripts/ask-bench/run.ts",
     "shots:marketing": "node scripts/capture-marketing-shots.mjs",
+    "email:preview": "tsx --conditions=react-server --env-file=.env.local scripts/email-funnel-preview.ts",
     "email:test": "tsx --env-file=.env.local scripts/send-test-email.ts",
     "accounts:list": "tsx --env-file=.env.local scripts/list-accounts.ts",
     "accounts:summary": "tsx --env-file=.env.local scripts/accounts-summary.ts",

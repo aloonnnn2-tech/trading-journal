@@ -11,7 +11,7 @@ import { loadJournalIndex } from "@/lib/trades/import-duplicates";
 import { ImportWizard } from "./import-wizard";
 
 export default async function ImportPage() {
-  const userId = await requireUserId();
+  const userId = await requireUserId("/trades/import");
   const supabase = await createClient();
 
   // Both entity types: a CSV/XLSX import can produce investment-mode rows
