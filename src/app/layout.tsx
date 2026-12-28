@@ -24,7 +24,7 @@ import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
 import { PageTransition } from "@/components/page-transition";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { AttributionCapture } from "@/components/attribution-capture";
-import { TourOverlay } from "@/components/tour/tour-overlay";
+import { TourLoader } from "@/components/tour/tour-loader";
 import { ReviewPrompt } from "@/components/reviews/ReviewPrompt";
 import { DemoBanner } from "@/components/demo/demo-banner";
 import { getDemoState } from "@/lib/demo/queries";
@@ -183,7 +183,7 @@ export default async function RootLayout({
           <KeyboardShortcuts />
           <AnalyticsTracker />
           <AttributionCapture />
-          <TourOverlay />
+          <TourLoader />
           {userId && <ReviewPrompt />}
           {consentNeeded && <ConsentGate />}
           {/* The app's pages had no <main> at all -- only the three legal pages

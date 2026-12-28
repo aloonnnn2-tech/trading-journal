@@ -30,7 +30,7 @@ import { authApi } from "@/lib/auth/client-api";
 import { endSession } from "@/lib/tracking/useAnalytics";
 import { BrandMark } from "@/components/brand-mark";
 import { PUBLIC_PATHS } from "@/lib/public-paths";
-import { startTour } from "@/components/tour/tour-overlay";
+import { startTour } from "@/lib/tour/start";
 import { NAV_GROUPS, PRIMARY_LINKS, navLinkTourId, type NavLink } from "@/lib/nav/links";
 import { PendingLinkHint } from "@/components/nav/pending-link-hint";
 

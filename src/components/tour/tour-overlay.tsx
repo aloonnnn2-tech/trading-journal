@@ -12,6 +12,7 @@ import { TOURS, isTourName, stepMatchesPath, type PhoneOpener, type TourName, ty
 import { PHONE_EDGE, phoneDock, phoneScrollDelta } from "@/lib/tour/phone-placement";
 import { navDirections, type NavDirections } from "@/lib/tour/nav-target";
 import { nextStep, openerOf, placeStep, prevStep, resumeStep, type EngineContext } from "@/lib/tour/engine";
+import { REPLAY_EVENT, takeRequestedTour } from "@/lib/tour/start";
 import {
   IMPORT_PATH,
   LEAVE_SAMPLE_EVENT,
@@ -52,7 +53,6 @@ import { WelcomeModal } from "@/components/onboarding/welcome-modal";
 // from the form (src/lib/tour/signals.ts), not on a timer. Which step comes
 // next is decided by src/lib/tour/engine.ts, which is tested on its own.
 
-const REPLAY_EVENT = "trading-lens:replay-tour";
 const STORAGE_KEY = "tl-tour";
 
 // The paid-offer fallback, used only until migration 0049 is applied -- after
@@ -111,13 +111,6 @@ function writeLocalPaidOffer(next: StoredPaidOffer) {
   try {
     localStorage.setItem(PAID_OFFER_KEY, JSON.stringify(next));
   } catch {}
-}
-
-// Replaying (nav-bar "?" menu) skips the welcome screen -- that is only for a
-// genuine first login. The tour name travels on the event so there is no
-// ordering dependency between dispatching it and the overlay reading it.
-export function startTour(tour: TourName = "basics") {
-  window.dispatchEvent(new CustomEvent(REPLAY_EVENT, { detail: tour }));
 }
 
 interface Rect {
@@ -585,16 +578,6 @@ export function TourOverlay() {
     };
   }, [phase, endFirstRun]);
 
-  // Replay requests from the "?" menu.
-  useEffect(() => {
-    const onReplay = (e: Event) => {
-      const requested = (e as CustomEvent<unknown>).detail;
-      begin(isTourName(requested) ? requested : "basics");
-    };
-    window.addEventListener(REPLAY_EVENT, onReplay);
-    return () => window.removeEventListener(REPLAY_EVENT, onReplay);
-  }, [begin]);
-
   // First login: offer the welcome screen once, unless a tour is mid-way and
   // should simply pick up where it left off.
   useEffect(() => {
@@ -660,11 +643,28 @@ export function TourOverlay() {
           try {
             sessionStorage.setItem(PAID_OFFER_SESSION_KEY, "1");
           } catch {}
-          setPhase("paid-offer");
+          // Not over a tour that was started while this was being asked.
+          setPhase((now) => (now === "idle" ? "paid-offer" : now));
         }
       })
       .catch(() => {});
   }, [pathname]);
+
+  // Requests from the "?" menu. They skip the welcome screen -- that is only
+  // for a genuine first login. After the effect above, so that a tour asked
+  // for before this code had loaded wins over resuming a saved one.
+  useEffect(() => {
+    const onReplay = () => {
+      const requested = takeRequestedTour();
+      if (requested) begin(requested);
+    };
+    window.addEventListener(REPLAY_EVENT, onReplay);
+    const early = setTimeout(onReplay, 0);
+    return () => {
+      window.removeEventListener(REPLAY_EVENT, onReplay);
+      clearTimeout(early);
+    };
+  }, [begin]);
 
   // While pointing the way, load that page in the background, so the click
   // shows it (or its skeleton) almost at once. A no-op on the dev server.
