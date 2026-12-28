@@ -32,7 +32,7 @@ export default async function StrategiesPage({
   searchParams: Promise<{ strategy?: string }>;
 }) {
   const { strategy: activeStrategyId } = await searchParams;
-  const userId = await requireUserId();
+  const userId = await requireUserId("/strategies");
   const supabase = await createClient();
   const settings = await getUserSettings(supabase, userId);
 

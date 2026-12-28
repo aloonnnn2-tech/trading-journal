@@ -27,7 +27,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   try {
-    const result = await runFunnel({ admin: createAdminClient(), getSender: () => funnelSender(), secret, now: new Date() });
+    const result = await runFunnel({
+      admin: createAdminClient(),
+      getSender: () => funnelSender(),
+      secret,
+      now: new Date(),
+      postalAddress: serverSecret("EMAIL_POSTAL_ADDRESS")?.trim() || undefined,
+    });
     if (result.failures.length > 0) log.error("email_funnel.failures", { failures: result.failures });
     return NextResponse.json(result);
   } catch (error) {

@@ -49,7 +49,13 @@ export async function sentLastDay(admin: SupabaseClient, now: Date): Promise<num
  * second one, so neither a crash nor two runs at once can send it twice.
  */
 export async function sendOnce(
-  { admin, send, secret, now }: { admin: SupabaseClient; send: SendMail; secret: string; now: Date },
+  {
+    admin,
+    send,
+    secret,
+    now,
+    postalAddress,
+  }: { admin: SupabaseClient; send: SendMail; secret: string; now: Date; postalAddress?: string },
   contact: Contact,
   emailKey: string,
   content: EmailContent,
@@ -79,6 +85,7 @@ export async function sendOnce(
     unsubscribeUrl: contactUnsubscribeUrl(contact.id, secret),
     source: contact.source,
     openUrl: openUrl(row, secret),
+    postalAddress,
   });
   try {
     await send({

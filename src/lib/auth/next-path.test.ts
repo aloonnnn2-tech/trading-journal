@@ -7,6 +7,7 @@ describe("afterSignIn", () => {
     expect(afterSignIn("/insights")).toBe("/insights");
     expect(afterSignIn("/trades/import")).toBe("/trades/import");
     expect(afterSignIn("/sample-report")).toBe("/sample-report");
+    expect(afterSignIn("/strategies")).toBe("/strategies");
     expect(afterSignIn(null)).toBe("/dashboard");
     expect(afterSignIn("//evil.example")).toBe("/dashboard");
     expect(afterSignIn("https://evil.example/review")).toBe("/dashboard");

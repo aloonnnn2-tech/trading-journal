@@ -33,7 +33,18 @@ export function escapeHtml(s: string): string {
 
 export function renderEmail(
   content: EmailContent,
-  { unsubscribeUrl, source, openUrl }: { unsubscribeUrl: string; source: ContactSource; openUrl?: string },
+  {
+    unsubscribeUrl,
+    source,
+    openUrl,
+    postalAddress,
+  }: {
+    unsubscribeUrl: string;
+    source: ContactSource;
+    openUrl?: string;
+    /** Marketing email must show one (US law). One line. */
+    postalAddress?: string;
+  },
 ): { subject: string; text: string; html: string } {
   const { subject, before, button, after = [] } = content;
 
@@ -42,7 +53,7 @@ export function renderEmail(
     `${button.label}:\n${button.url}`,
     ...after,
     SITE_NAME,
-    `--\n${REASON[source]}\nUnsubscribe: ${unsubscribeUrl}`,
+    `--\n${REASON[source]}\nUnsubscribe: ${unsubscribeUrl}${postalAddress ? `\n${SITE_NAME}, ${postalAddress}` : ""}`,
   ].join("\n\n");
 
   // Tables and inline styles: mail apps ignore most other CSS.
@@ -63,7 +74,9 @@ export function renderEmail(
     p(SITE_NAME) +
     `<p style="margin:32px 0 0;padding-top:16px;border-top:1px solid #e4e4e7;font-size:12px;color:#71717a">` +
     `${escapeHtml(REASON[source])} ` +
-    `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#71717a;text-decoration:underline">Unsubscribe</a></p>` +
+    `<a href="${escapeHtml(unsubscribeUrl)}" style="color:#71717a;text-decoration:underline">Unsubscribe</a>` +
+    (postalAddress ? `<br>${escapeHtml(`${SITE_NAME}, ${postalAddress}`)}` : "") +
+    `</p>` +
     (openUrl ? `<img src="${escapeHtml(openUrl)}" width="1" height="1" alt="" style="display:block">` : "") +
     `</td></tr></table></td></tr></table></body></html>`;
 

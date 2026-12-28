@@ -9,6 +9,7 @@ import type { ContactSource, EmailContent } from "./message";
 import { readOnboardingState } from "./onboarding";
 import { COLD_AFTER_MS, lastEngagedAt, segmentOf, type Segment, type SendMark } from "./segment";
 import type { FunnelSender } from "./send";
+import { isTip, pickTip, TIP_KEYS, tipEmail, type TipKey } from "./tips";
 import { pickWelcome, welcomeEmail, type WelcomeKey } from "./welcome";
 
 /** Each send is two or three calls to the Gmail script, a few seconds in all,
@@ -19,15 +20,18 @@ const TIME_BUDGET_MS = 14_000;
 const MIN_GAP_MS = 24 * 3600_000;
 
 /** Most important first: when two are due, the other waits a day. */
-const PRIORITY: EmailKey[] = ["report-ready", "welcome-0", "trades-away", "welcome-2", "welcome-4", "log-one-trade", "comeback"];
+const PRIORITY: EmailKey[] = ["report-ready", "welcome-0", "trades-away", "welcome-2", "welcome-4", "log-one-trade", ...TIP_KEYS, "comeback"];
 /** Hours (UTC) that are daytime in both Europe and the US. Only the first
  *  welcome, which someone is waiting for, goes out at any hour. */
 const DAYTIME = { from: 13, until: 21 };
 
-export type EmailKey = AbandonmentKey | WelcomeKey | "comeback";
+export type EmailKey = AbandonmentKey | WelcomeKey | "comeback" | TipKey;
 export type Part = "abandonment" | "welcome" | "popup" | "comeback" | "tips" | "stats";
 /** The parts that send email from here. */
-export const SENDING_PARTS: Part[] = ["abandonment", "welcome", "comeback"];
+export const SENDING_PARTS: Part[] = ["abandonment", "welcome", "comeback", "tips"];
+/** These are marketing, which US law wants a postal address in. Until there is
+ *  one (EMAIL_POSTAL_ADDRESS), they stay off whatever their switch says. */
+export const NEED_ADDRESS: Part[] = ["comeback", "tips"];
 
 /** The parts switched on in email_settings (0086). Throws if it can't tell. */
 export async function enabledParts(admin: SupabaseClient): Promise<Set<Part>> {
@@ -208,6 +212,7 @@ export async function reviewFunnel(admin: SupabaseClient, now: Date, parts: Read
         parts.has("abandonment") ? pickAbandonment(journal, now) : null,
         parts.has("welcome") ? pickWelcome({ startedAt: user.email_confirmed_at, sent, closed: journal.closed }, now) : null,
         parts.has("comeback") ? pickComeback(segment, contact?.winback_sent_at) : null,
+        parts.has("tips") ? pickTip({ segment, startedAt: user.email_confirmed_at, sends: mine }, now) : null,
       ],
       sent,
       [...mine.map((s) => s.created_at), onboarding.welcomeSentAt, onboarding.nudgeSentAt],
@@ -249,7 +254,14 @@ async function saveSegments(admin: SupabaseClient, moved: FunnelReview["moved"],
   }
 }
 
+function partOf(key: EmailKey): Part {
+  if (isTip(key)) return "tips";
+  if (key === "comeback") return "comeback";
+  return key.startsWith("welcome-") ? "welcome" : "abandonment";
+}
+
 function contentOf({ key, journal }: DueEmail): EmailContent {
+  if (isTip(key)) return tipEmail(key);
   switch (key) {
     case "welcome-0":
     case "welcome-2":
@@ -279,7 +291,7 @@ async function ensureContact(admin: SupabaseClient, { user, contact, email }: Du
 
 export interface FunnelRunResult {
   /** Why nothing was tried, when that is so. */
-  skipped?: "switched off" | "sender not configured" | "daily limit";
+  skipped?: "switched off" | "no postal address" | "sender not configured" | "daily limit";
   due: number;
   sent: Partial<Record<EmailKey, number>>;
   /** Found in the mailbox to be undeliverable, and never tried again. */
@@ -295,16 +307,20 @@ export async function runFunnel({
   getSender,
   secret,
   now,
+  postalAddress,
 }: {
   admin: SupabaseClient;
   /** Asked for only once there is something to send. */
   getSender: () => Promise<FunnelSender | null>;
   secret: string;
   now: Date;
+  postalAddress?: string;
 }): Promise<FunnelRunResult> {
   const result: FunnelRunResult = { due: 0, sent: {}, bounced: 0, wonBackByHand: 0, failures: [] };
   const parts = await enabledParts(admin);
   if (!SENDING_PARTS.some((p) => parts.has(p))) return { ...result, skipped: "switched off" };
+  if (!postalAddress) for (const p of NEED_ADDRESS) parts.delete(p);
+  if (!SENDING_PARTS.some((p) => parts.has(p))) return { ...result, skipped: "no postal address" };
 
   const started = Date.now();
   const { due, moved } = await reviewFunnel(admin, now, parts);
@@ -348,7 +364,7 @@ export async function runFunnel({
     }
 
     const outcome = await sendOnce(
-      { admin, send: sender.send, secret, now },
+      { admin, send: sender.send, secret, now, postalAddress: NEED_ADDRESS.includes(partOf(item.key)) ? postalAddress : undefined },
       contact,
       item.key,
       contentOf(item),
