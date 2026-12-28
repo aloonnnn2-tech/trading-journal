@@ -82,7 +82,8 @@ export default function PrivacyPage() {
           stop-loss checklist, we store the email address you enter, the page you were on, and when, and
           email you the checklist and a few short emails about Trading Lenz. If you have an account, we may
           email you about getting started and about your progress towards your pattern report, send a
-          short weekly trading tip, and write once if you&apos;ve been away for a while. We keep a record of which emails we sent you, when, and whether you
+          short weekly trading tip or a few of your own numbers (your win rate and best setup, never dollar
+          amounts), and write once if you&apos;ve been away for a while. We keep a record of which emails we sent you, when, and whether you
           opened them or used the button (a tiny picture and the button&apos;s link tell us), so we can stop
           emailing people who aren&apos;t interested. They are sent through Gmail. We don&apos;t share or
           sell your address, and every one of these emails has a link that stops them all. To have an

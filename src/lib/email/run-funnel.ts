@@ -3,13 +3,15 @@ import { accountGroup, maskEmail } from "@/lib/accounts/classify";
 import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { hasNoDollar } from "@/lib/trades/lots";
 import { abandonmentEmail, pickAbandonment, type AbandonmentKey, type JournalState } from "./abandonment";
+import { isStats, isTip } from "./campaign";
 import { comebackEmail, pickComeback } from "./comeback";
 import { DAILY_CAP, sendOnce, sentLastDay } from "./contact-send";
 import type { ContactSource, EmailContent } from "./message";
 import { readOnboardingState } from "./onboarding";
 import { COLD_AFTER_MS, lastEngagedAt, segmentOf, type Segment, type SendMark } from "./segment";
 import type { FunnelSender } from "./send";
-import { isTip, pickTip, TIP_KEYS, tipEmail, type TipKey } from "./tips";
+import { loadStats, newThisWeek, pickStats, statsEmail, type StatsKey } from "./stats";
+import { pickTip, TIP_KEYS, tipEmail, type TipKey } from "./tips";
 import { pickWelcome, welcomeEmail, type WelcomeKey } from "./welcome";
 
 /** Each send is two or three calls to the Gmail script, a few seconds in all,
@@ -20,18 +22,19 @@ const TIME_BUDGET_MS = 14_000;
 const MIN_GAP_MS = 24 * 3600_000;
 
 /** Most important first: when two are due, the other waits a day. */
-const PRIORITY: EmailKey[] = ["report-ready", "welcome-0", "trades-away", "welcome-2", "welcome-4", "log-one-trade", ...TIP_KEYS, "comeback"];
+const PRIORITY: string[] = ["report-ready", "welcome-0", "trades-away", "welcome-2", "welcome-4", "log-one-trade", "stats", ...TIP_KEYS, "comeback"];
+const rank = (key: EmailKey) => PRIORITY.indexOf(isStats(key) ? "stats" : key);
 /** Hours (UTC) that are daytime in both Europe and the US. Only the first
  *  welcome, which someone is waiting for, goes out at any hour. */
 const DAYTIME = { from: 13, until: 21 };
 
-export type EmailKey = AbandonmentKey | WelcomeKey | "comeback" | TipKey;
+export type EmailKey = AbandonmentKey | WelcomeKey | "comeback" | TipKey | StatsKey;
 export type Part = "abandonment" | "welcome" | "popup" | "comeback" | "tips" | "stats";
 /** The parts that send email from here. */
-export const SENDING_PARTS: Part[] = ["abandonment", "welcome", "comeback", "tips"];
+export const SENDING_PARTS: Part[] = ["abandonment", "welcome", "comeback", "tips", "stats"];
 /** These are marketing, which US law wants a postal address in. Until there is
  *  one (EMAIL_POSTAL_ADDRESS), they stay off whatever their switch says. */
-export const NEED_ADDRESS: Part[] = ["comeback", "tips"];
+export const NEED_ADDRESS: Part[] = ["comeback", "tips", "stats"];
 
 /** The parts switched on in email_settings (0086). Throws if it can't tell. */
 export async function enabledParts(admin: SupabaseClient): Promise<Set<Part>> {
@@ -85,6 +88,11 @@ function latest(...dates: (string | null | undefined)[]): string {
   return dates.filter((d): d is string => Boolean(d)).reduce((a, b) => (Date.parse(b) > Date.parse(a) ? b : a));
 }
 
+/** The trades the pattern report rests on (pattern-report/queries.ts). */
+function countedClosed(trades: TradeRow[]): TradeRow[] {
+  return trades.filter((t) => t.mode !== "investment" && t.status === "closed" && t.exit_date !== null && t.dollar_pl !== null);
+}
+
 /** Counted as src/lib/pattern-report/progress.ts counts, so an email and the
  *  bar in the app never disagree. */
 export function journalOf(
@@ -95,7 +103,7 @@ export function journalOf(
 ): JournalState {
   const counted = trades.filter((t) => t.mode !== "investment");
   const allClosed = counted.filter((t) => t.status === "closed");
-  const closed = allClosed.filter((t) => t.exit_date !== null && t.dollar_pl !== null).length;
+  const closed = countedClosed(trades).length;
   const noDollar = allClosed.filter((t) => t.dollar_pl === null && hasNoDollar(t.ticker)).length;
   const lastTradeAt = trades.length > 0 ? latest(...trades.map((t) => t.created_at)) : null;
   return {
@@ -171,7 +179,7 @@ export async function reviewFunnel(admin: SupabaseClient, now: Date, parts: Read
   const choose = (candidates: (EmailKey | null)[], sent: ReadonlySet<string>, sentAt: (string | null | undefined)[]) => {
     if (sentAt.some((at) => at && now.getTime() - Date.parse(at) < MIN_GAP_MS)) return null;
     const open = candidates.filter((k): k is EmailKey => k !== null && !sent.has(k) && (daytime || k === "welcome-0"));
-    return PRIORITY.find((k) => open.includes(k)) ?? null;
+    return open.sort((a, b) => rank(a) - rank(b))[0] ?? null;
   };
 
   const due: DueEmail[] = [];
@@ -207,12 +215,16 @@ export async function reviewFunnel(admin: SupabaseClient, now: Date, parts: Read
     const sent = new Set(mine.map((s) => s.email_key));
     // The welcome from before the funnel: they carry on from day 2.
     if (onboarding.welcomeSentAt) sent.add("welcome-0");
+    const weekly = { segment, startedAt: user.email_confirmed_at, sends: mine };
+    const fresh = newThisWeek(countedClosed(tradesOf.get(user.id) ?? []), now);
+    const stats = parts.has("stats") ? pickStats({ ...weekly, closed: journal.closed, fresh }, now) : null;
     const key = choose(
       [
         parts.has("abandonment") ? pickAbandonment(journal, now) : null,
         parts.has("welcome") ? pickWelcome({ startedAt: user.email_confirmed_at, sent, closed: journal.closed }, now) : null,
         parts.has("comeback") ? pickComeback(segment, contact?.winback_sent_at) : null,
-        parts.has("tips") ? pickTip({ segment, startedAt: user.email_confirmed_at, sends: mine }, now) : null,
+        // Their own numbers instead of the tip, never both.
+        stats ?? (parts.has("tips") ? pickTip(weekly, now) : null),
       ],
       sent,
       [...mine.map((s) => s.created_at), onboarding.welcomeSentAt, onboarding.nudgeSentAt],
@@ -236,7 +248,7 @@ export async function reviewFunnel(admin: SupabaseClient, now: Date, parts: Read
     );
     if (key) due.push({ user: null, contact, email: contact.email, key, journal: null });
   }
-  due.sort((a, b) => PRIORITY.indexOf(a.key) - PRIORITY.indexOf(b.key));
+  due.sort((a, b) => rank(a.key) - rank(b.key));
   return { due, moved, counts };
 }
 
@@ -256,11 +268,17 @@ async function saveSegments(admin: SupabaseClient, moved: FunnelReview["moved"],
 
 function partOf(key: EmailKey): Part {
   if (isTip(key)) return "tips";
+  if (isStats(key)) return "stats";
   if (key === "comeback") return "comeback";
   return key.startsWith("welcome-") ? "welcome" : "abandonment";
 }
 
-function contentOf({ key, journal }: DueEmail): EmailContent {
+/** Null: there is nothing to say after all. */
+async function contentOf(admin: SupabaseClient, { key, journal, user }: DueEmail, now: Date): Promise<EmailContent | null> {
+  if (isStats(key)) {
+    const stats = user && (await loadStats(admin, user.id, now));
+    return stats && statsEmail(stats);
+  }
   if (isTip(key)) return tipEmail(key);
   switch (key) {
     case "welcome-0":
@@ -363,11 +381,13 @@ export async function runFunnel({
       continue;
     }
 
+    const content = await contentOf(admin, item, now);
+    if (!content) continue;
     const outcome = await sendOnce(
       { admin, send: sender.send, secret, now, postalAddress: NEED_ADDRESS.includes(partOf(item.key)) ? postalAddress : undefined },
       contact,
       item.key,
-      contentOf(item),
+      content,
     );
     if (outcome === "sent") result.sent[item.key] = (result.sent[item.key] ?? 0) + 1;
     if (outcome === "refused" || outcome === "unknown") {

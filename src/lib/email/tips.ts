@@ -1,10 +1,10 @@
 import { SITE_URL } from "@/lib/site";
+import { campaignOpen, type CampaignState } from "./campaign";
 import type { EmailContent } from "./message";
-import type { Segment, SendMark } from "./segment";
 
 /**
  * The weekly tip: stop losses, exits and journaling in turn, for engaged
- * people with an account. Pure.
+ * people with an account. When it goes out: campaign.ts. Pure.
  *
  * Each person starts at the first tip and gets each one once, so the order
  * and the keys below must not change. To write more, add them at the end:
@@ -123,32 +123,10 @@ const TIPS: Tip[] = [
 
 export const TIP_KEYS: TipKey[] = TIPS.map((_, i): TipKey => `tip-${String(i + 1).padStart(2, "0")}`);
 
-const DAY = 24 * 3600_000;
-/** The welcome series and the first-trade reminder come first. */
-export const TIPS_AFTER_MS = 7 * DAY;
-/** Tuesday to Thursday (UTC): three days, so a longer list still gets through
- *  at a few emails an hour. */
-const TIP_DAYS = [2, 3, 4];
-/** Longer than those three days and shorter than the gap to the next ones,
- *  which makes it exactly one a week. */
-const TIP_GAP_MS = 4 * DAY;
-
-export function pickTip(
-  { segment, startedAt, sends }: { segment: Segment; startedAt: string; sends: readonly SendMark[] },
-  now: Date,
-): TipKey | null {
-  if (segment !== "engaged" || !TIP_DAYS.includes(now.getUTCDay())) return null;
-  const since = (iso: string) => now.getTime() - Date.parse(iso);
-  // Written so that an unreadable date sends nothing.
-  if (!(since(startedAt) >= TIPS_AFTER_MS)) return null;
-  const tips = sends.filter((s) => s.email_key.startsWith("tip-"));
-  if (!tips.every((s) => since(s.created_at) >= TIP_GAP_MS)) return null;
-  const had = new Set(tips.map((s) => s.email_key));
+export function pickTip(state: CampaignState, now: Date): TipKey | null {
+  if (!campaignOpen(state, now)) return null;
+  const had = new Set(state.sends.map((s) => s.email_key));
   return TIP_KEYS.find((k) => !had.has(k)) ?? null;
-}
-
-export function isTip(key: string): key is TipKey {
-  return key.startsWith("tip-");
 }
 
 export function tipEmail(key: TipKey): EmailContent {

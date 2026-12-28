@@ -5,7 +5,7 @@
  *
  *   npm run email:preview                    (the LIVE database, from .env.local)
  *   npm run email:preview -- 2026-12-29      as it would be that afternoon;
- *                                            tips go out Tuesday to Thursday
+ *                                            weekly emails go out Tuesday to Thursday
  *
  * With GMAIL_SCRIPT_URL and GMAIL_SCRIPT_SECRET set it also asks the mailbox
  * who already got the win-back email by hand, as a real run does.
@@ -32,7 +32,7 @@ async function main() {
     known.push(...(await Promise.all(due.slice(i, i + 2).map((d) => sender.check(d.email)))));
   }
   console.log(`Switched on: ${[...parts].join(", ") || "nothing"}`);
-  if (!process.env.EMAIL_POSTAL_ADDRESS) console.log("No EMAIL_POSTAL_ADDRESS here: tips and the comeback email won't go out without one.");
+  if (!process.env.EMAIL_POSTAL_ADDRESS) console.log("No EMAIL_POSTAL_ADDRESS here: tips, weekly numbers and the comeback email won't go out without one.");
   console.log(`Engaged: ${counts.engaged}, cold: ${counts.cold}`);
   console.log(`${due.length} due${sender ? "" : " (mailbox not checked)"}:`);
   describeDue(due).forEach((line, i) => {
