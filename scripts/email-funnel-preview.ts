@@ -12,7 +12,7 @@ async function main() {
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { autoRefreshToken: false, persistSession: false },
   });
-  const [parts, due] = await Promise.all([enabledParts(admin), findDue(admin, new Date())]);
+  const [parts, due] = await Promise.all([enabledParts(admin), findDue(admin, new Date(), new Set(["abandonment", "welcome"]))]);
   console.log(`Switched on: ${[...parts].join(", ") || "nothing"}`);
   console.log(`${due.length} due:`);
   for (const line of describeDue(due)) console.log(`  ${line}`);

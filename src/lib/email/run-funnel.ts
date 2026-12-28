@@ -4,9 +4,10 @@ import { fetchAllRows } from "@/lib/supabase/fetch-all";
 import { hasNoDollar } from "@/lib/trades/lots";
 import { ACTIVE_WITHIN_MS, abandonmentEmail, pickAbandonment, type AbandonmentKey, type JournalState } from "./abandonment";
 import { DAILY_CAP, sendOnce, sentLastDay } from "./contact-send";
-import type { ContactSource } from "./message";
+import type { ContactSource, EmailContent } from "./message";
 import { readOnboardingState } from "./onboarding";
 import type { FunnelSender } from "./send";
+import { pickWelcome, welcomeEmail, type WelcomeKey } from "./welcome";
 
 /** Each send is two or three calls to the Gmail script, a few seconds in all,
  *  and the function that calls this gives up after 25. The rest go next hour. */
@@ -15,8 +16,13 @@ const TIME_BUDGET_MS = 14_000;
 /** Nobody gets two emails from us within a day. */
 const MIN_GAP_MS = 24 * 3600_000;
 
-const PRIORITY: AbandonmentKey[] = ["report-ready", "trades-away", "log-one-trade"];
+/** Most important first: when two are due, the other waits a day. */
+const PRIORITY: EmailKey[] = ["report-ready", "welcome-0", "trades-away", "welcome-2", "welcome-4", "log-one-trade"];
+/** Hours (UTC) that are daytime in both Europe and the US. Only the first
+ *  welcome, which someone is waiting for, goes out at any hour. */
+const DAYTIME = { from: 13, until: 21 };
 
+export type EmailKey = AbandonmentKey | WelcomeKey;
 export type Part = "abandonment" | "welcome" | "popup" | "comeback" | "tips" | "stats";
 
 /** The parts switched on in email_settings (0086). Throws if it can't tell. */
@@ -31,9 +37,12 @@ interface ContactRow {
   user_id: string | null;
   email: string;
   source: ContactSource;
+  created_at: string;
   unsubscribed_at: string | null;
   bounced_at: string | null;
 }
+
+const CONTACT_COLUMNS = "id, user_id, email, source, created_at, unsubscribed_at, bounced_at";
 
 interface TradeRow {
   user_id: string;
@@ -45,12 +54,11 @@ interface TradeRow {
   created_at: string;
 }
 
-export interface DueEmail {
-  user: User;
-  contact: ContactRow | null;
-  key: AbandonmentKey;
-  journal: JournalState;
-}
+/** `user` is null for someone who only asked for the checklist. */
+export type DueEmail = { key: EmailKey; email: string } & (
+  | { user: User; contact: ContactRow | null; journal: JournalState }
+  | { user: null; contact: ContactRow; journal: null }
+);
 
 async function listAllUsers(admin: SupabaseClient): Promise<User[]> {
   const users: User[] = [];
@@ -94,8 +102,9 @@ export function journalOf(
   };
 }
 
-/** Who is due which email right now. Reads only. */
-export async function findDue(admin: SupabaseClient, now: Date): Promise<DueEmail[]> {
+/** Who is due which email right now, from the given parts. Reads only. */
+export async function findDue(admin: SupabaseClient, now: Date, parts: ReadonlySet<Part>): Promise<DueEmail[]> {
+  const daytime = now.getUTCHours() >= DAYTIME.from && now.getUTCHours() < DAYTIME.until;
   const activeSince = new Date(now.getTime() - ACTIVE_WITHIN_MS).toISOString();
   type Settings = { user_id: string; excluded_from_analytics: boolean | null; pattern_report_seen_at: string | null };
   type Session = { user_id: string; last_seen_at: string };
@@ -123,7 +132,7 @@ export async function findDue(admin: SupabaseClient, now: Date): Promise<DueEmai
         .range(a, b),
     ),
     fetchAllRows<ContactRow>((a, b) =>
-      admin.from("email_contacts").select("id, user_id, email, source, unsubscribed_at, bounced_at").order("id").range(a, b),
+      admin.from("email_contacts").select(CONTACT_COLUMNS).order("id").range(a, b),
     ),
     fetchAllRows<Send>((a, b) =>
       admin.from("email_sends").select("contact_id, email_key, created_at").order("id").range(a, b),
@@ -138,9 +147,18 @@ export async function findDue(admin: SupabaseClient, now: Date): Promise<DueEmai
   const contactByEmail = new Map(contacts.map((c) => [c.email, c]));
   const sendsOf = Map.groupBy(sends, (s) => s.contact_id);
 
+  /** The first of these that is allowed now, unsent and not too soon. */
+  const choose = (candidates: (EmailKey | null)[], sent: ReadonlySet<string>, sentAt: (string | null | undefined)[]) => {
+    if (sentAt.some((at) => at && now.getTime() - Date.parse(at) < MIN_GAP_MS)) return null;
+    const open = candidates.filter((k): k is EmailKey => k !== null && !sent.has(k) && (daytime || k === "welcome-0"));
+    return PRIORITY.find((k) => open.includes(k)) ?? null;
+  };
+
   const due: DueEmail[] = [];
+  const accountEmails = new Set<string>();
   for (const user of users) {
     if (!user.email || !user.email_confirmed_at) continue;
+    accountEmails.add(user.email.toLowerCase());
     const group = accountGroup(user.email);
     if (group === "keep" || group === "test" || settingsOf.get(user.id)?.excluded_from_analytics) continue;
     const onboarding = readOnboardingState(user.app_metadata);
@@ -155,28 +173,53 @@ export async function findDue(admin: SupabaseClient, now: Date): Promise<DueEmai
       seenOf.get(user.id),
       Boolean(settingsOf.get(user.id)?.pattern_report_seen_at),
     );
-    const key = pickAbandonment(journal, now);
-    if (!key) continue;
-
     const mine = contact ? (sendsOf.get(contact.id) ?? []) : [];
-    if (mine.some((s) => s.email_key === key)) continue;
-    const recent = [...mine.map((s) => s.created_at), onboarding.welcomeSentAt, onboarding.nudgeSentAt];
-    if (recent.some((at) => at && now.getTime() - Date.parse(at) < MIN_GAP_MS)) continue;
+    const sent = new Set(mine.map((s) => s.email_key));
+    // The welcome from before the funnel: they carry on from day 2.
+    if (onboarding.welcomeSentAt) sent.add("welcome-0");
+    const key = choose(
+      [
+        parts.has("abandonment") ? pickAbandonment(journal, now) : null,
+        parts.has("welcome") ? pickWelcome({ startedAt: user.email_confirmed_at, sent, closed: journal.closed }, now) : null,
+      ],
+      sent,
+      [...mine.map((s) => s.created_at), onboarding.welcomeSentAt, onboarding.nudgeSentAt],
+    );
+    if (key) due.push({ user, contact, email: user.email.toLowerCase(), key, journal });
+  }
 
-    due.push({ user, contact, key, journal });
+  // Asked for the checklist and has no account (yet).
+  for (const contact of parts.has("welcome") ? contacts : []) {
+    if (contact.user_id || accountEmails.has(contact.email) || contact.unsubscribed_at || contact.bounced_at) continue;
+    const mine = sendsOf.get(contact.id) ?? [];
+    const sent = new Set(mine.map((s) => s.email_key));
+    const key = choose([pickWelcome({ startedAt: contact.created_at, sent, closed: 0 }, now)], sent, mine.map((s) => s.created_at));
+    if (key) due.push({ user: null, contact, email: contact.email, key, journal: null });
   }
   return due.sort((a, b) => PRIORITY.indexOf(a.key) - PRIORITY.indexOf(b.key));
 }
 
-/** This account's contact row: linked to an earlier checklist one, or new. */
-async function ensureContact(admin: SupabaseClient, { user, contact }: DueEmail): Promise<ContactRow> {
-  const email = user.email!.toLowerCase();
+function contentOf({ key, journal }: DueEmail): EmailContent {
+  switch (key) {
+    case "welcome-0":
+    case "welcome-2":
+    case "welcome-4":
+      return welcomeEmail(key, journal && journal.ownTrades);
+    default:
+      if (!journal) throw new Error(`${key} needs an account`);
+      return abandonmentEmail(key, journal);
+  }
+}
+
+/** This person's contact row: linked to an earlier checklist one, or new. */
+async function ensureContact(admin: SupabaseClient, { user, contact, email }: DueEmail): Promise<ContactRow> {
+  if (!user) return contact;
   if (contact && contact.user_id === user.id && contact.email === email) return contact;
   const { data, error } = await (contact
     ? admin.from("email_contacts").update({ user_id: user.id, email }).eq("id", contact.id)
     : admin.from("email_contacts").insert({ user_id: user.id, email, source: "signup" })
   )
-    .select("id, user_id, email, source, unsubscribed_at, bounced_at")
+    .select(CONTACT_COLUMNS)
     .single();
   if (error) throw error;
   return data as ContactRow;
@@ -186,7 +229,7 @@ export interface FunnelRunResult {
   /** Why nothing was tried, when that is so. */
   skipped?: "switched off" | "sender not configured" | "daily limit";
   due: number;
-  sent: Partial<Record<AbandonmentKey, number>>;
+  sent: Partial<Record<EmailKey, number>>;
   /** Found in the mailbox to be undeliverable, and never tried again. */
   bounced: number;
   /** Contact ids only: this goes to the function log. */
@@ -206,10 +249,11 @@ export async function runFunnel({
   now: Date;
 }): Promise<FunnelRunResult> {
   const result: FunnelRunResult = { due: 0, sent: {}, bounced: 0, failures: [] };
-  if (!(await enabledParts(admin)).has("abandonment")) return { ...result, skipped: "switched off" };
+  const parts = await enabledParts(admin);
+  if (!parts.has("abandonment") && !parts.has("welcome")) return { ...result, skipped: "switched off" };
 
   const started = Date.now();
-  const due = await findDue(admin, now);
+  const due = await findDue(admin, now, parts);
   result.due = due.length;
   if (due.length === 0) return result;
 
@@ -224,7 +268,7 @@ export async function runFunnel({
     try {
       contact = await ensureContact(admin, item);
     } catch (err) {
-      result.failures.push(`account ${item.user.id}: ${(err as { code?: string }).code ?? "contact failed"}`);
+      result.failures.push(`account ${item.user?.id}: ${(err as { code?: string }).code ?? "contact failed"}`);
       continue;
     }
 
@@ -248,7 +292,7 @@ export async function runFunnel({
       { admin, send: sender.send, secret, now },
       contact,
       item.key,
-      abandonmentEmail(item.key, item.journal),
+      contentOf(item),
     );
     if (outcome === "sent") result.sent[item.key] = (result.sent[item.key] ?? 0) + 1;
     if (outcome === "refused" || outcome === "unknown") {
@@ -263,7 +307,10 @@ export async function runFunnel({
 /** One line per email due, with the address masked. */
 export function describeDue(due: DueEmail[]): string[] {
   return due.map(
-    ({ user, key, journal }) =>
-      `${maskEmail(user.email)}  ${key}  (${journal.closed} closed, ${journal.open} open, ${journal.pending} pending, ${journal.leftOut} not counted)`,
+    ({ email, key, journal }) =>
+      `${maskEmail(email)}  ${key}  ` +
+      (journal
+        ? `(${journal.closed} closed, ${journal.open} open, ${journal.pending} pending, ${journal.leftOut} not counted)`
+        : "(checklist, no account)"),
   );
 }

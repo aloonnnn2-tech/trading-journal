@@ -56,8 +56,11 @@ export async function POST(request: Request) {
 
   try {
     const admin = createAdminClient();
-    // Can't tell: send no nudge, rather than two emails saying the same.
-    const skipNudge = await enabledParts(admin).then((parts) => parts.has("abandonment"), () => true);
+    // The funnel (0086) takes these emails over, one switch at a time. Can't
+    // tell: send no nudge, rather than two emails saying the same.
+    const parts = await enabledParts(admin).catch(() => null);
+    if (parts?.has("welcome")) return NextResponse.json({ skipped: "replaced by the funnel's welcome series" });
+    const skipNudge = !parts || parts.has("abandonment");
     const result = await runOnboardingEmails({ admin, send, secret, now: new Date(), dryRun, skipNudge });
     return NextResponse.json({ ...result, senderConfigured: send !== null });
   } catch (err) {

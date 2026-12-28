@@ -3,8 +3,8 @@
 // another site. Anything else goes to the dashboard as before.
 // /reset-password: a recovery email can arrive through /auth/callback (see
 // src/app/auth/confirm/page.tsx) and must still land on the new-password form.
-// /insights, /trades/import: the buttons in the funnel emails (0086).
-const ALLOWED_NEXT = new Set(["/review", "/reset-password", "/insights", "/trades/import"]);
+// /insights, /trades/import, /sample-report: the buttons in the funnel emails (0086).
+const ALLOWED_NEXT = new Set(["/review", "/reset-password", "/insights", "/trades/import", "/sample-report"]);
 
 // The emailed account-deletion link (2026-10-20), so someone who opens it
 // signed out can sign in and land back on it. Exactly that shape: the page

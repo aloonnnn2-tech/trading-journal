@@ -20,7 +20,7 @@ const TD = "whitespace-nowrap px-3 py-2 first:pl-4 last:pr-4 sm:first:pl-5 sm:la
 /** A finished pattern report, before the user has logged anything. Built
  *  from lib/sample-report alone: it reads and writes nothing of theirs. */
 export default async function SampleReportPage() {
-  await requireUserId();
+  await requireUserId("/sample-report");
   const report = buildPatternReport(sampleReportTrades());
 
   return (

@@ -6,8 +6,7 @@ import { log } from "@/lib/observability/log";
 import { serverSecret } from "@/lib/server-env";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-// The email funnel (src/lib/email/run-funnel.ts). Called hourly in the
-// daytime by netlify/functions/email-funnel-cron.mts with CRON_SECRET, the
+// The email funnel (src/lib/email/run-funnel.ts). Called hourly by netlify/functions/email-funnel-cron.mts with CRON_SECRET, the
 // same way /api/cron/auto-execute is. Sends nothing for a part whose switch
 // in email_settings is off, which is how every part starts.
 export const runtime = "nodejs";

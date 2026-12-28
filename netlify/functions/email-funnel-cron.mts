@@ -1,8 +1,8 @@
 import type { Config } from "@netlify/functions";
 
 /**
- * Trigger for the email funnel, hourly from 13:15 to 20:15 UTC: daytime in
- * both Europe and the US.
+ * Hourly trigger for the email funnel, at a quarter past. The funnel itself
+ * keeps everything but the first welcome to the daytime.
  * Thin, like auto-execute-cron.mts: it only calls /api/cron/email-funnel
  * with CRON_SECRET. Nothing is sent while the switches in email_settings are
  * off, or until GMAIL_SCRIPT_URL and GMAIL_SCRIPT_SECRET are set in Netlify.
@@ -30,5 +30,5 @@ export default async function handler() {
 }
 
 export const config: Config = {
-  schedule: "15 13-20 * * *",
+  schedule: "15 * * * *",
 };
