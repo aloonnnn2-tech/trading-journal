@@ -38,7 +38,6 @@ interface ScriptReply {
   /** With ok:false: Gmail failed part way, so the email may have gone out. */
   unsure?: boolean;
   from?: string;
-  remaining?: number;
   oneClick?: boolean;
   winback?: boolean;
   bounced?: boolean;
@@ -89,8 +88,6 @@ export type CheckAddress = (to: string) => Promise<{ winback: boolean; bounced: 
 export interface FunnelSender {
   send: SendMail;
   check: CheckAddress;
-  /** Recipients Gmail still allows today. */
-  remaining: number;
   /** The mail app's own Unsubscribe button works (needs the Gmail API service). */
   oneClick: boolean;
 }
@@ -115,7 +112,6 @@ export async function funnelSender(fetchImpl: typeof fetch = fetch): Promise<Fun
       const r = await call({ action: "check", to });
       return { winback: r.winback === true, bounced: r.bounced === true };
     },
-    remaining: Math.max(0, status.remaining ?? 0),
     oneClick: status.oneClick === true,
   };
 }

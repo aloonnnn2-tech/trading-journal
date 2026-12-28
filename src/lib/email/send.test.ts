@@ -49,8 +49,8 @@ describe("funnelSender", () => {
 
   it("is ready when the script belongs to the Trading Lenz Gmail", async () => {
     configure();
-    const sender = await funnelSender(answering({ ok: true, from: "tradinglenz@gmail.com", remaining: 97, oneClick: true }));
-    expect(sender).toMatchObject({ remaining: 97, oneClick: true });
+    const sender = await funnelSender(answering({ ok: true, from: "tradinglenz@gmail.com", oneClick: true }));
+    expect(sender).toMatchObject({ oneClick: true });
   });
 
   it("refuses to send from any other account, or from the old script", async () => {

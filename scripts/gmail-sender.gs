@@ -10,13 +10,17 @@
  *   1. Replace all the code with this file and save.
  *   2. Services (+ on the left) -> Gmail API -> Add. This is what lets the
  *      mail app show its own Unsubscribe button.
- *   3. Choose testSend in the toolbar, Run, and approve what Google asks.
+ *   3. Choose testSend in the toolbar, Run, and approve if Google asks.
  *   4. Deploy -> Manage deployments -> pencil -> Version: New version -> Deploy.
  *      (Not "New deployment": that would change the URL.)
  *
+ * It uses only the Gmail and email-address permissions the first version had,
+ * so updating it needs no new approval. Keep it that way: counting what is left
+ * of the daily limit would need another one, and the site has its own cap.
+ *
  * Requests, all with { secret }:
  *   { to, subject, text, html?, headers? }   send one email
- *   { action: "status" }                     which account, how many left today
+ *   { action: "status" }                     which account it sends from
  *   { action: "check", to }                  did this address already get the
  *                                            manual win-back email, or bounce?
  */
@@ -55,7 +59,7 @@ function hasGmailApi() {
 }
 
 function status() {
-  return { ok: true, from: account(), remaining: MailApp.getRemainingDailyQuota(), oneClick: hasGmailApi() };
+  return { ok: true, from: account(), oneClick: hasGmailApi() };
 }
 
 function checkAddress(to) {
@@ -71,7 +75,6 @@ function checkAddress(to) {
 
 function sendMail(m) {
   if (account() !== SENDER) return { ok: false, error: "this script is not owned by " + SENDER };
-  if (MailApp.getRemainingDailyQuota() < 1) return { ok: false, error: "daily limit reached" };
 
   if (!hasGmailApi() || !m.html) {
     // Can't set headers this way: the link in the email still works.

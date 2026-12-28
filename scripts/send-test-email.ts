@@ -39,7 +39,7 @@ async function main() {
       "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
     },
   });
-  console.log(`Sent. Left today: ${sender.remaining - 1}. Mail app's own Unsubscribe button: ${sender.oneClick ? "on" : "off"}.`);
+  console.log(`Sent. Mail app's own Unsubscribe button: ${sender.oneClick ? "on" : "off"}.`);
 }
 
 main().catch((err) => {
