@@ -1,13 +1,17 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 // The chart library is loaded beside the page rather than as part of it, so
 // the page is usable first. The slot holds the chart's exact height from the
 // first paint: nothing moves when the drawing arrives.
+//
+// The Suspense is what lets the page go first. next/dynamic adds none of its
+// own here, and without it the whole page around a chart ignores clicks until
+// the chart's code is in.
 
-export function ChartSlot({ height, children }: { height: number; children: ReactNode }) {
+export function ChartSlot({ height, children }: { height: number | string; children: ReactNode }) {
   return (
     <div className="w-full min-w-0" style={{ height }}>
-      {children}
+      <Suspense fallback={null}>{children}</Suspense>
     </div>
   );
 }

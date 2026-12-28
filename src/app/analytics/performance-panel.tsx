@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { chartUnavailable } from "@/components/ui/ChartSlot";
+import { ChartSlot, chartUnavailable } from "@/components/ui/ChartSlot";
 import { Pane } from "@/components/ui/Pane";
 import { formatR } from "@/lib/format/figure";
 import { countOf } from "@/lib/format/count";
@@ -66,7 +66,9 @@ export function PerformancePanel({ curve }: { curve: EquityCurve }) {
       </div>
 
       <div className="h-80 w-full">
-        <PerformancePlot points={curve.points} />
+        <ChartSlot height="100%">
+          <PerformancePlot points={curve.points} />
+        </ChartSlot>
       </div>
 
       <div className="flex flex-wrap gap-4 text-xs text-zinc-500">
