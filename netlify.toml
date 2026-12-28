@@ -46,3 +46,18 @@
   for = "/*.xlsx"
   [headers.values]
     Content-Type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+
+# The logo and the homepage screenshots: browsers keep them for a day instead of
+# asking about each one on every visit. A replaced image can therefore show its
+# old version to a returning visitor for up to a day; to change one at once,
+# give the new file a new name. The resized copies (/_next/image) take their
+# cache time from these files.
+[[headers]]
+  for = "/brand-mark-128.png"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/screenshots/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
