@@ -1,0 +1,73 @@
+"use client";
+
+import { ComposedChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, ReferenceLine, ResponsiveContainer } from "recharts";
+import type { EquityPoint } from "@/lib/analytics/queries";
+import { CHART, TICK, TOOLTIP_STYLE } from "@/lib/theme/colors";
+import { formatMoney } from "@/lib/format/money";
+
+/** The drawing of EquityDrawdownChart, which loads this file after the page. */
+export function EquityDrawdownPlot({ data }: { data: EquityPoint[] }) {
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <ComposedChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
+        <CartesianGrid stroke={CHART.grid} strokeWidth={1} vertical={false} />
+        <XAxis
+          dataKey="date"
+          tick={TICK}
+          axisLine={{ stroke: CHART.axis, strokeWidth: 1 }}
+          tickLine={false}
+          minTickGap={64}
+          tickFormatter={(v) =>
+            new Date(String(v)).toLocaleDateString(undefined, { month: "short", day: "numeric" })
+          }
+        />
+        <YAxis
+          tick={TICK}
+          axisLine={false}
+          tickLine={false}
+          width={60}
+          tickFormatter={(v) => formatMoney(Number(v), { compact: true })}
+        />
+        <ReferenceLine y={0} stroke={CHART.axis} strokeWidth={1} />
+        <Tooltip
+          formatter={(value, name) => [
+            formatMoney(Number(value), { sign: "always" }),
+            // NOT "Equity": getAnalyticsSummary accumulates dollar_pl from
+            // zero and never reads account_transactions, so this series is
+            // trading profit, not the account balance. On a journal funded by
+            // deposits the two are wildly different numbers.
+            name === "equity" ? "Cumulative P&L" : "Drawdown",
+          ]}
+          labelFormatter={(label) => new Date(String(label)).toLocaleDateString()}
+          contentStyle={TOOLTIP_STYLE}
+          cursor={{ stroke: CHART.axis, strokeWidth: 1 }}
+        />
+        <Area
+          type="linear"
+          dataKey="equity"
+          stroke={CHART.pos}
+          strokeWidth={2.5}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          fill="none"
+          activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--color-card)" }}
+          animationDuration={700}
+          animationEasing="ease-out"
+        />
+        <Area
+          type="linear"
+          dataKey="drawdown"
+          stroke={CHART.neg}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          fill={CHART.neg}
+          fillOpacity={0.22}
+          activeDot={{ r: 4, strokeWidth: 2, stroke: "var(--color-card)" }}
+          animationDuration={700}
+          animationEasing="ease-out"
+        />
+      </ComposedChart>
+    </ResponsiveContainer>
+  );
+}

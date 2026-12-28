@@ -3,17 +3,7 @@
 import { tabClass } from "@/components/ui/choice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "next-themes";
-import {
-  createChart,
-  createSeriesMarkers,
-  CandlestickSeries,
-  ColorType,
-  LineStyle,
-  type AutoscaleInfoProvider,
-  type IPriceLine,
-  type ISeriesApi,
-  type UTCTimestamp,
-} from "lightweight-charts";
+import type { AutoscaleInfoProvider, IPriceLine, ISeriesApi, LineStyle, UTCTimestamp } from "lightweight-charts";
 import { Panel } from "@/components/ui/Panel";
 import type { Candle, CandlesResponse } from "@/app/api/market-data/candles/route";
 import { chartYahooSymbol, isFuturesStandIn } from "@/lib/market-data/yahoo";
@@ -49,6 +39,14 @@ const inputClass =
 // the auto-execution check) notices a price move that already landed in
 // that cache.
 const WATCH_POLL_MS = 60_000;
+
+// Loaded beside the page, not as part of it. Only the drawing waits for it:
+// fetching prices and watching them for auto-execution never does.
+type ChartLibrary = typeof import("./chart-library");
+const loadChartLibrary = () => import("./chart-library");
+// Started as soon as this file runs, not when the chart first renders. A
+// failure here is retried, and reported, by the component.
+if (typeof window !== "undefined") loadChartLibrary().catch(() => {});
 
 export interface PriceSnapshot {
   currentPrice: number | null;
@@ -125,6 +123,12 @@ export function PriceChart({
   const containerRef = useRef<HTMLDivElement>(null);
   const seriesRef = useRef<ISeriesApi<"Candlestick"> | null>(null);
   const { resolvedTheme } = useTheme();
+  const [library, setLibrary] = useState<ChartLibrary | null>(null);
+  const [libraryFailed, setLibraryFailed] = useState(false);
+  const fetchLibrary = useCallback(() => {
+    loadChartLibrary().then(setLibrary, () => setLibraryFailed(true));
+  }, []);
+  useEffect(fetchLibrary, [fetchLibrary]);
   const [symbol, setSymbol] = useState("");
   const [draft, setDraft] = useState("");
   const [candles, setCandles] = useState<Candle[] | null>(null);
@@ -435,10 +439,11 @@ export function PriceChart({
   const useHolding = holdingView !== null && holdingView.bars.length > 0;
 
   useEffect(() => {
-    if (!containerRef.current || waitingForHolding) return;
+    if (!library || !containerRef.current || waitingForHolding) return;
     if (!useHolding && (!candles || candles.length === 0)) return;
     const dark = resolvedTheme !== "light";
 
+    const { createChart, createSeriesMarkers, CandlestickSeries, ColorType } = library;
     const chart = createChart(containerRef.current, {
       autoSize: true,
       layout: {
@@ -509,7 +514,7 @@ export function PriceChart({
       seriesRef.current = null;
       chart.remove();
     };
-  }, [candles, resolvedTheme, waitingForHolding, useHolding, holdingView, autoscale, canPick]);
+  }, [library, candles, resolvedTheme, waitingForHolding, useHolding, holdingView, autoscale, canPick]);
 
   // A new set of bars (another size, other dates) makes an old pick meaningless.
   // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -555,7 +560,8 @@ export function PriceChart({
   // to re-run after the effect above builds a fresh series to draw onto.
   useEffect(() => {
     const series = seriesRef.current;
-    if (!series) return;
+    if (!library || !series) return;
+    const { LineStyle } = library;
 
     const lines: IPriceLine[] = [];
     const specs: { price: number | null; color: string; style: LineStyle; title: string }[] = [
@@ -599,7 +605,7 @@ export function PriceChart({
       if (seriesRef.current !== series) return;
       for (const line of lines) series.removePriceLine(line);
     };
-  }, [entryPrice, breakevenPrice, stopLoss, takeProfit, exitPrice, currentPrice, candles, resolvedTheme, holdingView, autoscale]);
+  }, [library, entryPrice, breakevenPrice, stopLoss, takeProfit, exitPrice, currentPrice, candles, resolvedTheme, holdingView, autoscale]);
 
   function applyOverride() {
     const next = draft.trim().toUpperCase();
@@ -694,7 +700,8 @@ export function PriceChart({
       {fallbackNote && (
         <p className="pb-2 text-xs text-zinc-500 dark:border-subtle dark:text-zinc-400">{fallbackNote}</p>
       )}
-      {holdingView?.mismatch && (
+      {library && holdingView?.mismatch && (
+        // With the chart, not before it: alone it would push the loading text down.
         // The chart is honest about data it can't reconcile: the trade's
         // lines are drawn to their own scale, and this says why the bars
         // aren't beside them.
@@ -708,12 +715,17 @@ export function PriceChart({
           {canPick && " If the date is off, click the candle you actually traded on to correct it."}
         </p>
       )}
-      {failed === "unavailable" && !useHolding ? (
+      {libraryFailed || (failed === "unavailable" && !useHolding) ? (
         <div className="flex flex-col items-center gap-3 px-5 py-16 text-center text-sm text-zinc-500" role="status">
           <p>Market data is temporarily unavailable. Your trade is fine; only the chart is waiting.</p>
           <button
             type="button"
             onClick={() => {
+              if (libraryFailed) {
+                setLibraryFailed(false);
+                fetchLibrary();
+                return;
+              }
               setFailed(false);
               load(false);
             }}
@@ -726,7 +738,7 @@ export function PriceChart({
         <p className="px-5 py-16 text-center text-sm text-zinc-500">
           No price history found for &quot;{symbol}&quot;. Try correcting the symbol above.
         </p>
-      ) : waitingForHolding || (!useHolding && !candles) ? (
+      ) : !library || waitingForHolding || (!useHolding && !candles) ? (
         <p className="flex h-72 items-center justify-center px-5 text-center text-sm text-zinc-500 sm:h-[480px]">
           Loading price history…
         </p>

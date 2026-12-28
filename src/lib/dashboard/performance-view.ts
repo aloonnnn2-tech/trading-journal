@@ -21,6 +21,15 @@ export const START_KEY = "start";
 
 const DAYS_BACK: Record<Exclude<PerformanceRange, "all">, number> = { "30d": 30, "90d": 90 };
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
+// Locale-free, so the server and the browser print the same text.
+export function dayLabel(key: string): string {
+  if (key === START_KEY) return "";
+  const [, month, day] = key.split("-").map(Number);
+  return `${MONTHS[month - 1]} ${day}`;
+}
+
 export function dayKey(instant: Date, timezone: string | null): string {
   const { year, month, day } = localDateParts(instant, timezone);
   return new Date(Date.UTC(year, month, day)).toISOString().slice(0, 10);
