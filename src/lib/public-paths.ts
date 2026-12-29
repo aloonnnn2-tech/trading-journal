@@ -20,6 +20,8 @@ export const PUBLIC_PATHS = [
   "/paid-plan",
   // The unsubscribe link in onboarding emails; opened signed out as often as not.
   "/unsubscribe",
+  // Linked from the checklist popup and its email.
+  "/stop-loss-checklist",
   // Free tools, found through search. Signed-in visitors see them too.
   ...FREE_TOOL_PATHS,
 ];

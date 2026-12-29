@@ -2,20 +2,34 @@
 
 import { useId, useState } from "react";
 import { CheckCircle2, Printer, RotateCcw } from "lucide-react";
-import { CHECKLIST, CHECKLIST_COUNT } from "@/lib/free-tools/checklist";
+import { CHECKLIST, type ChecklistGroup } from "@/lib/free-tools/checklist";
 
-// The interactive checklist on /trading-checklist. Ticks live in memory
+// The interactive checklist on /trading-checklist, and, with its own
+// questions, on /stop-loss-checklist. Ticks live in memory
 // only: reload and it starts fresh, which is the point of a checklist you run
 // before every trade. Nothing is stored or sent.
 //
 // Print shows just this card (header, footer and the rest of the page are
 // print:hidden) with empty boxes, in black on white whatever the theme.
 
-export function TradingChecklist() {
+export function TradingChecklist({
+  groups = CHECKLIST,
+  title = "Pre-trade checklist",
+  printNote = "Every box ticked, or no trade.",
+  readyText = "All clear. Ready to trade.",
+  path = "/trading-checklist",
+}: {
+  groups?: ChecklistGroup[];
+  title?: string;
+  printNote?: string;
+  readyText?: string;
+  path?: string;
+}) {
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
   const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
   const id = useId();
   const count = checked.size;
-  const ready = count === CHECKLIST_COUNT;
+  const ready = count === total;
 
   function toggle(item: string) {
     setChecked((prev) => {
@@ -28,8 +42,8 @@ export function TradingChecklist() {
 
   return (
     <div className="border-t-2 border-zinc-900 dark:border-zinc-100 pt-5 print:border-0 print:bg-white print:p-0 print:**:text-black">
-      <h2 className="hidden text-2xl font-semibold print:block">Pre-trade checklist</h2>
-      <p className="hidden text-sm print:mt-1 print:block">Every box ticked, or no trade.</p>
+      <h2 className="hidden text-2xl font-semibold print:block">{title}</h2>
+      <p className="hidden text-sm print:mt-1 print:block">{printNote}</p>
 
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <p
@@ -37,7 +51,7 @@ export function TradingChecklist() {
           className={`flex items-center gap-2 text-sm font-medium ${ready ? "text-profit" : "text-zinc-600 dark:text-zinc-400"}`}
         >
           {ready && <CheckCircle2 className="h-4 w-4" aria-hidden />}
-          {ready ? "All clear. Ready to trade." : `${count} of ${CHECKLIST_COUNT} checked`}
+          {ready ? readyText : `${count} of ${total} checked`}
         </p>
         <div className="flex gap-2">
           <button
@@ -62,11 +76,11 @@ export function TradingChecklist() {
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-subtle print:hidden" aria-hidden="true">
         <div
           className={`h-full transition-[width] duration-300 ${ready ? "bg-profit" : "bg-primary"}`}
-          style={{ width: `${(count / CHECKLIST_COUNT) * 100}%` }}
+          style={{ width: `${(count / total) * 100}%` }}
         />
       </div>
 
-      {CHECKLIST.map((group, g) => (
+      {groups.map((group, g) => (
         <fieldset key={group.heading} className="mt-6">
           <legend className="text-base font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
             {group.heading}
@@ -101,7 +115,7 @@ export function TradingChecklist() {
       ))}
 
       <p className="hidden text-xs print:mt-6 print:block">
-        tradinglenz.netlify.app/trading-checklist · A trading journal and education tool. Not financial advice.
+        tradinglenz.netlify.app{path} · A trading journal and education tool. Not financial advice.
       </p>
     </div>
   );

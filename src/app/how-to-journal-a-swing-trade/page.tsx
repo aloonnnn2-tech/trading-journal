@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChecklistPopup } from "@/components/landing/checklist-popup";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import {
@@ -292,6 +293,7 @@ export default function HowToJournalASwingTradePage() {
 
       <MoreFreeTools current={PATH} />
       <LandingFooter />
+      <ChecklistPopup path={PATH} />
     </div>
   );
 }

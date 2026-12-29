@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-// Where the link at the bottom of an onboarding email lands. It asks before
+// Where the link at the bottom of an email lands. It asks before
 // unsubscribing (a button, not the page load), so a mail scanner that opens
 // links can't unsubscribe anyone by accident.
 export default async function UnsubscribePage({
@@ -18,7 +18,9 @@ export default async function UnsubscribePage({
 }) {
   const sp = await searchParams;
   const one = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
-  const u = one("u");
+  // `c`: a funnel contact. `u`: an account, in emails sent before the funnel.
+  const idName = one("c") ? "c" : "u";
+  const id = one(idName);
   const t = one("t");
   const done = one("done") === "1";
   const failed = one("error") === "1";
@@ -32,9 +34,9 @@ export default async function UnsubscribePage({
         </h1>
         {done ? (
           <p className="text-sm text-zinc-500">
-            You won&apos;t get any more getting-started emails. Your account and journal are unchanged.
+            You won&apos;t get any more of these emails. If you have an account, it and your journal are unchanged.
           </p>
-        ) : failed || !u || !t ? (
+        ) : failed || !id || !t ? (
           <p className="text-sm text-zinc-500">
             Use the link from the email itself, or email{" "}
             <a className="text-primary underline" href="mailto:tradinglenz@gmail.com">
@@ -44,10 +46,10 @@ export default async function UnsubscribePage({
           </p>
         ) : (
           <form method="post" action="/api/email/unsubscribe" className="flex flex-col items-center gap-3">
-            <input type="hidden" name="u" value={u} />
+            <input type="hidden" name={idName} value={id} />
             <input type="hidden" name="t" value={t} />
             <p className="text-sm text-zinc-500">
-              You&apos;ll stop getting the getting-started emails. Your account stays as it is.
+              You&apos;ll stop getting tips and reminders by email. If you have an account, it stays as it is.
             </p>
             <button
               type="submit"

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { ChecklistPopup } from "@/components/landing/checklist-popup";
 import { LandingHeader } from "@/components/landing/LandingHeader";
 import { LandingFooter } from "@/components/landing/LandingFooter";
 import { CopyButton } from "@/components/landing/copy-button";
@@ -150,6 +151,7 @@ export default function TradingRulesExamplesPage() {
 
       <MoreFreeTools current={PATH} />
       <LandingFooter />
+      <ChecklistPopup path={PATH} />
     </div>
   );
 }

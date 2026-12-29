@@ -274,3 +274,11 @@ summary:active {
   max-height: min(85dvh, calc(100dvh - var(--tour-top, 0px) - 0.5rem));
   overscroll-behavior: contain;
 }
+
+/* The checklist card (components/landing/checklist-card.tsx) sliding in. */
+@keyframes checklist-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

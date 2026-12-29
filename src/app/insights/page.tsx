@@ -17,7 +17,7 @@ import { EdgePanel, EdgeUpsell } from "./edge-panel";
 import { PatternReport } from "./pattern-report";
 
 export default async function InsightsPage() {
-  const userId = await requireUserId();
+  const userId = await requireUserId("/insights");
   const supabase = await createClient();
 
   const settings = await getUserSettings(supabase, userId);

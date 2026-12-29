@@ -8,10 +8,14 @@ import { redirect } from "next/navigation";
 // before setting its own; a client cannot forge it.
 const USER_ID_HEADER = "x-user-id";
 
-/** Server Components: redirects to /sign-in if the middleware saw no session. */
-export async function requireUserId(): Promise<string> {
+/**
+ * Server Components: redirects to /sign-in if the middleware saw no session.
+ * `returnTo` brings them back afterwards; sign-in only honours paths on its
+ * own list (src/lib/auth/next-path.ts).
+ */
+export async function requireUserId(returnTo?: string): Promise<string> {
   const id = (await headers()).get(USER_ID_HEADER);
-  if (!id) redirect("/sign-in");
+  if (!id) redirect(returnTo ? `/sign-in?next=${encodeURIComponent(returnTo)}` : "/sign-in");
   return id;
 }
 

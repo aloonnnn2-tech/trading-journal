@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { emailSender } from "./send";
+import { emailSender, funnelSender, SendRefused } from "./send";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -40,5 +40,29 @@ describe("emailSender (Gmail Apps Script)", () => {
     await expect(
       emailSender(html as unknown as typeof fetch)!({ to: "a@b.com", subject: "Hi", text: "Body" }),
     ).rejects.toThrow("Gmail script 200");
+  });
+});
+
+describe("funnelSender", () => {
+  const answering = (...replies: object[]) =>
+    vi.fn(async () => new Response(JSON.stringify(replies.shift()), { status: 200 })) as unknown as typeof fetch;
+
+  it("is ready when the script belongs to the Trading Lenz Gmail", async () => {
+    configure();
+    const sender = await funnelSender(answering({ ok: true, from: "tradinglenz@gmail.com", oneClick: true }));
+    expect(sender).toMatchObject({ oneClick: true });
+  });
+
+  it("refuses to send from any other account, or from the old script", async () => {
+    configure();
+    await expect(funnelSender(answering({ ok: true, from: "someone@gmail.com" }))).rejects.toThrow("Trading Lenz account");
+    await expect(funnelSender(answering({ ok: false, error: "missing fields" }))).rejects.toThrow("missing fields");
+  });
+
+  it("tells a clear no from an answer that leaves it open", async () => {
+    configure();
+    const mail = { to: "a@b.com", subject: "Hi", text: "Body" };
+    await expect(emailSender(answering({ ok: false, error: "daily limit" }))!(mail)).rejects.toBeInstanceOf(SendRefused);
+    await expect(emailSender(answering({ ok: false, unsure: true }))!(mail)).rejects.not.toBeInstanceOf(SendRefused);
   });
 });

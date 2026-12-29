@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const SECTION_HEADING = "mt-8 text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50";
 const BODY = "mt-3 leading-relaxed text-zinc-600 dark:text-zinc-400";
-const LAST_UPDATED = "October 2026";
+const LAST_UPDATED = "December 2026";
 
 export default function PrivacyPage() {
   return (
@@ -67,6 +67,27 @@ export default function PrivacyPage() {
           join the waitlist, we store the email address you enter, the page you joined from, and
           when. We use it only to tell you when the paid plan launches &mdash; it isn&apos;t shared
           or sold, and it isn&apos;t linked to a Trading Lenz account. To be removed, email{" "}
+          <a
+            href="mailto:tradinglenz@gmail.com"
+            className="font-medium text-primary hover:underline"
+          >
+            tradinglenz@gmail.com
+          </a>
+          .
+        </p>
+        {/* Added with the email funnel (0086, December 2026). Every clause is a
+            promise -- keep them true. */}
+        <p className={BODY}>
+          <strong className="text-zinc-800 dark:text-zinc-200">Emails from us:</strong> if you ask for the
+          stop-loss checklist, we store the email address you enter, the page you were on, and when, and
+          email you the checklist and a few short emails about Trading Lenz. If you have an account, we may
+          email you about getting started and about your progress towards your pattern report, send a
+          short weekly trading tip or a few of your own numbers (your win rate and best setup, never dollar
+          amounts), and write once if you&apos;ve been away for a while. We keep a record of which emails we sent you, when, and whether you
+          opened them or used the button (a tiny picture and the button&apos;s link tell us), so we can stop
+          emailing people who aren&apos;t interested. They are sent through Gmail. We don&apos;t share or
+          sell your address, and every one of these emails has a link that stops them all. To have an
+          address you gave for the checklist removed, email{" "}
           <a
             href="mailto:tradinglenz@gmail.com"
             className="font-medium text-primary hover:underline"
