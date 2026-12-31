@@ -183,9 +183,11 @@ export default function CookiesPage() {
           recorded by the button&apos;s own label, never by anything you typed.
         </p>
         <p className={BODY}>
-          Separately, the home page and pricing page keep an anonymous tally of how many times
-          they were viewed each day. That tally uses no cookie and no browser storage — it
-          stores nothing on your device and nothing about you — which is why it appears nowhere
+          Separately, the home page, pricing page and gap risk calculator keep an anonymous tally
+          of how many times they were viewed each day. The calculator also counts how many times it
+          was used and how many times its sign-up buttons were pressed, never the numbers you
+          type. These tallies use no cookie and no browser storage — they store
+          nothing on your device and nothing about you — which is why they appear nowhere
           in the table above.
         </p>
 

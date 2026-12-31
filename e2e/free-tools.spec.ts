@@ -72,6 +72,69 @@ test("the position size calculator answers as you type", async ({ page }) => {
   await expect(results.getByRole("status")).toHaveText("");
 });
 
+test("the gap risk calculator answers as you type, and says why when it can't", async ({ page }) => {
+  // The anonymous counter: what the page sends, answered here so the test
+  // doesn't depend on the dev database having migration 0088.
+  const counted: string[] = [];
+  await page.route("**/api/analytics/public-view", async (route) => {
+    counted.push(route.request().postData() ?? "");
+    await route.fulfill({ status: 204 });
+  });
+  const used = () => counted.filter((body) => body.includes("#used"));
+
+  await page.goto("/gap-risk-calculator");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What if the stock gaps past your stop?");
+  const results = page.getByRole("region", { name: "Results" });
+  const status = results.getByRole("status");
+
+  await expect(status).toContainText("you'd lose about $738, which is 2.95R and 2.95% of your account");
+  await expect(results.getByText("−$737.50")).toBeVisible();
+  await expect(results.getByText("$487.50", { exact: true })).toBeVisible();
+  await expect(results.getByText(/hold at most 127 shares.*so 125 is your limit/)).toBeVisible();
+  await expect(page.getByText("Over your limit")).toHaveCount(3);
+  await expect.poll(() => counted.length).toBeGreaterThan(0);
+  expect(used()).toHaveLength(0);
+
+  // Wrong side: an error on the field, no numbers, and not counted as used.
+  await page.getByLabel("Stop price").fill("51");
+  await expect(page.getByText("For a long trade, your stop has to be below your entry.")).toBeVisible();
+  await expect(status).toHaveText("Fix the marked fields to see your result.");
+  await expect(results.getByText("−$737.50")).toHaveCount(0);
+  expect(used()).toHaveLength(0);
+
+  // A short at $50, stop $51. Price now follows the entry until it is typed.
+  await page.getByLabel("Entry price").fill("50.00");
+  await expect(page.getByLabel("Price now")).toHaveValue("50.00");
+  await page.getByText("Short", { exact: true }).click();
+  await expect(status).toContainText("gaps up 10% from $50, it opens near $55");
+  await expect.poll(() => used().length).toBe(1);
+
+  await page.getByLabel("Gap size").fill("12");
+  await expect(page.getByRole("rowheader", { name: /^12%/ })).toContainText("Your gap");
+  expect(used()).toHaveLength(1);
+
+  // The two sign-up buttons are counted apart, and still go to /sign-up.
+  const signUp = page.getByRole("link", { name: "Try Trading Lenz free" });
+  await expect(signUp).toHaveCount(2);
+  await signUp.first().click();
+  await expect(page).toHaveURL(/\/sign-up$/);
+  expect(counted.filter((body) => body.includes("#signup-results"))).toHaveLength(1);
+  // Only the key is ever sent, never what was typed.
+  for (const body of counted) expect(Object.keys(JSON.parse(body))).toEqual(["path"]);
+});
+
+test("the gap risk calculator is complete in the HTML search engines read", async ({ request }) => {
+  const html = await (await request.get("/gap-risk-calculator")).text();
+  expect(html).toContain("<title>Gap Risk Calculator: What If a Stock Gaps Past Your Stop? | Trading Lenz</title>");
+  expect(html).toContain("you&#x27;d lose about $738");
+  expect(html).toMatch(/<link rel="canonical" href="[^"]*\/gap-risk-calculator"/);
+  expect(html).toMatch(/property="og:image"/);
+  expect(html).toMatch(/name="twitter:card" content="summary_large_image"/);
+  expect(html).not.toMatch(/<meta name="robots" content="noindex/);
+  for (const type of ["WebApplication", "BreadcrumbList", "FAQPage"]) expect(html).toContain(`"@type":"${type}"`);
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/gap-risk-calculator</loc>");
+});
+
 test("the risk/reward calculator answers as you type", async ({ page }) => {
   await page.goto("/risk-reward-calculator");
   const results = page.getByRole("region", { name: "Results" });

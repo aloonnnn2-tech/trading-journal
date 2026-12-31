@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIpKey, enforceRateLimit } from "@/lib/rate-limit";
 import { log } from "@/lib/observability/log";
+import { PUBLIC_COUNT_KEYS } from "@/lib/tracking/public-counts";
 
 // Anonymous page-view counter for the public pages. This is the ONE piece of
 // analytics that runs for logged-out visitors, and it is built to store
@@ -30,9 +31,7 @@ const VIEW_WINDOW_MS = 60 * 60 * 1000;
 
 // Mirrors the allowlist inside record_public_view. Kept as an enum here too
 // so a bad path is a clean 400 before it ever reaches the database.
-const TRACKED = ["/", "/paid-plan", "/privacy", "/terms", "/cookies", "/contact"] as const;
-
-const bodySchema = z.object({ path: z.enum(TRACKED) });
+const bodySchema = z.object({ path: z.enum(PUBLIC_COUNT_KEYS) });
 
 export async function POST(request: Request) {
   const limited = await enforceRateLimit(`public-view:${clientIpKey(request.headers)}`, VIEWS_PER_IP, VIEW_WINDOW_MS);

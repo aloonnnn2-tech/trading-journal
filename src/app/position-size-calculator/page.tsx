@@ -51,6 +51,13 @@ export default function PositionSizeCalculatorPage() {
 
       <section className={`${FREE_TOOL_SECTION} pb-14`} aria-label="Calculator">
         <PositionSizeCalculator />
+        <p className={P}>
+          What if it gaps past your stop? Try the{" "}
+          <Link href="/gap-risk-calculator" className="font-medium text-primary hover:underline">
+            gap risk calculator
+          </Link>
+          .
+        </p>
       </section>
 
       <section className={`${FREE_TOOL_SECTION} pb-12`}>

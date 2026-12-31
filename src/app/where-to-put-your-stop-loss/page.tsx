@@ -235,7 +235,12 @@ export default function WhereToPutYourStopLossPage() {
             The first row is the stop doing its job: a planned, small loss. The last row is the
             warning. A stop order sells at the next available price, and if the stock opens below
             your stop, that price can be worse than your stop. That is why a 1% plan can still
-            lose a bit more than 1% now and then.
+            lose a bit more than 1% now and then. To see what a gap would cost on your own trade, try
+            the{" "}
+            <Link href="/gap-risk-calculator" className={A}>
+              gap risk calculator
+            </Link>
+            .
           </p>
 
           <h2 className={H2}>5 common beginner mistakes</h2>

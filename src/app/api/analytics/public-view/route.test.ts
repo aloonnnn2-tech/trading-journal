@@ -11,6 +11,8 @@ vi.mock("@/lib/rate-limit", () => ({
   clientIpKey: (h: Headers) => h.get("x-nf-client-connection-ip") ?? "unknown",
 }));
 
+import fs from "node:fs";
+import { PUBLIC_COUNT_KEYS } from "@/lib/tracking/public-counts";
 import { POST } from "./route";
 
 const post = (body: unknown, ip = "203.0.113.7") =>
@@ -33,6 +35,19 @@ describe("POST /api/analytics/public-view", () => {
     const res = await post({ path: "/" });
     expect(res.status).toBe(204);
     expect(rpc).toHaveBeenCalledWith("record_public_view", { p_path: "/" });
+  });
+
+  it("accepts the gap risk calculator's view and action counts", async () => {
+    for (const path of ["", "#used", "#signup-results", "#signup-footer"].map((s) => `/gap-risk-calculator${s}`)) {
+      expect((await post({ path })).status).toBe(204);
+      expect(rpc).toHaveBeenLastCalledWith("record_public_view", { p_path: path });
+    }
+  });
+
+  it("allows exactly the keys the database function allows (0088)", () => {
+    const sql = fs.readFileSync("supabase/migrations/0088_gap_risk_calculator_counts.sql", "utf8");
+    const list = sql.match(/p_path not in \(([^)]*)\)/)?.[1] ?? "";
+    expect([...list.matchAll(/'([^']+)'/g)].map((m) => m[1])).toEqual([...PUBLIC_COUNT_KEYS]);
   });
 
   it("limits per IP, 60 views an hour, keyed by the client address only", async () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { countPublic, type PublicCountKey } from "@/lib/tracking/public-counts";
 
 // Counts one anonymous view of a public page. Fires once per mount and stores
 // NOTHING on the device -- no cookie, no sessionStorage, no localStorage --
@@ -11,16 +12,9 @@ import { useEffect } from "react";
 //
 // Mounted only on public pages. Signed-in users never reach it on the
 // homepage: HomeV2 redirects them to /dashboard server-side before render.
-export function PublicViewBeacon({ path }: { path: string }) {
+export function PublicViewBeacon({ path }: { path: PublicCountKey }) {
   useEffect(() => {
-    fetch("/api/analytics/public-view", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      keepalive: true,
-      body: JSON.stringify({ path }),
-    }).catch(() => {
-      // Best-effort. A failed count must never affect the page.
-    });
+    countPublic(path);
   }, [path]);
 
   return null;

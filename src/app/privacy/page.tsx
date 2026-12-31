@@ -197,8 +197,10 @@ export default function PrivacyPage() {
           included when you download your data from the Account page.
         </p>
         <p className={BODY}>
-          Separately, we keep an anonymous tally of how many times the home page and pricing
-          page are viewed each day. That tally is a single number per day. It stores nothing
+          Separately, we keep an anonymous tally of how many times the home page, pricing
+          page and gap risk calculator are viewed each day. For the calculator we also count how
+          many times it is used and how many times its sign-up buttons are pressed, never the numbers you type.
+          Each tally is a single number per day. It stores nothing
           about you — no cookie, no identifier, no IP address — and cannot be connected to any
           person or account.
         </p>

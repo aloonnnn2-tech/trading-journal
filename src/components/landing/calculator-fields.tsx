@@ -3,7 +3,7 @@
 import type { Direction } from "@/lib/position-size/calculate";
 
 // Inputs shared by the free calculators (/position-size-calculator,
-// /risk-reward-calculator). Text inputs with inputMode="decimal" rather than
+// /risk-reward-calculator, /gap-risk-calculator). Text inputs with inputMode="decimal" rather than
 // type="number": a number input swallows "50." mid-typing and scrolls its
 // value under a trackpad, and both feel broken in a calculator. text-base
 // keeps iOS from zooming the page on focus.
@@ -66,6 +66,8 @@ export function NumberField({
   prefix,
   suffix,
   hint,
+  help,
+  error,
   className,
 }: {
   id: string;
@@ -75,8 +77,13 @@ export function NumberField({
   prefix?: string;
   suffix?: string;
   hint?: string;
+  /** A line under the field. */
+  help?: string;
+  /** What's wrong with this field, in plain words. Marks the field too. */
+  error?: string;
   className?: string;
 }) {
+  const describedBy = [error && `${id}-error`, help && `${id}-help`].filter(Boolean).join(" ") || undefined;
   return (
     <div className={className}>
       <label
@@ -86,19 +93,33 @@ export function NumberField({
         {label}
         {hint && <span className="text-xs font-normal text-zinc-500">{hint}</span>}
       </label>
-      <div className="mt-1.5 flex items-center rounded-lg border border-zinc-300 bg-white px-3 transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary dark:border-subtle dark:bg-deep">
+      <div
+        className={`mt-1.5 flex items-center rounded-lg border bg-white px-3 transition-colors focus-within:border-primary focus-within:ring-1 focus-within:ring-primary dark:bg-deep ${error ? "border-amber-500" : "border-zinc-300 dark:border-subtle"}`}
+      >
         {prefix && <span className="text-zinc-500" aria-hidden="true">{prefix}</span>}
         <input
           id={id}
           type="text"
           inputMode="decimal"
           autoComplete="off"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedBy}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className="w-full min-w-0 bg-transparent px-1.5 py-2.5 text-base tabular-nums text-zinc-900 outline-none dark:text-zinc-50"
         />
         {suffix && <span className="text-zinc-500" aria-hidden="true">{suffix}</span>}
       </div>
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 border-l-2 border-amber-500 pl-2 text-xs leading-relaxed text-zinc-900 dark:text-zinc-100">
+          {error}
+        </p>
+      )}
+      {help && (
+        <p id={`${id}-help`} className="mt-1.5 text-xs leading-relaxed text-zinc-500">
+          {help}
+        </p>
+      )}
     </div>
   );
 }

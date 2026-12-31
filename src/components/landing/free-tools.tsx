@@ -7,9 +7,9 @@ import { BASE_OPEN_GRAPH, SITE_NAME, SITE_URL } from "@/lib/site";
 
 // Pieces shared by the free-tool pages (the list is src/lib/free-tools.ts).
 //
-// None of them carries <PublicViewBeacon>: record_public_view (migration
-// 0043) only accepts a fixed list of paths, so counting these needs a
-// migration first.
+// Only /gap-risk-calculator carries <PublicViewBeacon>: record_public_view
+// (latest: migration 0088) accepts a fixed list of keys, so counting another
+// page needs a migration first (src/lib/tracking/public-counts.ts).
 
 /** Phone gutter is 16px (px-4), wider than the landing page's 24px: these are
  *  reading pages, and a 375px screen needs the width for tables. */
@@ -127,6 +127,25 @@ export function articleJsonLd({
     dateModified: published,
     author: PUBLISHER,
     publisher: PUBLISHER,
+  };
+}
+
+/** Home > Free tools > this page. */
+export function breadcrumbJsonLd({ path, name }: { path: string; name: string }) {
+  const trail = [
+    { name: "Home", path: "/" },
+    { name: "Free tools", path: FREE_TOOLS_HUB },
+    { name, path },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: trail.map((step, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: step.name,
+      item: `${SITE_URL}${step.path}`,
+    })),
   };
 }
 

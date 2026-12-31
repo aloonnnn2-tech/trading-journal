@@ -30,6 +30,13 @@ export const FREE_TOOLS: FreeTool[] = [
     inFooter: true,
   },
   {
+    path: "/gap-risk-calculator",
+    name: "Gap risk calculator",
+    blurb: "What you really lose if a stock opens past your stop, and how many shares are safe.",
+    kind: "Calculator",
+    inFooter: false,
+  },
+  {
     path: "/trading-checklist",
     name: "Pre-trade checklist",
     blurb: "Twelve questions to answer before every entry. Tick them off, or print it.",
