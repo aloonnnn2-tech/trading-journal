@@ -8,6 +8,7 @@ import {
   type FaqItem,
   faqJsonLd,
   FREE_TOOL_SECTION,
+  FREE_TOOL_SECTION_WIDE,
   FreeToolCta,
   FreeToolHero,
   freeToolMetadata,
@@ -76,6 +77,8 @@ const CTA_TEXT =
 
 export default function GapRiskCalculatorPage() {
   return (
+    // The text runs the width of the screen (`wide`); only the calculator and
+    // the note under it keep the centred column (Alon, 2026-12-31).
     <div data-v2-page="landing" className="flex flex-1 flex-col">
       <PublicViewBeacon path={GAP_RISK_COUNTS.view} />
       <JsonLd data={JSON_LD} />
@@ -83,7 +86,7 @@ export default function GapRiskCalculatorPage() {
       <JsonLd data={FAQ_JSON_LD} />
       <LandingHeader />
 
-      <FreeToolHero title="What if the stock gaps past your stop?">
+      <FreeToolHero wide title="What if the stock gaps past your stop?">
         A gap is when a stock opens at a very different price from its last close, often after
         earnings (the company&rsquo;s results). Your stop can&rsquo;t sell at a price that never
         traded, so you get out near the open instead, and lose more than you planned. Enter your
@@ -101,6 +104,7 @@ export default function GapRiskCalculatorPage() {
       </section>
 
       <FreeToolCta
+        wide
         heading="See what your own trades say"
         actions={
           <CountClick countKey={GAP_RISK_COUNTS.signUpResults}>
@@ -111,8 +115,8 @@ export default function GapRiskCalculatorPage() {
         <p>{CTA_TEXT}</p>
       </FreeToolCta>
 
-      <article className={`${FREE_TOOL_SECTION} pb-14`}>
-        <div className="max-w-2xl">
+      <article className={`${FREE_TOOL_SECTION_WIDE} pb-14`}>
+        <div>
           <h2 className={H2.replace("mt-12 ", "")}>Why didn&rsquo;t my stop loss protect me from the gap?</h2>
           <p className={P}>
             Because a stop loss is an instruction to sell once the price reaches your stop, not a
@@ -225,6 +229,7 @@ export default function GapRiskCalculatorPage() {
       </article>
 
       <FreeToolCta
+        wide
         heading="Track your trades for free"
         actions={
           <CountClick countKey={GAP_RISK_COUNTS.signUpFooter}>
@@ -235,7 +240,7 @@ export default function GapRiskCalculatorPage() {
         <p>{CTA_TEXT}</p>
       </FreeToolCta>
 
-      <MoreFreeTools current={PATH} />
+      <MoreFreeTools wide current={PATH} />
       <LandingFooter />
     </div>
   );

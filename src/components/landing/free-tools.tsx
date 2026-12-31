@@ -15,6 +15,10 @@ import { BASE_OPEN_GRAPH, SITE_NAME, SITE_URL } from "@/lib/site";
  *  reading pages, and a 375px screen needs the width for tables. */
 export const FREE_TOOL_SECTION = "mx-auto w-full max-w-4xl px-4 sm:px-10";
 
+/** The opposite of the centred column: text from the left edge, under the logo,
+ *  almost to the right one. Pages opt in with `wide`. */
+export const FREE_TOOL_SECTION_WIDE = "w-full px-4 sm:px-10 lg:pr-24";
+
 /** Prose styles, shared so every tool page reads the same. */
 export const PROSE = {
   h2: "mt-12 text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50",
@@ -190,16 +194,20 @@ export async function JsonLd({ data }: { data: Record<string, unknown> }) {
 export function FreeToolHero({
   title,
   children,
+  wide = false,
 }: {
   title: string;
   children: React.ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <section className={`${FREE_TOOL_SECTION} pt-12 pb-8 sm:pt-16 print:hidden`}>
+    <section className={`${wide ? FREE_TOOL_SECTION_WIDE : FREE_TOOL_SECTION} pt-12 pb-8 sm:pt-16 print:hidden`}>
       <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
         {title}
       </h1>
-      <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">{children}</p>
+      <p className={`mt-4 text-lg leading-relaxed text-zinc-600 dark:text-zinc-400 ${wide ? "" : "max-w-2xl"}`}>
+        {children}
+      </p>
     </section>
   );
 }
@@ -216,16 +224,18 @@ export function FreeToolCta({
   heading,
   children,
   actions,
+  wide = false,
 }: {
   heading: string;
   children: React.ReactNode;
   actions: React.ReactNode;
+  wide?: boolean;
 }) {
   return (
-    <section className={`${FREE_TOOL_SECTION} pb-14 print:hidden`}>
+    <section className={`${wide ? FREE_TOOL_SECTION_WIDE : FREE_TOOL_SECTION} pb-14 print:hidden`}>
       <div className="border-t-2 border-zinc-900 dark:border-zinc-100 pt-6">
         <h2 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{heading}</h2>
-        <div className="mt-3 max-w-xl text-zinc-600 dark:text-zinc-400">{children}</div>
+        <div className={`mt-3 text-zinc-600 dark:text-zinc-400 ${wide ? "" : "max-w-xl"}`}>{children}</div>
         <div className="mt-6 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
           {actions}
         </div>
@@ -259,10 +269,13 @@ export function FreeToolRow({ path, name, blurb }: (typeof FREE_TOOLS)[number]) 
 
 /** Links every tool page to the others: the internal links are part of how
  *  search engines find and weigh them. */
-export function MoreFreeTools({ current }: { current: string }) {
+export function MoreFreeTools({ current, wide = false }: { current: string; wide?: boolean }) {
   const others = FREE_TOOLS.filter((t) => t.path !== current).slice(0, 3);
   return (
-    <section className={`${FREE_TOOL_SECTION} pb-20 print:hidden`} aria-labelledby="more-free-tools">
+    <section
+      className={`${wide ? FREE_TOOL_SECTION_WIDE : FREE_TOOL_SECTION} pb-20 print:hidden`}
+      aria-labelledby="more-free-tools"
+    >
       <div className="flex items-baseline justify-between gap-4">
         <h2 id="more-free-tools" className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
           More free tools

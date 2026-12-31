@@ -164,7 +164,9 @@ export default async function RootLayout({
         <HostCommentCleanupScript nonce={nonce} />
       </head>
       <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100">
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} nonce={nonce}>
+        {/* Dark until the visitor picks otherwise (2026-12-31). A choice made
+            with any toggle is kept, in this browser and on the account. */}
+        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} nonce={nonce}>
           <PreferencesProvider initial={preferences}>
           {/* First thing in the tab order, invisible until focused. Every page
               in the app starts with the same nav bar, so without this a

@@ -7,7 +7,8 @@ import { useEffect } from "react";
 // the root layout, none of its providers -- or its `import "./globals.css"`
 // -- are in play, so this deliberately uses inline styles rather than
 // Tailwind classes: a page whose whole job is "the layout failed" must not
-// depend on the stylesheet having loaded.
+// depend on the stylesheet having loaded. The colours are the dark theme's,
+// the app's default; the visitor's own choice is out of reach here.
 //
 // It also has to render its own <html> and <body>, per Next's App Router
 // contract for this file.
@@ -31,8 +32,8 @@ export default function GlobalError({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#fafafa",
-          color: "#18181b",
+          backgroundColor: "#0a0a0a",
+          color: "#f5f5f5",
           fontFamily:
             "ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
         }}
@@ -43,14 +44,14 @@ export default function GlobalError({
             maxWidth: "24rem",
             padding: "2rem",
             borderRadius: "0.75rem",
-            border: "1px solid #e4e4e7",
-            backgroundColor: "#ffffff",
+            border: "1px solid #2b2b2b",
+            backgroundColor: "#171717",
           }}
         >
           <h1 style={{ margin: "0 0 0.5rem", fontSize: "1.25rem", fontWeight: 600 }}>
             Trading Lenz couldn&apos;t start
           </h1>
-          <p style={{ margin: "0 0 1rem", fontSize: "0.875rem", color: "#71717a" }}>
+          <p style={{ margin: "0 0 1rem", fontSize: "0.875rem", color: "#a3a3a3" }}>
             Something failed while loading the app itself. Reloading usually fixes it.
           </p>
           {error.digest && (
@@ -59,7 +60,7 @@ export default function GlobalError({
                 margin: "0 0 1rem",
                 fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace",
                 fontSize: "0.6875rem",
-                color: "#a1a1aa",
+                color: "#949494",
               }}
             >
               Reference: {error.digest}

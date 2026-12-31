@@ -249,7 +249,9 @@ export const Turnstile = forwardRef<TurnstileHandle, { className?: string; actio
               setStatus("loading");
               if (widgetIdRef.current) window.turnstile?.reset(widgetIdRef.current);
             },
-            theme: "auto",
+            // The site's theme, not the device's ("auto"): every page starts
+            // dark, and a white box stood out on it for anyone set to light.
+            theme: document.documentElement.classList.contains("dark") ? "dark" : "light",
           });
         })
         .catch(() => {
