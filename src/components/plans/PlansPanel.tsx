@@ -124,10 +124,10 @@ export function PlansPanel({
                 id={titleId}
                 className="relative mx-auto mt-4 max-w-xl text-center text-2xl font-semibold leading-[1.15] tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-[32px]"
               >
-                See which parts of your trading are carrying the account.
+                Know what to trade more, what to drop and what to fix.
               </h2>
               <p className="relative mx-auto mt-3 max-w-lg text-center text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-                The free plan keeps the record. The paid plan reads it back: what pays, what leaks,
+                The free plan finds your winning patterns. The paid plan shows what pays, what leaks
                 and what to fix next. Everything in Free stays.
               </p>
 
@@ -184,7 +184,7 @@ export function PlansPanel({
                   data-track="plans-details"
                   className="mx-auto mt-3 flex w-fit items-center gap-1.5 text-sm font-medium text-primary hover:underline"
                 >
-                  How every paid feature works
+                  What each part tells you
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={2} />
                 </Link>
               </div>

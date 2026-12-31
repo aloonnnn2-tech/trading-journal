@@ -41,8 +41,9 @@ export default function RiskRewardCalculatorPage() {
       <LandingHeader />
 
       <FreeToolHero title="Risk/reward calculator">
-        Enter your entry, stop and target. You get the reward-to-risk ratio, the win rate you need to
-        break even at it, and how far price has to move each way. Add a share count to see it in
+        Find out if a trade is worth taking before you take it. Enter your entry, stop and target to
+        see what you could make against what you could lose, and how often you&rsquo;d need to win to
+        break even. Add a share count to see it in
         dollars. Long or short. No sign-up, and nothing you type leaves your browser.
       </FreeToolHero>
 
@@ -132,11 +133,10 @@ export default function RiskRewardCalculatorPage() {
         </div>
       </section>
 
-      <FreeToolCta heading="See your real reward : risk" actions={<SignUpButton />}>
+      <FreeToolCta heading="Find out what your trades really return" actions={<SignUpButton />}>
         <p>
-          The plan says 2 : 1. What do your trades actually return? Trading Lenz is a free trading
-          journal that works out the R multiple of every trade you log and checks it against your own
-          rules. Free to use, no card.
+          The plan says 2 : 1, but do your trades get there? Trading Lenz shows you what each one
+          really returned, and finds your winning patterns in under 20 trades, no math. Free, no card.
         </p>
       </FreeToolCta>
 

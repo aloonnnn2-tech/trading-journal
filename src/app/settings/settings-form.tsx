@@ -5,6 +5,7 @@ import { useId, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/Switch";
 import { useAccountThemeToggle, usePreferences } from "@/components/preferences/preferences-provider";
+import { applyPalette, PalettePicker } from "@/components/theme/palette-picker";
 import type { Preferences } from "@/lib/settings/preferences";
 
 // The switches on Setup -> Settings. Each applies the moment it's flipped,
@@ -62,6 +63,23 @@ export function SettingsForm({ initialShowTradeSummary }: { initialShowTradeSumm
                 </button>
               ))}
             </div>
+          }
+        />
+        <Row
+          title="Colors"
+          hint="Works in light and dark. Saved to your account too."
+          status={status.palette}
+          note={unavailable}
+          control={
+            <PalettePicker
+              disabled={!saveable}
+              onPick={async (id, before) => {
+                applyPalette(id);
+                const ok = await update({ palette: id });
+                if (!ok) applyPalette(before);
+                mark("palette", ok);
+              }}
+            />
           }
         />
       </Group>

@@ -15,14 +15,15 @@ import { Faq } from "@/components/landing/v2/Faq";
 import { ClosingCTA } from "@/components/landing/v2/ClosingCTA";
 import { Band } from "@/components/landing/v2/Band";
 import { PublicViewBeacon } from "@/components/public-view-beacon";
+import { sampleHighlights } from "@/lib/sample-report/highlights";
 import { listFeaturedReviews } from "@/lib/reviews/featured";
 
 // The homepage.
 //
 // It is static on purpose: every section is complete in the server HTML and
 // nothing fades, slides, rotates or loops, except the turning cards in How it
-// works (Alon's request, 25 Dec 2026). Colour is one gray scale plus blue
-// for the primary button and links; green and red appear only on P/L figures.
+// works (Alon's request, 25 Dec 2026). Colour comes from the palette
+// (src/styles/palettes.css); green and red appear only on P/L figures.
 // (The unslop redesign, 2026-12. See docs/design-audit.md for what it
 // replaced.)
 
@@ -43,31 +44,30 @@ export async function HomeV2() {
       <LandingHeader />
       <Hero />
       <ImportStrip />
-      <Band>
-        <HowItWorks />
+      {/* What you find out, then how, then what comes with it. */}
+      <Band tint>
+        <FeatureTour />
       </Band>
       <Band>
-        <FeatureTour />
+        <HowItWorks findings={sampleHighlights().findings} />
+      </Band>
+      <Band tint>
+        <FeatureRows />
       </Band>
       <Band>
         <NoMadeUpNumbers />
       </Band>
-      <Band>
-        <FeatureRows />
-      </Band>
-      <Band>
+      <Band tint>
         <TrustTrio />
         <Reviews reviews={reviews} />
       </Band>
       <Band>
         <PricingTeaser />
       </Band>
-      <Band>
+      <Band tint>
         <Faq />
       </Band>
-      <Band>
-        <ClosingCTA />
-      </Band>
+      <ClosingCTA />
       <LandingFooter />
     </div>
   );

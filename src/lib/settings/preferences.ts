@@ -12,6 +12,8 @@
 // With the schema in here, zod (about 51 KB compressed) rode along to the
 // homepage and sign-in page for two constants (full check, 2026-10-12).
 
+import type { PaletteId } from "@/lib/theme/palettes";
+
 export interface Preferences {
   /** Clicking a trade in the list opens the side preview (true) or the full trade page. */
   tradePreview: boolean;
@@ -19,6 +21,8 @@ export interface Preferences {
   keyboardShortcuts: boolean;
   /** Light or dark, saved to the account so every browser matches. Null = this browser decides. */
   theme: "light" | "dark" | null;
+  /** The colour palette. Null = this browser's, or the default. */
+  palette: PaletteId | null;
   /** The "take the paid-features tour" card and similar nudges. */
   tourOffers: boolean;
   /** Cards lift slightly under the pointer. */
@@ -31,6 +35,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   tradePreview: true,
   keyboardShortcuts: true,
   theme: null,
+  palette: null,
   tourOffers: true,
   hoverMotion: true,
 };

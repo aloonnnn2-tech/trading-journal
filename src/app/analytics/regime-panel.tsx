@@ -117,7 +117,7 @@ export function RegimeUpsell() {
   return (
     <Pane title="Market conditions">
       <p className="text-sm text-zinc-500">
-        See whether you trade better in calm or volatile markets, measured against the S&amp;P and
+        Know when to trade and when to sit out: how you do in calm and volatile markets, measured against the S&amp;P and
         matched to the day you closed each trade. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />

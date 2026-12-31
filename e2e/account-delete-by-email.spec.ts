@@ -69,7 +69,7 @@ test("without the right code, nothing is deleted", async ({ page }) => {
   expect((await res.json()).reason).toBe("wrong_link");
 
   await page.goto(`/account/delete/confirm/${newCode()}`);
-  await expect(page.getByText("Your account wasn't deleted")).toBeVisible();
+  await expect(page.locator("#main-content").getByText("Your account wasn't deleted")).toBeVisible();
   await expect(page.getByRole("button", { name: "Delete my account" })).toHaveCount(0);
   expect(await exists(user.id)).toBe(true);
 });
@@ -80,7 +80,7 @@ test("an expired link deletes nothing", async ({ page }) => {
   await recordRequest(user.id, code, 1_000);
   await new Promise((r) => setTimeout(r, 1_500));
   await page.goto(`/account/delete/confirm/${code}`);
-  await expect(page.getByText(/expired/)).toBeVisible();
+  await expect(page.locator("#main-content").getByText(/expired/)).toBeVisible();
   expect(await exists(user.id)).toBe(true);
 });
 

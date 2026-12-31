@@ -12,7 +12,7 @@ import { FREE_FEATURES } from "@/lib/plans/paid-features";
 export function PricingTeaser() {
   return (
     <section id="pricing" className="scroll-mt-20">
-      <SectionHeadline>Free means free. No broker account required.</SectionHeadline>
+      <SectionHeadline>Find out what works for $0</SectionHeadline>
       <div className="mx-auto grid w-full max-w-[77rem] items-start gap-10 px-6 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,3fr)] lg:gap-14">
         <div>
           <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Free</h3>
@@ -20,7 +20,7 @@ export function PricingTeaser() {
             <span className="tnum font-mono">$0</span>
           </p>
           <p className="mt-3 text-zinc-600 dark:text-zinc-400">
-            A complete journal. Not a trial, and nothing expires.
+            No card, no trial, nothing expires. You don’t need to connect a broker.
           </p>
           <ul className="mt-7 grid gap-x-8 gap-y-3 text-[15px] text-zinc-700 dark:text-zinc-300 sm:grid-cols-2">
             {FREE_FEATURES.map((f) => (
@@ -34,18 +34,18 @@ export function PricingTeaser() {
             href="/sign-up"
             className={`mt-9 block rounded-lg px-6 py-3 text-center sm:inline-block ${MAIN_BUTTON}`}
           >
-            Start journaling free
+            Find my winning patterns
           </Link>
         </div>
 
         <div className="border-t border-zinc-200 pt-6 dark:border-subtle lg:border-t-0 lg:pt-0">
           <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Paid plan, coming soon</h3>
           <p className="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-            The free plan keeps the record. The paid plan reviews it: each trade scored on
-            execution, every way of cutting your trades ranked, and the month written up as a report.
+            Free shows you what works. Paid goes further: whether you traded well or got lucky,
+            whether you sell too early, and what to fix first next month.
           </p>
           <Link href="/paid-plan" className="mt-2 inline-block text-sm font-medium text-primary hover:underline">
-            Read how every feature works
+            See what each part tells you
           </Link>
           <p className="mt-6 mb-3 text-sm text-zinc-600 dark:text-zinc-400">Get one email when it launches.</p>
           <WaitlistForm source="home-paid-card" secondary />

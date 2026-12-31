@@ -44,9 +44,9 @@ export default function PositionSizeCalculatorPage() {
       <LandingHeader />
 
       <FreeToolHero title="Position size calculator">
-        Enter your account size, how much of it you will risk, and your entry and stop. You get the
-        number of shares to buy, what one R is worth in dollars, and where your 1R, 2R and 3R
-        targets sit. Long or short. No sign-up, and nothing you type leaves your browser.
+        Know exactly what you can lose before you buy. Enter your account size, how much of it you
+        will risk, and your entry and stop, and you get the number of shares that keeps the loss to
+        that amount, plus your 1R, 2R and 3R targets. Long or short. No sign-up, and nothing you type leaves your browser.
       </FreeToolHero>
 
       <section className={`${FREE_TOOL_SECTION} pb-14`} aria-label="Calculator">
@@ -128,10 +128,10 @@ export default function PositionSizeCalculatorPage() {
         </div>
       </section>
 
-      <FreeToolCta heading="Track every trade in R" actions={<SignUpButton />}>
+      <FreeToolCta heading="Right size. Now find the right trades." actions={<SignUpButton />}>
         <p>
-          Trading Lenz is a free trading journal. Log your entry, stop and exit, and it works out your
-          R multiple and checks each trade against your own rules. Free to use, no card.
+          Trading Lenz finds your winning patterns in under 20 trades, no math: which setup works
+          best for you, and which mistake costs you most. Free, no card.
         </p>
       </FreeToolCta>
 

@@ -1,0 +1,207 @@
+/*
+  Colour palettes (Alon, 2026-12-31: "add more life or color").
+
+  Each one replaces the neutral tokens in globals.css for both themes; the
+  attribute is set by src/components/theme/palette-script.tsx. Profit and loss
+  are never touched: green and red belong to figures with a sign. No palette
+  attribute ("classic") means globals.css alone. Every pairing is held to WCAG
+  AA by src/lib/theme/palettes.test.ts.
+*/
+
+html[data-palette="midnight"] {
+  --background: #ffffff;
+  --foreground: #0f1c38;
+  --color-primary: #1d4ed8;
+  --color-primary-hover: #1e40af;
+  --color-accent: #1d4ed8;
+  --color-main: #fbb53c;
+  --color-main-ink: #0b1324;
+  --color-main-hover: #f5a623;
+  --color-second: #46567a;
+  --color-deep: #ffffff;
+  --color-card: #ffffff;
+  --color-subtle: #d9e2f3;
+  --band-raised: #f4f7ff;
+  --field: #eaf0fb;
+  --field-line: #c0cde6;
+  --chart-ref: #5f6f8f;
+  --chart-grid: #d9e2f3;
+  --chart-axis: #c0cde6;
+  --chart-muted: #586888;
+  --color-zinc-50: #f4f7fd;
+  --color-zinc-100: #eaf0fb;
+  --color-zinc-200: #d9e2f3;
+  --color-zinc-300: #c0cde6;
+  --color-zinc-400: #5f6f8f;
+  --color-zinc-500: #586888;
+  --color-zinc-600: #46567a;
+  --color-zinc-700: #33425f;
+  --color-zinc-800: #1d2b49;
+  --color-zinc-900: #0f1c38;
+  --color-zinc-950: #0b1324;
+}
+
+html.dark[data-palette="midnight"] {
+  --background: #0b1324;
+  --foreground: #eef2fb;
+  --color-primary: #fbb53c;
+  --color-primary-hover: #ffc865;
+  --color-accent: #fbb53c;
+  --color-main: #fbb53c;
+  --color-main-ink: #0b1324;
+  --color-main-hover: #ffc865;
+  --color-second: #7fb2ff;
+  --color-deep: #080e1b;
+  --color-card: #16243f;
+  --color-subtle: #263655;
+  --band-raised: #111d36;
+  --field: #1f2f50;
+  --field-line: #34466a;
+  --chart-ref: #93a3c3;
+  --chart-grid: #263655;
+  --chart-axis: #34466a;
+  --chart-muted: #9dacc9;
+  --color-zinc-50: #f4f7fd;
+  --color-zinc-100: #e8edf8;
+  --color-zinc-200: #d3dcee;
+  --color-zinc-300: #bac6de;
+  --color-zinc-400: #a9b7d1;
+  --color-zinc-500: #9dacc9;
+  --color-zinc-600: #93a3c3;
+  --color-zinc-700: #34466a;
+  --color-zinc-800: #1f2f50;
+  --color-zinc-900: #142039;
+  --color-zinc-950: #0b1324;
+}
+
+html[data-palette="forest"] {
+  --background: #ffffff;
+  --foreground: #122a23;
+  --color-primary: #a34a12;
+  --color-primary-hover: #853a0c;
+  --color-accent: #a34a12;
+  --color-main: #ffad74;
+  --color-main-ink: #0c1b18;
+  --color-main-hover: #ff9a55;
+  --color-second: #2f6b5c;
+  --color-deep: #ffffff;
+  --color-card: #ffffff;
+  --color-subtle: #d5e3d8;
+  --band-raised: #f4f9f3;
+  --field: #e9f2ea;
+  --field-line: #b9cdbf;
+  --chart-ref: #587067;
+  --chart-grid: #d5e3d8;
+  --chart-axis: #b9cdbf;
+  --chart-muted: #50685f;
+  --color-zinc-50: #f4f9f3;
+  --color-zinc-100: #e9f2ea;
+  --color-zinc-200: #d5e3d8;
+  --color-zinc-300: #b9cdbf;
+  --color-zinc-400: #587067;
+  --color-zinc-500: #50685f;
+  --color-zinc-600: #3f574e;
+  --color-zinc-700: #2f463e;
+  --color-zinc-800: #1c332b;
+  --color-zinc-900: #122a23;
+  --color-zinc-950: #0c1b18;
+}
+
+html.dark[data-palette="forest"] {
+  --background: #0c1b18;
+  --foreground: #f1f6f0;
+  --color-primary: #ffad74;
+  --color-primary-hover: #ffc297;
+  --color-accent: #ffad74;
+  --color-main: #ffad74;
+  --color-main-ink: #0c1b18;
+  --color-main-hover: #ffc297;
+  --color-second: #8fd6c4;
+  --color-deep: #081411;
+  --color-card: #17312b;
+  --color-subtle: #27463e;
+  --band-raised: #122823;
+  --field: #1f3d35;
+  --field-line: #365a50;
+  --chart-ref: #97b0a4;
+  --chart-grid: #27463e;
+  --chart-axis: #365a50;
+  --chart-muted: #9fb7ac;
+  --color-zinc-50: #f6faf5;
+  --color-zinc-100: #e9f1e9;
+  --color-zinc-200: #d4e1d8;
+  --color-zinc-300: #bccec4;
+  --color-zinc-400: #aac1b7;
+  --color-zinc-500: #9fb7ac;
+  --color-zinc-600: #97b0a4;
+  --color-zinc-700: #365a50;
+  --color-zinc-800: #1f3d35;
+  --color-zinc-900: #132a25;
+  --color-zinc-950: #0c1b18;
+}
+
+html[data-palette="petrol"] {
+  --background: #ffffff;
+  --foreground: #0a2932;
+  --color-primary: #0b6a86;
+  --color-primary-hover: #085069;
+  --color-accent: #0b6a86;
+  --color-main: #5fd4f4;
+  --color-main-ink: #07191f;
+  --color-main-hover: #3cc6ec;
+  --color-second: #38535d;
+  --color-deep: #ffffff;
+  --color-card: #ffffff;
+  --color-subtle: #cfe3ea;
+  --band-raised: #f1f9fc;
+  --field: #e4f1f5;
+  --field-line: #b0ccd6;
+  --chart-ref: #4f6d78;
+  --chart-grid: #cfe3ea;
+  --chart-axis: #b0ccd6;
+  --chart-muted: #48656f;
+  --color-zinc-50: #f1f8fa;
+  --color-zinc-100: #e4f1f5;
+  --color-zinc-200: #cfe3ea;
+  --color-zinc-300: #b0ccd6;
+  --color-zinc-400: #4f6d78;
+  --color-zinc-500: #48656f;
+  --color-zinc-600: #38535d;
+  --color-zinc-700: #284149;
+  --color-zinc-800: #163039;
+  --color-zinc-900: #0a2932;
+  --color-zinc-950: #07191f;
+}
+
+html.dark[data-palette="petrol"] {
+  --background: #07191f;
+  --foreground: #eaf6f9;
+  --color-primary: #5fd4f4;
+  --color-primary-hover: #8ce1f8;
+  --color-accent: #5fd4f4;
+  --color-main: #5fd4f4;
+  --color-main-ink: #07191f;
+  --color-main-hover: #8ce1f8;
+  --color-second: #ffd27a;
+  --color-deep: #051216;
+  --color-card: #112f3a;
+  --color-subtle: #1f4552;
+  --band-raised: #0c252e;
+  --field: #1a3d49;
+  --field-line: #2f5a69;
+  --chart-ref: #8dacb8;
+  --chart-grid: #1f4552;
+  --chart-axis: #2f5a69;
+  --chart-muted: #96b4bf;
+  --color-zinc-50: #f2fafc;
+  --color-zinc-100: #e2f0f4;
+  --color-zinc-200: #cbe0e7;
+  --color-zinc-300: #b2ccd5;
+  --color-zinc-400: #a1bec8;
+  --color-zinc-500: #96b4bf;
+  --color-zinc-600: #8dacb8;
+  --color-zinc-700: #2f5a69;
+  --color-zinc-800: #1a3d49;
+  --color-zinc-900: #0d2831;
+  --color-zinc-950: #07191f;
+}

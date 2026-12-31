@@ -50,7 +50,7 @@ const IMPORT_ROUTES: { label: string; value: string; note: string }[] = [
 function ImportCard() {
   return (
     <div className="border-t border-zinc-200 pt-4 dark:border-subtle">
-      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Ways in, and out</p>
+      <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Less typing</p>
       <dl className="mt-4 flex flex-col">
         {IMPORT_ROUTES.map((route) => (
           <div
@@ -104,9 +104,9 @@ function Visual({ kind }: { kind: TourVisual }) {
         <div className="flex flex-col gap-4">
           <ProductShotFrame
             src="/screenshots/plan.png"
-            alt="The Plan Adherence panel on a closed trade: the Opening Range Breakout strategy scored 4 of 5, with the risk rule marked broken because 1.6 percent was risked against a 1 percent limit."
+            alt="The Plan Adherence panel on a closed trade: the Earnings Gap Fade strategy scored 2 of 3, with the risk rule marked broken because 0.74 percent was risked against a 0.5 percent limit."
             width={1932}
-            height={702}
+            height={534}
             sizes={SHOT_SIZES}
           />
           {/* Cropped to its first rows with a fade. Whole, this tab stood
@@ -115,7 +115,7 @@ function Visual({ kind }: { kind: TourVisual }) {
           <div className="max-h-64 overflow-hidden rounded-lg [mask-image:linear-gradient(to_bottom,black_65%,transparent)]">
             <ProductShotFrame
               src="/screenshots/mistakes.png"
-              alt="The Mistakes panel: recurring errors across 324 closed trades, each showing expectancy with that mistake against every other trade."
+              alt="The Mistakes panel: recurring errors across 329 closed trades, each showing expectancy with that mistake against every other trade."
               width={1932}
               height={1908}
               sizes={SHOT_SIZES}
@@ -128,7 +128,7 @@ function Visual({ kind }: { kind: TourVisual }) {
       return (
         <ProductShotFrame
           src="/screenshots/excursion.png"
-          alt="The MAE and MFE panel: average adverse excursion of −2.45 percent and average favourable excursion of +3.47 percent across 141 measured trades, then the same figures for winners alone."
+          alt="The MAE and MFE panel: average adverse excursion of −2.30 percent and average favourable excursion of +3.35 percent across 153 measured trades, then the same figures for winners alone."
           width={1932}
           height={951}
           sizes={SHOT_SIZES}
@@ -139,7 +139,7 @@ function Visual({ kind }: { kind: TourVisual }) {
       return (
         <ProductShotFrame
           src="/screenshots/patterns.png"
-          alt="The pattern report: Opening Range Breakout is the best setup at +0.43R per trade over 70 trades, Moved stop is the most costly mistake across 22 trades, and the rules were followed on 216 of 338 trades, 64 percent."
+          alt="The pattern report: Opening Range Breakout is the best setup at +0.37R per trade over 64 trades, Moved stop is the most costly mistake across 29 trades, and the rules were followed on 215 of 329 trades, 65 percent."
           width={1932}
           height={1350}
           sizes={SHOT_SIZES}
@@ -227,12 +227,12 @@ export function FeatureTour() {
 
   return (
     <section id="features" className="scroll-mt-20">
-      <SectionHeadline>What it does after you log a trade</SectionHeadline>
+      <SectionHeadline>What you’ll know about your own trading</SectionHeadline>
 
       <div className="mx-auto w-full max-w-[77rem] px-6 sm:px-10">
         <div
           role="tablist"
-          aria-label="Feature tour"
+          aria-label="What you’ll find out"
           onKeyDown={onKeyDown}
           className="mb-10 flex gap-x-6 overflow-x-auto overflow-y-hidden border-b border-zinc-200 dark:border-subtle"
         >

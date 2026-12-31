@@ -87,10 +87,10 @@ async function newPage(vw = NARROW, theme = "light", height = 1100, scale = 3) {
   // Opening the link spends nothing; the button does (src/app/auth/confirm).
   await p.getByRole("button", { name: "Confirm my email" }).click();
   await p.waitForURL(/\/dashboard/, { timeout: 60000 });
-  // The dev server's own badge is not part of the app.
+  // Neither the dev server's badge nor the one-time tour offer belongs in a picture.
   await ctx.addInitScript(() => addEventListener("DOMContentLoaded", () => {
     const style = document.createElement("style");
-    style.textContent = "nextjs-portal { display: none !important; }";
+    style.textContent = 'nextjs-portal, [aria-label="Paid plan tour offer"] { display: none !important; }';
     document.head.append(style);
   }));
   return { ctx, p };

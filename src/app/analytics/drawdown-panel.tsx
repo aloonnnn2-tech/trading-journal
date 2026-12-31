@@ -162,8 +162,8 @@ export function DrawdownUpsell() {
   return (
     <Pane title="Drawdown &amp; recovery">
       <p className="text-sm text-zinc-500">
-        Every drawdown you have had, how deep, how long, how many trades it took to climb back,
-        and whether the one you are in now is normal for you. Available on the paid plan.
+        Find out if the losing streak you&apos;re in is normal for you: how deep your past ones went,
+        how long they lasted and how many trades it took to climb back. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />
     </Pane>

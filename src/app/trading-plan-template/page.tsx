@@ -44,7 +44,7 @@ export default function TradingPlanTemplatePage() {
       <LandingHeader />
 
       <FreeToolHero title="Trading plan template">
-        Answer a few questions about what you trade, how much you risk and the rules you follow, and
+        Know what you&rsquo;ll do before the market opens. Answer a few questions about what you trade, how much you risk and the rules you follow, and
         get a clean one-page trading plan to print, save as a PDF or copy into your notes. Start from
         the example if a blank page is hard. No sign-up.
       </FreeToolHero>
@@ -105,11 +105,10 @@ export default function TradingPlanTemplatePage() {
         </div>
       </section>
 
-      <FreeToolCta heading="Check every trade against your plan" actions={<SignUpButton />}>
+      <FreeToolCta heading="Find out if you stick to your plan" actions={<SignUpButton />}>
         <p>
-          A plan only helps if you follow it. Trading Lenz is a free trading journal: add your rules
-          and it checks each trade you log against them, so you can see where you drift from the plan.
-          Free to use, no card.
+          A plan only helps if you follow it. Add your rules to Trading Lenz and see where you drift
+          from the plan, and how those trades turn out. Free, no card.
         </p>
       </FreeToolCta>
 

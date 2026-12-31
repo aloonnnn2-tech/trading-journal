@@ -177,9 +177,9 @@ export function EdgeUpsell() {
       title="Find My Edge"
       description={
         <>
-          Every way of cutting your trades. Strategy, direction, instrument, day, holding period,
-          risk band, emotion, exit behaviour. Ranked by expectancy, with the trades behind each
-          one a click away.
+          Know what to trade more and what to drop. Your trades ranked by what pays: strategy,
+          direction, instrument, day, holding period, risk band, emotion and exit behaviour, with the
+          trades behind each one a click away.
         </>
       }
     >

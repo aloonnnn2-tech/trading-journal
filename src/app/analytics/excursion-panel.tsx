@@ -289,9 +289,8 @@ export function ExcursionUpsell() {
   return (
     <Pane title="MAE / MFE">
       <p className="text-sm text-zinc-500">
-        Measure how far each trade moved against you after entry, and how much of the favourable
-        move you actually captured. The honest test of where your stops sit and whether you exit
-        too early. Available on the paid plan.
+        Find out if you sell too early or keep your stops too tight: how much of each move you
+        kept, and how far each trade went against you first. Available on the paid plan.
       </p>
       <SeePlansButton feature="excursions" />
     </Pane>

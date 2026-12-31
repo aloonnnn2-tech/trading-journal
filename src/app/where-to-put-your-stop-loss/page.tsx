@@ -329,8 +329,8 @@ export default function WhereToPutYourStopLossPage() {
         </div>
       </article>
 
-      <FreeToolCta heading="Track your stops for free" actions={<SignUpButton />}>
-        <p>Trading Lenz finds your winning patterns in under 20 logged trades, no math.</p>
+      <FreeToolCta heading="Find out if your stops are helping you" actions={<SignUpButton />}>
+        <p>Trading Lenz finds your winning patterns in under 20 trades, no math. Free, no card.</p>
       </FreeToolCta>
 
       <MoreFreeTools current={PATH} />

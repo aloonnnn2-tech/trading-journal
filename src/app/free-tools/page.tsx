@@ -50,7 +50,7 @@ export default function FreeToolsPage() {
       <LandingHeader />
 
       <FreeToolHero title="Free trading tools">
-        Calculators, templates and guides for swing traders. All free, no sign-up, and nothing you
+        Know your risk before you buy, and learn something from every trade. All free, no sign-up, and nothing you
         type is saved or sent.
       </FreeToolHero>
 
@@ -67,10 +67,10 @@ export default function FreeToolsPage() {
       ))}
 
       <div className="pt-4">
-        <FreeToolCta heading="Put it all in one journal" actions={<SignUpButton />}>
+        <FreeToolCta heading="Now find out what works for you" actions={<SignUpButton />}>
           <p>
-            Trading Lenz is a free trading journal that works out the R multiple of every trade and
-            checks each one against your own rules. Free to use, no card.
+            Trading Lenz finds your winning patterns in under 20 trades, no math: the setup that works
+            best for you and the mistake that costs you most. Free, no card.
           </p>
         </FreeToolCta>
       </div>

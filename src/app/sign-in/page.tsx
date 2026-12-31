@@ -117,7 +117,7 @@ function SignInForm() {
             <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
               Welcome back
             </h1>
-            <p className="mt-0.5 text-sm text-zinc-500">Sign in to your journal.</p>
+            <p className="mt-0.5 text-sm text-zinc-500">Sign in to see what&apos;s working.</p>
           </div>
         </div>
         <OAuthButtons next={searchParams.get("next")} onError={setError} />

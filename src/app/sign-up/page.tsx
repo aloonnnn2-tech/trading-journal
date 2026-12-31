@@ -162,7 +162,7 @@ export default function SignUpPage() {
             <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
               Create your account
             </h1>
-            <p className="mt-0.5 text-sm text-zinc-500">Free forever. No credit card.</p>
+            <p className="mt-0.5 text-sm text-zinc-500">Find your winning patterns in under 20 trades. Free forever, no card.</p>
           </div>
         </div>
         <OAuthButtons onError={setError} />

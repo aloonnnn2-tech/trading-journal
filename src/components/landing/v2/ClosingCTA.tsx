@@ -1,23 +1,22 @@
-import { MAIN_BUTTON } from "@/components/ui/choice";
 import Link from "next/link";
 
 export function ClosingCTA() {
   return (
-    <section className="px-6 sm:px-10">
+    <section className="bg-main px-6 py-14 text-main-ink sm:px-10 sm:py-16">
       <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 className="text-3xl font-bold tracking-heading text-zinc-900 dark:text-zinc-50 sm:text-4xl lg:text-h2">
-            Start with your next trade.
+          <h2 className="text-3xl font-bold tracking-heading sm:text-4xl lg:text-h2">
+            Your next ten trades can show you what works.
           </h2>
-          <p className="mt-3 max-w-md text-zinc-600 dark:text-zinc-400">
-            Trading Lenz finds your winning patterns in under 20 logged trades, no math.
+          <p className="mt-3 max-w-md">
+            Log them free, and see your best setup and your most costly mistake.
           </p>
         </div>
         <Link
           href="/sign-up"
-          className={`shrink-0 rounded-lg px-6 py-3 ${MAIN_BUTTON}`}
+          className="shrink-0 rounded-lg bg-main-ink px-6 py-3 font-medium text-main hover:opacity-85"
         >
-          Start journaling free
+          Find my winning patterns
         </Link>
       </div>
     </section>

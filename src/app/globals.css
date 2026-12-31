@@ -35,6 +35,13 @@
   --band-raised: #f7f7f7;
   --color-primary-hover: #1d4ed8;
 
+  /* The main button and the homepage's second ink. Neutral here; the colour
+     palettes (src/styles/palettes.css) are what give them colour. */
+  --color-main: #171717;
+  --color-main-ink: #ffffff;
+  --color-main-hover: #404040;
+  --color-second: #171717;
+
   /* One gray scale, no tint. Tailwind's zinc is slightly blue, and the
      surfaces used to be slightly warm. Every `zinc-*` class in the app reads
      these, so there is a single gray everywhere. 400-600 are set per theme so
@@ -73,6 +80,10 @@
   --color-subtle: var(--color-subtle);
   --color-band-raised: var(--band-raised);
   --color-primary-hover: var(--color-primary-hover);
+  --color-main: var(--color-main);
+  --color-main-ink: var(--color-main-ink);
+  --color-main-hover: var(--color-main-hover);
+  --color-second: var(--color-second);
 
   /* Section headings, per the spec: H2 36-40px at weight 700, -2% tracking
      on every heading. The H1 keeps its 72px (Alon, 2026-09-26: the /home-v2
@@ -109,6 +120,10 @@
 
   --band-raised: #161616;
   --color-primary-hover: #6aa2fa;
+  --color-main: #fafafa;
+  --color-main-ink: #0a0a0a;
+  --color-main-hover: #d4d4d4;
+  --color-second: #fafafa;
 
   --color-zinc-400: #a3a3a3;
   --color-zinc-500: #949494;

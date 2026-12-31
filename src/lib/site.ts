@@ -20,19 +20,18 @@ export const SITE_URL = "https://tradinglenz.netlify.app";
 
 export const SITE_NAME = "Trading Lenz";
 
-/** From docs/design-audit.md, issue 10, verbatim. */
-export const HOME_TITLE = "Trading Lenz \u2014 Free Trading Journal That Grades Every Trade Against Your Rules";
+/** Names the result and who it is for (Alon, 2026-12-31). */
+export const HOME_TITLE = "Trading Lenz \u2014 Free Trading Journal That Shows Swing Traders What Works";
 
 /**
  * The text Google shows under the title. 140-160 characters, with the brand
  * name in it: people search "trading lenz", and a description that never
- * says it gives Google less to match. Alon chose this wording on 2026-11-19
- * (swing traders, screenshot first, as the outside review's positioning
- * suggested), replacing the 2026-09-26 one, which ended on "MAE/MFE coming on
- * the paid plan. No card." Nothing here may present a paid feature as free.
+ * says it gives Google less to match. Reworded 2026-12-31 to
+ * sell the result, not the features (Alon), around his own line about winning
+ * patterns. Nothing here may present a paid feature as free.
  */
 export const HOME_DESCRIPTION =
-  "Free trading journal for swing traders. Snap your broker screenshot and Trading Lenz logs the trade, grades it against your rules and finds your mistakes.";
+  "Free trading journal for swing traders. Trading Lenz finds your winning patterns in under 20 trades, and the mistake that costs you most. No math, no card.";
 
 /** Where the brand lives off the site, so search engines tie them together. */
 export const SOCIAL_PROFILES = [

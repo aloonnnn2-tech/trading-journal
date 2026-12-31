@@ -1,9 +1,10 @@
 /**
  * The main button: Quick trade and Add trade in the app, and the call to
- * action on public pages. Black on light, white on dark.
+ * action on public pages. The palette's own colour (src/styles/palettes.css);
+ * black or white on the classic one.
  */
 export const MAIN_BUTTON =
-  "bg-zinc-900 font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-300";
+  "bg-main font-medium text-main-ink hover:bg-main-hover";
 
 // Two ways to show "this one is picked", used everywhere. The line is blue,
 // the words stay neutral.

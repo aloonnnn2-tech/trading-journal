@@ -55,3 +55,30 @@ test("a new account starts dark, and light saved to it follows to another browse
   await expect(second.locator("html")).toHaveClass(LIGHT);
   await other.close();
 });
+
+test("colors: Midnight first, a preview isn't kept, a pick in Settings follows the account", async ({ page, browser }) => {
+  const html = page.locator("html");
+  await page.goto("/");
+  await expect(html).toHaveAttribute("data-palette", "midnight");
+  await page.goto("/?colors=forest");
+  await expect(html).toHaveAttribute("data-palette", "forest");
+  await page.goto("/gap-risk-calculator");
+  await expect(html).toHaveAttribute("data-palette", "midnight");
+
+  await signIn(page, user);
+  await page.goto("/settings");
+  const saved = page.waitForResponse((r) => r.url().includes("/api/settings/preferences") && r.ok());
+  await page.getByRole("radio", { name: "Petrol" }).click();
+  await saved;
+  await expect(html).toHaveAttribute("data-palette", "petrol");
+  await page.reload();
+  await expect(html).toHaveAttribute("data-palette", "petrol");
+  await expect(page.getByRole("radio", { name: "Petrol" })).toBeChecked();
+
+  const other = await browser.newContext();
+  const second = await other.newPage();
+  await signIn(second, user);
+  await second.goto("/dashboard");
+  await expect(second.locator("html")).toHaveAttribute("data-palette", "petrol");
+  await other.close();
+});

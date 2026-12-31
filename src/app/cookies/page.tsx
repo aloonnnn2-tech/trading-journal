@@ -104,6 +104,11 @@ export default function CookiesPage() {
                 type="Local storage (preference)"
                 purpose="Remembers whether you chose light or dark mode, so the right one is applied before the page paints."
               />
+              <Row
+                name="tl-palette"
+                type="Local storage (preference)"
+                purpose="Remembers the colors you picked in Settings, so they are applied before the page paints."
+              />
               {/* Six rows added in Phase 2C: the page promises to list every
                   item by name, and these were missing -- two of them since
                   Phase 1C. Keep this in step with every localStorage /

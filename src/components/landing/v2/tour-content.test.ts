@@ -9,13 +9,13 @@ import { TOUR_TABS } from "@/components/landing/v2/tour-content";
 const src = (...parts: string[]) => readFileSync(join(process.cwd(), "src", ...parts), "utf8");
 
 describe("feature tour content", () => {
-  it("has the spec's five tabs, in order", () => {
+  it("has five tabs, the free ones first", () => {
     expect(TOUR_TABS.map((t) => t.label)).toEqual([
-      "Rules & mistakes",
-      "MAE/MFE",
-      "Your patterns",
-      "Import",
-      "AI review",
+      "What works",
+      "What costs you",
+      "Your time",
+      "Your exits",
+      "Skill or luck",
     ]);
   });
 
@@ -25,7 +25,7 @@ describe("feature tour content", () => {
   });
 
   it("marks exactly MAE/MFE and AI review as paid", () => {
-    expect(TOUR_TABS.filter((t) => t.paid).map((t) => t.label)).toEqual(["MAE/MFE", "AI review"]);
+    expect(TOUR_TABS.filter((t) => t.paid).map((t) => t.id)).toEqual(["mae-mfe", "ai-review"]);
   });
 
   it("says on the free patterns tab that the full ranking is paid", () => {

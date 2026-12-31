@@ -73,7 +73,7 @@ const FAQ_JSON_LD = faqJsonLd(FAQ);
 const { h2: H2, h3: H3, p: P, ul: UL, b: B, a: A } = PROSE;
 
 const CTA_TEXT =
-  "Log your trades free. Trading Lenz finds your winning patterns once you have 10 closed trades, with no math.";
+  "Trading Lenz finds your winning patterns in under 20 trades, no math. Free, no card.";
 
 export default function GapRiskCalculatorPage() {
   return (
@@ -105,7 +105,7 @@ export default function GapRiskCalculatorPage() {
 
       <FreeToolCta
         wide
-        heading="See what your own trades say"
+        heading="Find out which trades are worth the risk"
         actions={
           <CountClick countKey={GAP_RISK_COUNTS.signUpResults}>
             <SignUpButton />
@@ -230,7 +230,7 @@ export default function GapRiskCalculatorPage() {
 
       <FreeToolCta
         wide
-        heading="Track your trades for free"
+        heading="Find out what works for you"
         actions={
           <CountClick countKey={GAP_RISK_COUNTS.signUpFooter}>
             <SignUpButton />

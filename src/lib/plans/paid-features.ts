@@ -23,6 +23,8 @@ export type PaidFeatureId =
 
 export interface PaidFeature {
   id: PaidFeatureId;
+  /** What the trader finds out: the heading on /paid-plan. */
+  result: string;
   /** One line for the in-app Plans panel. A short form of `what`: never a
    *  claim `what` doesn't make. */
   pitch: string;
@@ -35,13 +37,14 @@ export interface PaidFeature {
 
 export const PAID_GROUPS: { group: string; blurb: string; features: PaidFeature[] }[] = [
   {
-    group: "Reading your own history",
+    group: "Know what makes you money and what doesn’t",
     blurb:
-      "The free plan records what happened. These four read it back and tell you which parts of your trading are carrying the account.",
+      "The free plan shows your best setup and your most costly mistake. These four go deeper, into which parts of your trading are carrying the account.",
     features: [
       {
         id: "edge",
-        pitch: "Your trades cut every way, ranked by what actually pays.",
+        result: "Know what to trade more, and what to drop",
+        pitch: "Know which setups, days and moods make you money, and which lose it.",
         name: "Find My Edge",
         where: "Insights",
         what: "Every way of cutting your closed trades, ranked by expectancy rather than win rate.",
@@ -50,7 +53,8 @@ export const PAID_GROUPS: { group: string; blurb: string; features: PaidFeature[
       },
       {
         id: "excursions",
-        pitch: "How far each trade went against you, and how much of the move you kept.",
+        result: "Find out if you sell too early",
+        pitch: "Find out if you sell too early, or keep your stops too tight.",
         name: "MAE / MFE",
         where: "Analysis",
         what: "How far each trade went against you after entry, and how far it ran in your favour before you closed it.",
@@ -59,7 +63,8 @@ export const PAID_GROUPS: { group: string; blurb: string; features: PaidFeature[
       },
       {
         id: "scorecards",
-        pitch: "Every strategy scored on its own, side by side.",
+        result: "Know which strategy deserves your time",
+        pitch: "See which strategy earns its place, and which to drop.",
         name: "Strategy scorecards",
         where: "Strategies",
         what: "Each strategy scored on its own, side by side.",
@@ -68,7 +73,8 @@ export const PAID_GROUPS: { group: string; blurb: string; features: PaidFeature[
       },
       {
         id: "analysis-panels",
-        pitch: "Risk, market conditions, drawdowns and performance over time.",
+        result: "Know when you risk too much, and which markets suit you",
+        pitch: "How much you risk, which markets suit you and how long your losing streaks last.",
         name: "Risk, regime, drawdown and performance panels",
         where: "Analysis",
         what: "Four deeper reads: how much you risk and when, how you do in different market conditions, how deep your drawdowns go and how long the climb back takes, and how performance moves over time.",
@@ -78,13 +84,14 @@ export const PAID_GROUPS: { group: string; blurb: string; features: PaidFeature[
     ],
   },
   {
-    group: "AI that runs on your key",
+    group: "Know what to fix next",
     blurb:
-      "Every AI feature uses an API key you provide. The app never holds a usable key of its own, which is worth understanding before you decide how you feel about AI touching your trading data.",
+      "These run on AI, and every AI feature uses an API key you provide. The app never holds a usable key of its own, which is worth understanding before you decide how you feel about AI touching your trading data.",
     features: [
       {
         id: "trade-review",
-        pitch: "Each closed trade scored on how you traded it, not on whether it won.",
+        result: "Know if you traded well or just got lucky",
+        pitch: "Know if you traded well or just got lucky, trade by trade.",
         name: "AI trade review",
         where: "Reviews",
         what: "Any closed trade scored on how you traded it rather than on whether it won.",
@@ -93,7 +100,8 @@ export const PAID_GROUPS: { group: string; blurb: string; features: PaidFeature[
       },
       {
         id: "period-review",
-        pitch: "Your week or month: the biggest edge, the biggest leak, three priorities.",
+        result: "End the week knowing what to fix",
+        pitch: "Your biggest edge, your biggest leak and three things to fix next.",
         name: "AI period review",
         where: "Reviews",
         what: "Your week or month summarised: the biggest edge, the biggest leak, and three priorities.",
@@ -102,7 +110,8 @@ export const PAID_GROUPS: { group: string; blurb: string; features: PaidFeature[
       },
       {
         id: "ask",
-        pitch: "Questions about your own journal, answered from your trades.",
+        result: "Get a straight answer about your own trading",
+        pitch: "Ask about your own trading and get an answer from your trades.",
         name: "Ask",
         where: "AI",
         what: "A question box over your own journal.",
@@ -112,12 +121,13 @@ export const PAID_GROUPS: { group: string; blurb: string; features: PaidFeature[
     ],
   },
   {
-    group: "Taking it with you",
+    group: "Keep what you learned",
     blurb: "For the parts of reviewing that happen away from the screen.",
     features: [
       {
         id: "reports",
-        pitch: "Your month as a report, laid out to print.",
+        result: "Walk away with your month on paper",
+        pitch: "Your month on paper, ready to review or share.",
         name: "Printable reports",
         where: "Reports",
         what: "Your month as a document, laid out to print.",
@@ -132,11 +142,11 @@ export const PAID_FEATURES: PaidFeature[] = PAID_GROUPS.flatMap((g) => g.feature
 
 /** The free plan, short form. A complete journal, not a trial. */
 export const FREE_FEATURES = [
-  "Unlimited trades",
-  "Equity curve & drawdown",
-  "Win rate, profit factor, expectancy",
-  "Trading rules & mistake tracking",
-  "A pattern report at 10 closed trades",
-  "Goals, imports, exports",
-  "Edit history on every trade",
+  "Your winning patterns after 10 closed trades",
+  "The mistakes that cost you, checked against your rules",
+  "Your real win rate, profit factor and expectancy",
+  "Whether your account is growing (equity curve, drawdown)",
+  "Unlimited trades, so nothing is left out",
+  "Goals, imports and exports",
+  "Edit history, so you never lose what you wrote",
 ];

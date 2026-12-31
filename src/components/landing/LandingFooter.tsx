@@ -21,7 +21,7 @@ const COLUMNS: { heading: string; links: { href: string; label: string; track?: 
   {
     heading: "Product",
     links: [
-      { href: "/#features", label: "Features" },
+      { href: "/#features", label: "What you get" },
       { href: "/#pricing", label: "Pricing" },
       { href: "/paid-plan", label: "Paid plan" },
       { href: "/#waitlist", label: "Join the waitlist" },
@@ -79,13 +79,13 @@ export function LandingFooter() {
               Trading Lenz
             </Link>
             <p className="max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
-              A trading journal that checks every trade against your own rules. Free, no card.
+              Find out which of your swing trades actually work. Free, no card.
             </p>
             <Link
               href="/sign-up"
               className="mt-1 w-fit text-sm font-medium text-primary hover:underline"
             >
-              Start journaling free
+              Find my winning patterns
             </Link>
           </div>
 

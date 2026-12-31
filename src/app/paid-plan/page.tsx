@@ -18,9 +18,9 @@ import { PAID_GROUPS } from "@/lib/plans/paid-features";
 // src/lib/plans/paid-features.ts (shared with the in-app Plans panel).
 
 export const metadata: Metadata = {
-  title: "What the paid plan does — Trading Lenz",
+  title: "What the paid plan tells you about your trading — Trading Lenz",
   description:
-    "Every paid feature explained: what it is, how it works, and how to use it. The free journal stays complete.",
+    "Know what to trade more, what to drop and what to fix. What each part of the paid plan tells you, and how it works. The free journal stays complete.",
 };
 
 export default function PaidPlanPage() {
@@ -31,11 +31,12 @@ export default function PaidPlanPage() {
 
       <section className="mx-auto w-full max-w-6xl px-6 pt-16 pb-10 sm:px-10">
         <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
-          What you would be paying for
+          Know what to trade more, what to drop and what to fix
         </h1>
         <p className="mt-4 max-w-2xl text-lg leading-relaxed text-zinc-600 dark:text-zinc-400">
-          Every paid feature below, with what it is, how it works, and how you would use it. The
-          free journal stays complete either way: nothing you rely on today moves behind this.
+          The free plan finds your winning patterns. The paid plan goes deeper.
+          Here is what each part tells you, how it works and how you would use it. The free journal
+          stays complete either way: nothing you rely on today moves behind this.
         </p>
         <p className="mt-3 max-w-2xl text-sm text-zinc-500">
           Billing is not live yet, so there is no price here to quote.
@@ -53,10 +54,10 @@ export default function PaidPlanPage() {
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-lg font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-                      {f.name}
+                      {f.result}
                     </h3>
                     <span className="text-sm text-zinc-500 dark:text-zinc-400">
-                      Found under {f.where}
+                      {f.name}, under {f.where}
                     </span>
                   </div>
 
@@ -95,19 +96,19 @@ export default function PaidPlanPage() {
       <section className="mx-auto w-full max-w-6xl px-6 pb-24 sm:px-10">
         <div className="border-t-2 border-zinc-900 dark:border-zinc-100 pt-5">
           <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">
-            What stays free
+            What you find out for free
           </h2>
           <p className="mt-2 max-w-2xl text-zinc-600 dark:text-zinc-400">
-            Unlimited trades, the equity curve and drawdown, win rate, profit factor and
-            expectancy, trading rules with automatic mistake tracking, a pattern report once ten
-            trades are closed, goals, imports and exports, and edit history on every trade. It is a complete journal rather than a trial, and nothing in
+            Your winning patterns once ten trades are closed, and the mistakes that cost you. You also
+            keep unlimited trades, the equity curve and drawdown, win rate, profit factor and
+            expectancy, trading rules with automatic mistake tracking, goals, imports and exports, and edit history on every trade. It is a complete journal rather than a trial, and nothing in
             it expires.
           </p>
           <Link
             href="/sign-up"
             className={`mt-6 inline-block rounded-lg px-6 py-3 transition-colors ${MAIN_BUTTON}`}
           >
-            Start journaling free
+            Find my winning patterns
           </Link>
         </div>
       </section>

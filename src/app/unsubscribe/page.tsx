@@ -53,7 +53,7 @@ export default async function UnsubscribePage({
             </p>
             <button
               type="submit"
-              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition-opacity hover:opacity-90"
+              className="rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white dark:text-zinc-950 transition-opacity hover:opacity-90"
             >
               Unsubscribe
             </button>

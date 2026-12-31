@@ -442,12 +442,14 @@ export function PriceChart({
     if (!library || !containerRef.current || waitingForHolding) return;
     if (!useHolding && (!candles || candles.length === 0)) return;
     const dark = resolvedTheme !== "light";
+    // The chart draws on a canvas, which can't read CSS variables itself.
+    const surface = getComputedStyle(document.documentElement).getPropertyValue("--color-card").trim();
 
     const { createChart, createSeriesMarkers, CandlestickSeries, ColorType } = library;
     const chart = createChart(containerRef.current, {
       autoSize: true,
       layout: {
-        background: { type: ColorType.Solid, color: dark ? "rgba(26, 26, 25, 1)" : "rgba(253, 253, 252, 1)" },
+        background: { type: ColorType.Solid, color: surface || (dark ? "#1a1a1a" : "#ffffff") },
         textColor: dark ? "rgba(228, 228, 224, 0.9)" : "rgba(28, 27, 24, 0.9)",
       },
       grid: {

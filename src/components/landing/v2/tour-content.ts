@@ -1,10 +1,10 @@
-// The tabbed tour's copy (Phase 3B of docs/design-audit.md), approved by Alon
-// on 2026-09-27. Plain data, so tour-content.test.ts can hold the badges to
+// The tabbed tour's copy (Phase 3B of docs/design-audit.md), rewritten on
+// 2026-12-31 to sell the result, not the features (Alon): each tab is
+// something the trader finds out, free ones first. Plain data, so tour-content.test.ts can hold the badges to
 // the app's real paid gates: a tab marked FREE that the app locks loses a
 // customer, one marked PAID that it doesn't loses a signup.
 //
-// Every bullet restates copy that was already on the homepage (the feature
-// stories, What's included, How it works) -- no new claims.
+// Every bullet is a claim: check it against the app before changing it.
 
 export type TourVisual = "rules" | "excursion" | "patterns" | "import" | "review";
 
@@ -22,62 +22,62 @@ export interface TourTab {
 
 export const TOUR_TABS: TourTab[] = [
   {
-    id: "rules",
-    label: "Rules & mistakes",
-    headline: "Hold yourself to your own plan",
-    bullets: [
-      "Write the rules you actually trade by, and every trade comes back pass or fail.",
-      "A rule the app can’t check is left out of your score, not counted as a pass.",
-      "Moved stops, sized-up positions and early exits are caught without you tagging them.",
-    ],
-    paid: false,
-    visual: "rules",
-  },
-  {
-    id: "mae-mfe",
-    label: "MAE/MFE",
-    headline: "See the heat you sat through",
-    bullets: [
-      "How far each trade went against you after entry, and how far it ran for you before you closed.",
-      "How much of each move you actually captured.",
-      "It tells a stop set too tight apart from a thesis that was wrong.",
-    ],
-    paid: true,
-    visual: "excursion",
-  },
-  {
     id: "patterns",
-    label: "Your patterns",
-    headline: "Which of your setups is carrying the rest",
+    label: "What works",
+    headline: "Know which setup is carrying your account",
     bullets: [
-      "Close ten trades and your first pattern report opens, free.",
-      "Your best setup, your most costly mistake, and how often you followed your rules.",
-      "Each finding shows how many trades it rests on, so a fluke can’t pass for a pattern.",
+      "Stop guessing which trades suit you: after ten closed trades you see your best setup, free.",
+      "You also see your most costly mistake and how often you followed your rules.",
+      "Each finding shows how many trades it rests on, so you don’t change your trading over a fluke.",
     ],
     paid: false,
     paidNote: "Find My Edge, the full ranking by setup, ticker, day, hold time and mood, is part of the paid plan, coming soon.",
     visual: "patterns",
   },
   {
-    id: "import",
-    label: "Import",
-    headline: "Get a trade in without retyping it",
+    id: "rules",
+    label: "What costs you",
+    headline: "Catch the mistake that keeps costing you",
     bullets: [
-      "Screenshot import, confirmed for Interactive Brokers stock trades.",
-      "The app’s own reader parses it; nothing goes to an AI service unless you choose to.",
-      "Manual entry for any broker or market, and export to Excel (XLSX).",
+      "Moved stops, sized-up positions and early exits are caught without you tagging them.",
+      "See how your trades do with each mistake and without it, so you know which one to fix first.",
+      "Write your rules once and every trade shows whether you kept them. A rule the app can’t check is left out, not counted as a pass.",
+    ],
+    paid: false,
+    visual: "rules",
+  },
+  {
+    id: "import",
+    label: "Your time",
+    headline: "Spend your evening reviewing, not typing",
+    bullets: [
+      "Snap an Interactive Brokers stock trade and the form fills itself in.",
+      "The app’s own reader does it; nothing goes to an AI service unless you choose to.",
+      "Any other broker or market works by hand, and you can export to Excel (XLSX) whenever you like.",
     ],
     paid: false,
     visual: "import",
   },
   {
-    id: "ai-review",
-    label: "AI review",
-    headline: "Graded on execution, not outcome",
+    id: "mae-mfe",
+    label: "Your exits",
+    headline: "Find out if you’re selling too early",
     bullets: [
-      "Any closed trade scored out of 100 on setup, entry, risk, exit, plan and discipline.",
-      "A winning trade can still score poorly.",
-      "Runs on your own AI key. Free provider tiers are plenty.",
+      "See how much of each move you kept, and how much you left behind.",
+      "See how far each trade went against you first, so you can tell a stop that’s too tight from an idea that was wrong.",
+      "Traders call these numbers MAE and MFE. You don’t have to work them out.",
+    ],
+    paid: true,
+    visual: "excursion",
+  },
+  {
+    id: "ai-review",
+    label: "Skill or luck",
+    headline: "Know if you traded well or just got lucky",
+    bullets: [
+      "Each closed trade is scored out of 100 on how you traded it, not on whether it won.",
+      "A lucky winner can still score poorly, so bad habits don’t hide behind a good result.",
+      "It’s an AI review that runs on your own AI key. Free provider tiers are plenty.",
     ],
     paid: true,
     visual: "review",

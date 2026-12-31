@@ -4,7 +4,7 @@ import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL, SOCIAL_PROFILES, sit
 describe("homepage metadata", () => {
   it("leads the title with the brand", () => {
     expect(HOME_TITLE).toBe(
-      "Trading Lenz — Free Trading Journal That Grades Every Trade Against Your Rules",
+      "Trading Lenz — Free Trading Journal That Shows Swing Traders What Works",
     );
   });
 
@@ -15,9 +15,9 @@ describe("homepage metadata", () => {
     expect(HOME_DESCRIPTION.length).toBeLessThanOrEqual(160);
   });
 
-  it("is the wording Alon chose on 2026-11-19, with the brand name in it", () => {
+  it("says who it is for and what they find out, with the brand name in it", () => {
     expect(HOME_DESCRIPTION).toBe(
-      "Free trading journal for swing traders. Snap your broker screenshot and Trading Lenz logs the trade, grades it against your rules and finds your mistakes.",
+      "Free trading journal for swing traders. Trading Lenz finds your winning patterns in under 20 trades, and the mistake that costs you most. No math, no card.",
     );
     expect(HOME_DESCRIPTION).toContain(SITE_NAME);
   });

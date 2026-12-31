@@ -2,6 +2,7 @@
 import { headers } from "next/headers";
 import { Inter, Geist_Mono, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import "@/styles/palettes.css";
 // Design V2's entire stylesheet. Imported after globals.css and deliberately
 // outside any Tailwind @layer, so its rules outrank the utility classes they
 // override. Every selector in it is scoped under html[data-design="v2"], so
@@ -33,6 +34,8 @@ import { getPreferences } from "@/lib/settings/preferences-queries";
 import { PreferencesProvider } from "@/components/preferences/preferences-provider";
 import { MobileTabBar } from "@/components/mobile/mobile-tab-bar";
 import { DesignFlagScript } from "@/components/design/design-flag";
+import { PaletteScript } from "@/components/theme/palette-script";
+import { DEFAULT_PALETTE } from "@/lib/theme/palettes";
 import { HostCommentCleanupScript } from "@/components/host-comment-cleanup";
 import { BASE_OPEN_GRAPH, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -152,6 +155,7 @@ export default async function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${geistMono.variable} ${plexSans.variable} ${plexMono.variable} h-full antialiased`}
+      data-palette={preferences?.palette ?? DEFAULT_PALETTE}
       suppressHydrationWarning
     >
       <head>
@@ -159,6 +163,7 @@ export default async function RootLayout({
             flashes V1 chrome. See src/components/design/design-flag.tsx --
             with the flag off this writes no attribute at all. */}
         <DesignFlagScript nonce={nonce} />
+        <PaletteScript nonce={nonce} saved={preferences?.palette ?? null} />
         {/* Netlify writes a comment into <head>; left there it breaks
             hydration and flashes the wrong theme. See the component. */}
         <HostCommentCleanupScript nonce={nonce} />

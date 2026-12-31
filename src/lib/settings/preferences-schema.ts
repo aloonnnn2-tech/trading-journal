@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PALETTE_IDS } from "@/lib/theme/palettes";
 import { DEFAULT_PREFERENCES, type Preferences } from "./preferences";
 
 // The validation half of ./preferences, kept apart so the client provider in
@@ -10,6 +11,7 @@ export const preferencesSchema = z.object({
   tradePreview: z.boolean(),
   keyboardShortcuts: z.boolean(),
   theme: z.enum(["light", "dark"]).nullable(),
+  palette: z.enum(PALETTE_IDS).nullable(),
   tourOffers: z.boolean(),
   hoverMotion: z.boolean(),
 });

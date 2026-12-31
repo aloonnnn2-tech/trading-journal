@@ -111,8 +111,8 @@ export function PerformanceUpsell() {
   return (
     <Pane title="Performance vs account growth">
       <p className="text-sm text-zinc-500">
-        Separate what your account did from what your trading did: balance, deposits, profit and
-        cumulative R side by side, with drawdown measured so a withdrawal never looks like a
+        Know how much of your account&apos;s growth came from trading and how much you just paid in:
+        balance, deposits, profit and cumulative R side by side, with drawdown measured so a withdrawal never looks like a
         losing streak. Available on the paid plan.
       </p>
       <SeePlansButton feature="analysis-panels" />

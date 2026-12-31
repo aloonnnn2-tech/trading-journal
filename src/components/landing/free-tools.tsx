@@ -219,7 +219,7 @@ export const SECONDARY_BUTTON =
   "inline-block rounded-lg border border-zinc-300 px-6 py-3 text-center font-medium text-zinc-900 transition hover:bg-zinc-100 dark:border-subtle dark:text-zinc-50 dark:hover:bg-white/5";
 
 /** The closing ask on every tool page. Buttons are passed in; the sign-up one
- *  always goes to /sign-up, the landing page's own "Start journaling free". */
+ *  always goes to /sign-up, the same ask as the landing page. */
 export function FreeToolCta({
   heading,
   children,
@@ -244,7 +244,7 @@ export function FreeToolCta({
   );
 }
 
-export function SignUpButton({ children = "Try Trading Lenz free" }: { children?: React.ReactNode }) {
+export function SignUpButton({ children = "Find my winning patterns free" }: { children?: React.ReactNode }) {
   return (
     <Link href="/sign-up" className={PRIMARY_BUTTON}>
       {children}

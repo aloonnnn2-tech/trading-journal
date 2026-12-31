@@ -38,8 +38,8 @@ export default function TradingChecklistPage() {
       <LandingHeader />
 
       <FreeToolHero title="Pre-trade checklist">
-        {CHECKLIST_COUNT} questions to run through before every entry. If you can&rsquo;t tick a box,
-        that&rsquo;s your reason to wait. Use it here or print it and keep it next to your screen.
+        Catch a bad trade before it costs you. Run through {CHECKLIST_COUNT} questions before every
+        entry: if you can&rsquo;t tick a box, that&rsquo;s your reason to wait. Use it here or print it and keep it next to your screen.
         Nothing you tick is saved or sent.
       </FreeToolHero>
 
@@ -95,8 +95,8 @@ export default function TradingChecklistPage() {
 
       <FreeToolCta heading="Find out which boxes you skip" actions={<SignUpButton />}>
         <p>
-          Trading Lenz is a free trading journal that checks every trade you log against your own
-          rules, so you can see which ones you break and what it costs you. Free to use, no card.
+          Trading Lenz shows you which of your own rules you break and how those trades turn out, and
+          finds your winning patterns in under 20 trades. Free, no card.
         </p>
       </FreeToolCta>
 

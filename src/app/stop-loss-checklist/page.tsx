@@ -21,7 +21,7 @@ export default function StopLossChecklistPage() {
       <LandingHeader />
 
       <FreeToolHero title="Stop-loss checklist">
-        For swing traders. Go through it before you enter, while you&rsquo;re in, and after you&rsquo;re out. Use it
+        Keep a small loss from turning into a big one. Go through this before you enter, while you&rsquo;re in, and after you&rsquo;re out. Use it
         here, print it, or choose &ldquo;Save as PDF&rdquo; when you print. Nothing you tick is saved or sent.
       </FreeToolHero>
 
@@ -52,7 +52,7 @@ export default function StopLossChecklistPage() {
         </div>
       </section>
 
-      <FreeToolCta heading="See whether you stick to your stops" actions={<SignUpButton />}>
+      <FreeToolCta heading="Find out what moving your stop costs you" actions={<SignUpButton />}>
         <p>
           Trading Lenz keeps the history of every stop you set and move, and flags the trades where you moved it, so
           you can see what it does to your results.

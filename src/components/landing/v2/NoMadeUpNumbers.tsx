@@ -15,7 +15,7 @@ export function NoMadeUpNumbers() {
     <section className="mx-auto w-full max-w-[77rem] px-6 sm:px-10">
       <div className="grid items-start gap-10 lg:grid-cols-2 lg:gap-16">
         <h2 className="text-3xl font-bold tracking-heading text-zinc-900 dark:text-zinc-50 sm:text-4xl lg:text-h2">
-          Every number comes from your trades. If we can’t compute it, we say so.
+          Answers you can trust. If your trades can’t prove it yet, we say so.
         </h2>
 
         <figure className="m-0">

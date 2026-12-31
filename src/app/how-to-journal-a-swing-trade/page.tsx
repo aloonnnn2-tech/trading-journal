@@ -274,7 +274,7 @@ export default function HowToJournalASwingTradePage() {
       </article>
 
       <FreeToolCta
-        heading="Start your swing trading journal"
+        heading="Turn your trades into answers"
         actions={
           <>
             <a href={TEMPLATE} download className={SECONDARY_BUTTON}>
@@ -286,8 +286,8 @@ export default function HowToJournalASwingTradePage() {
       >
         <p>
           The spreadsheet template has every column from this guide, with the worked example filled in
-          and P/L and R worked out for you. Or use Trading Lenz, a free trading journal that works out
-          your R multiple and checks each trade against your own rules. No card.
+          and P/L and R worked out for you. Or let Trading Lenz do the work: it finds your winning
+          patterns in under 20 trades, no math. Free, no card.
         </p>
       </FreeToolCta>
 

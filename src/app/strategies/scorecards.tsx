@@ -190,7 +190,7 @@ export function ScorecardUpsell() {
       title="Strategy scorecards"
       description={
         <>
-          Expectancy, profit factor, average winner and loser, total R, drawdown, and how each
+          Know which strategy to keep and which to drop: expectancy, profit factor, average winner and loser, total R, drawdown, and how each
           strategy&apos;s recent trades compare with its earlier ones.
         </>
       }

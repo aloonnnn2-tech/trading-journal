@@ -41,7 +41,7 @@ export function LandingHeader() {
           href="/#features"
           className="text-sm font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100"
         >
-          Features
+          What you get
         </Link>
         <Link
           href="/#pricing"
@@ -74,7 +74,7 @@ export function LandingHeader() {
           href="/sign-up"
           className={`whitespace-nowrap rounded-lg px-4 py-2 text-sm ${MAIN_BUTTON}`}
         >
-          Start journaling free
+          Start free
         </Link>
       </div>
     </header>

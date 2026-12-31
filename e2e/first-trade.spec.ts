@@ -169,7 +169,7 @@ test("the sample report: opened from the welcome, cleared in one click, and noth
   // Nothing of it is in the account.
   expect(await getUserTickers(lookingUser.id)).toEqual([]);
   await page.goto("/insights");
-  await expect(page.getByText("0 of 10 closed trades logged.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("#main-content").getByText("0 of 10 closed trades logged.")).toBeVisible({ timeout: 30_000 });
 
   // First run over: from the empty journal, clearing opens the import.
   await page.goto("/trades");

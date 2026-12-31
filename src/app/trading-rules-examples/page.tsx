@@ -48,7 +48,7 @@ export default function TradingRulesExamplesPage() {
       <LandingHeader />
 
       <FreeToolHero title="Trading rules examples">
-        {RULE_COUNT} example rules for swing traders, grouped by risk, entries, exits, position
+        Stop deciding in the heat of the moment. Here are {RULE_COUNT} example rules for swing traders, grouped by risk, entries, exits, position
         management, routine and mindset. Each one says why it matters. Copy the ones that fit how you
         trade, change the numbers to yours, and you have the start of a written plan.
       </FreeToolHero>
@@ -142,10 +142,10 @@ export default function TradingRulesExamplesPage() {
         </div>
       </section>
 
-      <FreeToolCta heading="Have every trade checked against your rules" actions={<SignUpButton />}>
+      <FreeToolCta heading="Find out which rules you really follow" actions={<SignUpButton />}>
         <p>
-          Trading Lenz is a free trading journal. Write your rules once and it checks each trade you
-          log against them, so broken rules show up on their own. Free to use, no card.
+          Write your rules once, and Trading Lenz shows you when you break them and how those trades
+          turn out. Broken rules show up on their own. Free, no card.
         </p>
       </FreeToolCta>
 

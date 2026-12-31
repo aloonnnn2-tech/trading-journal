@@ -228,8 +228,8 @@ export function RiskUpsell() {
   return (
     <Pane title="Risk management">
       <p className="text-sm text-zinc-500">
-        Your risk distribution, position-size consistency, whether you size up after losses or
-        during drawdowns, and which trades were unusually large for you. Available on the paid
+        Catch yourself betting too big: whether you size up after losses or during drawdowns, how
+        steady your position sizes are, and which trades were unusually large for you. Available on the paid
         plan.
       </p>
       <SeePlansButton feature="analysis-panels" />

@@ -45,7 +45,7 @@ export function WelcomeModal({
             Welcome to Trading Lenz
           </h1>
           <p className="mt-2 text-sm text-zinc-500">
-            Log your trades in seconds, see which setups actually pay, and catch the mistakes that cost you money.
+            Find your winning patterns in under 20 trades, and catch the mistakes that cost you money.
           </p>
         </div>
 

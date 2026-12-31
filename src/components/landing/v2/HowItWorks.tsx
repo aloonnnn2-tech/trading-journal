@@ -18,13 +18,13 @@ import { Pause, Play } from "lucide-react";
 import { FIELD_LABELS } from "@/lib/ocr/types";
 import { SectionHeadline } from "@/components/landing/v2/SectionHeadline";
 import { frontCard, turnsToReach } from "@/components/landing/v2/orbit";
-import { REVIEW_BREAKDOWN, REVIEW_SCORE } from "@/components/landing/v2/tour-content";
 import { Num } from "@/components/ui/Num";
+import type { Highlight } from "@/lib/sample-report/highlights";
 import exampleScreenshot from "../../../../public/example-trade-screenshot.png";
 
 // Three cards turning round a vertical axis, beside the three steps they show.
-// One trade goes through all of them: its screenshot, its trade card, its
-// review. The steps are always readable; the cards only illustrate them.
+// A screenshot, the trade it becomes, and the free report ten trades open --
+// the result, so not the AI review, which is paid and not on sale. The steps are always readable; the cards only illustrate them.
 //
 // The stack was removed in the 2026-12 redesign and brought back, redrawn, at
 // Alon's request (25 Dec 2026). By an earlier decision of his (26 Sep 2026) it
@@ -57,6 +57,7 @@ const DETECTED: { key: keyof typeof FIELD_LABELS; value: string; confidence: num
  *  only replays its small sequence once it comes round to the front. */
 interface FaceProps {
   play: boolean;
+  findings: Highlight[];
 }
 
 const from = <T extends TargetAndTransition>(play: boolean, state: T) => (play ? state : false);
@@ -114,40 +115,33 @@ function TradeFace({ play }: FaceProps) {
   );
 }
 
-function ReviewFace({ play }: FaceProps) {
+function ReportFace({ play, findings }: FaceProps) {
   return (
-    <div className="flex h-full flex-col px-5 py-5 sm:px-6">
-      <p className="flex items-baseline gap-2 text-zinc-900 dark:text-zinc-50">
-        <Num className="text-5xl font-semibold leading-none">{REVIEW_SCORE}</Num>
-        <span className="text-sm text-zinc-500 dark:text-zinc-400">out of 100</span>
-      </p>
-      <dl className="mt-5 flex flex-1 flex-col justify-between text-sm">
-        {REVIEW_BREAKDOWN.map(([label, value], i) => (
-          <div key={label} className="flex items-center gap-3">
-            <dt className="w-20 shrink-0 text-zinc-500 dark:text-zinc-400">{label}</dt>
-            <dd aria-hidden className="h-1.5 flex-1 bg-zinc-200 dark:bg-zinc-800">
-              <motion.div
-                className="h-full origin-left bg-zinc-900 dark:bg-zinc-100"
-                style={{ width: `${value}%` }}
-                initial={from(play, { scaleX: 0 })}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.45, delay: 0.1 + i * 0.06, ease: "easeOut" }}
-              />
-            </dd>
-            <dd className="w-6 shrink-0 text-right text-zinc-900 dark:text-zinc-100">
-              <Num>{value}</Num>
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </div>
+    <dl className="flex h-full flex-col px-5 py-3 sm:px-6">
+      {findings.map((f, i) => (
+        <motion.div
+          key={f.question}
+          className="flex flex-1 flex-col justify-center border-t border-zinc-200 first:border-0 dark:border-subtle"
+          initial={from(play, { opacity: 0, y: 6 })}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.25, delay: 0.1 + i * 0.1 }}
+        >
+          <dt className="text-xs text-zinc-500 dark:text-zinc-400">{f.question}</dt>
+          <dd className="mt-0.5 flex items-baseline justify-between gap-3">
+            <span className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{f.answer}</span>
+            <span className="text-sm text-zinc-500 dark:text-zinc-400">
+              {f.money ? <Num signed>{f.money}</Num> : f.basis}
+            </span>
+          </dd>
+        </motion.div>
+      ))}
+    </dl>
   );
 }
 
 interface Step {
   headline: string;
   body: string;
-  note?: string;
   /** The card's title bar. */
   title: string;
   face: (props: FaceProps) => ReactNode;
@@ -155,29 +149,38 @@ interface Step {
 
 const STEPS: Step[] = [
   {
-    headline: "Drop in a screenshot",
-    body: "Take it from your broker or platform. The app's own reader parses it; nothing goes to an AI service unless you choose to.",
+    headline: "Snap your trade",
+    body: "One screenshot from your broker instead of ten boxes to fill in. The app's own reader reads it; nothing goes to an AI service unless you choose to.",
     title: "Your screenshot",
     face: ScreenshotFace,
   },
   {
-    headline: "It becomes a trade card",
-    body: "Symbol, direction, entry, exit and size are read off the image and filled in for you, each with a confidence mark to check before you save.",
+    headline: "Check it and move on",
+    body: "Symbol, direction, entry, exit and size are already filled in, each with a confidence mark so you know what to check before you save.",
     title: "Trade card",
     face: TradeFace,
   },
   {
-    headline: "Get an AI review",
-    body: "Every closed trade scored on how it was executed, not on whether it won. A winning trade can still score poorly.",
-    note: "Part of the paid plan, coming soon.",
-    title: "AI review",
-    face: ReviewFace,
+    headline: "Find out what works",
+    body: "Close ten trades and your free report opens: your best setup, your most costly mistake and how often you followed your rules.",
+    title: "Your report",
+    face: ReportFace,
   },
 ];
 
 // `turns` is the shared clock: how many hand-offs have happened. Card i sits
 // (i - turns) thirds of the way round, so card 0 starts at the front.
-function OrbitCard({ index, turns, step }: { index: number; turns: MotionValue<number>; step: Step }) {
+function OrbitCard({
+  index,
+  turns,
+  step,
+  findings,
+}: {
+  index: number;
+  turns: MotionValue<number>;
+  step: Step;
+  findings: Highlight[];
+}) {
   const angle = useTransform(turns, (t) => (index - t) * THIRD_TURN);
   /** 1 at the front, 0 at the very back. */
   const depth = useTransform(angle, (a) => (Math.cos(a) + 1) / 2);
@@ -210,7 +213,7 @@ function OrbitCard({ index, turns, step }: { index: number; turns: MotionValue<n
         {step.title}
       </p>
       <div className="min-h-0 flex-1">
-        <Face key={arrivals} play={arrivals > 0} />
+        <Face key={arrivals} play={arrivals > 0} findings={findings} />
       </div>
       <motion.div
         aria-hidden
@@ -221,7 +224,7 @@ function OrbitCard({ index, turns, step }: { index: number; turns: MotionValue<n
   );
 }
 
-export function HowItWorks() {
+export function HowItWorks({ findings }: { findings: Highlight[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage);
   const turns = useMotionValue(0);
@@ -263,12 +266,12 @@ export function HowItWorks() {
 
   return (
     <section id="how-it-works" className="scroll-mt-20">
-      <SectionHeadline>From screenshot to review</SectionHeadline>
+      <SectionHeadline>From one screenshot to real answers</SectionHeadline>
       <div className="mx-auto grid w-full max-w-[77rem] items-center gap-10 px-6 sm:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <div ref={stage} className="lg:order-2">
           <div className="relative mx-auto h-[21rem] w-[80%] max-w-[25rem] sm:h-[25rem]">
             {STEPS.map((step, i) => (
-              <OrbitCard key={step.title} index={i} turns={turns} step={step} />
+              <OrbitCard key={step.title} index={i} turns={turns} step={step} findings={findings} />
             ))}
           </div>
           <div className="mt-6 flex items-center justify-center gap-4 text-sm text-zinc-500 dark:text-zinc-400">
@@ -310,7 +313,6 @@ export function HowItWorks() {
                   </button>
                 </h3>
                 <p className="mt-1.5 text-[15px] leading-relaxed text-zinc-600 dark:text-zinc-400">{step.body}</p>
-                {step.note && <p className="mt-1.5 text-sm text-zinc-500 dark:text-zinc-400">{step.note}</p>}
               </li>
             );
           })}

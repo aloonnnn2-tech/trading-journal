@@ -114,7 +114,7 @@ test("the gap risk calculator answers as you type, and says why when it can't", 
   expect(used()).toHaveLength(1);
 
   // The two sign-up buttons are counted apart, and still go to /sign-up.
-  const signUp = page.getByRole("link", { name: "Try Trading Lenz free" });
+  const signUp = page.getByRole("link", { name: "Find my winning patterns free" });
   await expect(signUp).toHaveCount(2);
   await signUp.first().click();
   await expect(page).toHaveURL(/\/sign-up$/);

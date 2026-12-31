@@ -188,10 +188,10 @@ export default function WhatIsAnRMultiplePage() {
         </div>
       </article>
 
-      <FreeToolCta heading="Get your R multiple on every trade, automatically" actions={<SignUpButton />}>
+      <FreeToolCta heading="See which of your trades are worth repeating" actions={<SignUpButton />}>
         <p>
-          Trading Lenz is a free trading journal. Log your entry, stop, size and exit, and it works out
-          the R multiple of every trade for you. Free to use, no card.
+          Trading Lenz works out the R of every trade for you, then finds your winning patterns in
+          under 20 trades, no math. Free, no card.
         </p>
       </FreeToolCta>
 
