@@ -56,14 +56,14 @@ test("a new account starts dark, and light saved to it follows to another browse
   await other.close();
 });
 
-test("colors: Midnight first, a preview isn't kept, a pick in Settings follows the account", async ({ page, browser }) => {
+test("colors: Classic first, a preview isn't kept, a pick in Settings follows the account", async ({ page, browser }) => {
   const html = page.locator("html");
   await page.goto("/");
-  await expect(html).toHaveAttribute("data-palette", "midnight");
+  await expect(html).toHaveAttribute("data-palette", "classic");
   await page.goto("/?colors=forest");
   await expect(html).toHaveAttribute("data-palette", "forest");
   await page.goto("/gap-risk-calculator");
-  await expect(html).toHaveAttribute("data-palette", "midnight");
+  await expect(html).toHaveAttribute("data-palette", "classic");
 
   await signIn(page, user);
   await page.goto("/settings");
